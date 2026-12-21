@@ -24,7 +24,7 @@ The simulator reads your export in the browser and stores derived stats and layo
 
 ## Accuracy
 
-Combat results are estimates. Enemies have individual health and positions. Overlapping enemies share a replay marker. Poison ticks resolve on half-second simulation steps. Crowd control, attack timing, and area effects are approximations. See **Model & limits** in the simulator before using a time estimate to plan a long run.
+Combat results are estimates. Enemies have individual health and positions. Sprites spread slightly when crowded, with targeting based on their simulated positions. Expand **Individual enemies** below the replay and select a sprite to highlight its wave, health and status. Poison ticks resolve on half-second simulation steps. Crowd control, attack timing, and area effects are approximations. See **Model & limits** in the simulator before using a time estimate to plan a long run.
 
 ## Running offline
 
