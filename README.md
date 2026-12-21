@@ -2,7 +2,7 @@
 
 [Open Tower Defense Lab](https://coujak.github.io/Idleon-Tower-Defense-Lab/)
 
-Plan tower placements across eight Worship maps, then replay up to ten waves spawned together. Start with the Citric Conflict preset or build your own layout.
+Plan tower placements across eight Worship maps, then replay up to ten waves spawned together. Start with an empty layout on any map or compare account-based presets.
 
 ## Try a run
 
@@ -11,6 +11,12 @@ Plan tower placements across eight Worship maps, then replay up to ten waves spa
 3. Add a phase to copy your layout and set its trigger. A boss health trigger waits for regular enemies to clear and every remaining boss to reach the threshold.
 4. Optionally configure Hunter’s **Stop Right There** and set the Hunter’s position. Check your effective talent level and cooldown in game.
 5. Select **Simulate**. Click a tower during playback to inspect it. Open **Run report** for phase timings, total damage, boss damage and kills. Expand **Individual towers by phase** to compare placements.
+
+## Tower presets
+
+Reimport your Toolbox JSON after upgrading to v1.7 to load saved checkpoint points. Choose the checkpoint balance, an estimate before the first wave or your own starting budget. Estimates use prior wave kills, Salt Lick and the saved meal multiplier. They omit voting bonuses, rush rewards and extra starting bonuses.
+
+Compare up to three layouts using your available towers, upgrade prices and support traits. The search adjusts Party Starter paths and runs the candidates through the simulator. The best tested result is a suggestion, with no guarantee of an optimal solution. Check the build order for placement costs and refunds. The budget covers the entire plan without counting future kill rewards. Applying a layout changes only the selected phase.
 
 ## Saves and privacy
 
