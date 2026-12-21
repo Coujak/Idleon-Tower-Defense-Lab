@@ -10,7 +10,7 @@ Plan tower placements across eight Worship maps, then replay up to ten waves spa
 2. Select a tower and click a green section of a platform. Click a placed tower to edit its level and traits, drag to move it, or right-click to remove it.
 3. Add a phase to copy your layout and set its trigger. A boss health trigger waits for regular enemies to clear and every remaining boss to reach the threshold.
 4. Optionally configure Hunter’s **Stop Right There** and set the Hunter’s position. Check your effective talent level and cooldown in game.
-5. Select **Simulate**. Click a tower during playback to inspect it. Open **Run report** for phase timings.
+5. Select **Simulate**. Click a tower during playback to inspect it. Open **Run report** for phase timings, total damage, boss damage and kills. Expand **Individual towers by phase** to compare placements.
 
 ## Saves and privacy
 
@@ -18,7 +18,7 @@ The simulator reads your export in the browser and stores derived stats and layo
 
 ## Accuracy
 
-Combat results are estimates. Regular enemies move in groups. Crowd control, attack timing, and area effects are approximations. See **Model & limits** in the simulator before using a time estimate to plan a long run.
+Combat results are estimates. Enemies have individual health and positions. Overlapping enemies share a replay marker. Poison ticks resolve on half-second simulation steps. Crowd control, attack timing, and area effects are approximations. See **Model & limits** in the simulator before using a time estimate to plan a long run.
 
 ## Running offline
 
