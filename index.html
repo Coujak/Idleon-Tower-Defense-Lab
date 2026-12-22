@@ -44,7 +44,8 @@ header .wrap{height:60px}
  .money>b{font-size:13px}
  #builder #editBudget{padding:4px 1px}
  .left #builder .money strong{font-size:clamp(11px,3.4cqw,14px)}
- .left #builder .money span{font-size:11px}
+ .left #builder .money span{font-size:11px;min-height:2.7em;display:grid;align-content:end;text-wrap:balance}
+ #phaseCost{white-space:nowrap}
  .trayTitle{flex-wrap:wrap}
  #phaseCost{padding-left:5px}
 }
@@ -133,7 +134,7 @@ aside section{padding:14px}
 body:has(#mapStage.expanded){overflow:hidden}
 @media(max-width:700px){.mapTools{width:100%}#wide{margin-left:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.15.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.15.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -142,12 +143,12 @@ body:has(#mapStage.expanded){overflow:hidden}
 <div class=money>
  <button id=editBudget title="Edit starting points"><span>Budget ✎</span><strong id=budgetValue></strong></button>
  <b aria-hidden=true>−</b>
- <div title="The most points needed across all phases after refunds"><span id=spentLabel>Setup cost</span><strong id=spentValue></strong></div>
+ <div title="The most points needed across all phases after refunds"><span id=spentLabel>Total points required</span><strong id=spentValue></strong></div>
  <b aria-hidden=true>=</b>
  <div id=balance aria-live=polite><span id=balanceLabel></span><strong id=balanceValue></strong></div>
 </div>
 <div class=funds><div id=fundsUsed></div></div>
-<div id=toolsTray><div class=trayTitle><strong>Towers</strong><span id=planCost></span><span id=phaseCost>Setup <strong id=setupCost></strong></span><span class=fill></span><button id=undo>Undo</button><button id=deselect hidden>Done</button></div>
+<div id=toolsTray><div class=trayTitle><strong>Towers</strong><span id=planCost></span><span id=phaseCost title="Cost to build the selected phase from an empty map">Current phase cost <strong id=setupCost></strong></span><span class=fill></span><button id=undo>Undo</button><button id=deselect hidden>Done</button></div>
 <div id=palette></div><div id=hint></div></div>
 </section>
 <section class=scene>
@@ -839,10 +840,10 @@ function displayFunds(){
  $('editBudget').title=source+' budget · Edit starting points';
  $('editBudget').setAttribute('aria-label',source+' budget, '+points(cap)+' points. Edit starting points');
  $('budgetValue').textContent=points(cap)+' pts';
- $('spentLabel').textContent=phases.length>1?'Plan peak':'Setup cost';
+ $('spentLabel').textContent='Total points required';
  $('spentValue').textContent=points(peak)+' pts';
  $('phaseCost').hidden=phases.length===1;
- $('balanceLabel').textContent=state==='over'?'Over budget':state==='low'?'Low · remaining':'Remaining';
+ $('balanceLabel').textContent=state==='over'?'Over budget':state==='low'?'Remaining points · Low':'Remaining points';
  $('balanceValue').textContent=(remaining<0?'−':'')+points(Math.abs(remaining))+(Math.abs(remaining)===1?' pt':' pts');
  $('builder').dataset.budget=state;
  $('fundsUsed').style.width=(cap?Math.min(100,100*peak/cap):peak?100:0)+'%';
@@ -1500,7 +1501,7 @@ $('planfile').onchange=async e=>{
   const v=readPreset(await file.text());
   pause();
   const locked=names.filter((_,t)=>!stats.levels[t]&&v.phases.some(p=>p.layout.some(u=>u?.t===t)));
-  modal('Import preset','<h3>'+titles[v.id]+' · Waves '+v.first+'–'+v.last+'</h3><p>'+v.phases.length+' phase(s) · '+v.phases[0].layout.filter(Boolean).length+' starting towers</p><p>Full plan peak <b>'+pointText(ledger(v.phases,stats).at(-1).peak)+' pts</b> with your current stats.</p>'+
+  modal('Import preset','<h3>'+titles[v.id]+' · Waves '+v.first+'–'+v.last+'</h3><p>'+v.phases.length+' phase(s) · '+v.phases[0].layout.filter(Boolean).length+' starting towers</p><p>Total points required <b>'+pointText(ledger(v.phases,stats).at(-1).peak)+' pts</b> with your current stats.</p>'+
    (locked.length?'<p class=warn>Locked on your account · '+locked.join(', ')+'</p>':'')+
    '<p>Replaces the plan and Hunter settings for this map. Your account data stays unchanged. Undo restores the previous plan.</p><div class="row tools"><button class=primary id=confirmPreset>Import preset</button><button id=cancelPreset>Cancel</button></div>');
   $('cancelPreset').onclick=()=>$('dialog').close();
