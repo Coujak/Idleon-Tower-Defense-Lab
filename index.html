@@ -79,7 +79,7 @@ aside section{padding:14px}
 @media(max-width:700px){aside{display:flex}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls .fill{display:none}.controls label:first-child{grid-column:1/-1}.controls input,.controls select,.controls #waveMode{width:100%!important}.controls button{padding:9px 4px}.controls #run{padding:7px 4px;font-size:14px}#builder{top:0}.money{grid-template-columns:1fr 1fr 1fr}.money span{font-size:11px}#undo{font-size:12px;padding:3px 8px;position:absolute;right:10px;top:calc(100% - 36px)}#builder:has(#toolsTray[hidden]) #undo{display:none}#hint{padding-right:60px;min-height:29px;line-height:1.3}#palette canvas[data-art]{width:36px;height:36px}#planCost{font-size:11px}.trayTitle{gap:6px}.money strong{font-size:13px}#deselect{flex-shrink:0}.head{padding:8px}#metrics small{display:block}}
 @media(max-height:570px){#builder,aside{position:static;max-height:none}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.12.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.13.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -96,7 +96,7 @@ aside section{padding:14px}
 <div id=palette></div><div id=hint></div></div>
 </section>
 <section class=scene>
-<div class="row head" style="flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select></div>
+<div class="row head" style="flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><span id=record></span><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select></div>
 
 <div class=canvas><canvas id=game aria-label="Tower platform map"></canvas><div id=tip></div></div>
 <div class="row hunter"><img width=32 height=32 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAPFBMVEUAAAAEFQQAAAAIJwglgh8RWheFuTH///++vr71wpXgpXG7fEidXzF1Nw88JhLd3d3A6DqwsLCZmZloSSZfIcJzAAAAAXRSTlMAQObYZgAAAzZJREFUSMeV1YFy2yAYA+Bh9P/raqBp9/7vOknEMUm2XaNr3HPq7wQYuz+2l/NjZvv5akwNX6d3cPtmpjzhVp4yxmjM77im1spT043wn04KmRcnnaDsfZvwnw6wQBwBErUTCgjacRwPDMno23okpoQrzYGSiUVGJC7goY6uNKUXytoRE8oF9GN5ugDHyev3I5TIRJQbzOBprQvMipSTencmDC5QOWGhrCVxjrQOwoTZATnWmkBZYA0Ez+uyNh15uF8MIV2vQNxBhNDqeoOg2OGaXb3BDzXGk2v74g4oZ/gh+LGVpdGu0Yk9uwlpJqT8v9tPdw+9saoCObPTeWUGQPcAKYOUW+x0YmffGMige4CSoLQjfMgQ00Cf4dzCAe3MMeIh3mh2j7A6iNGJAORdwJDZAVhgnYnfAzERlsxVC0Mg/gIxgg98hkrrmvMLZOQTHIC7CC/gevQzA1awW+HpoiIvoGxLJgzoE/URIpKkjiF59yS2rplVQC8S3ODXhFnpgq535PpkGBaUMic64Zfg12YHO79fdN/UZTdh0dyqYS0yhnIqnE4Qy5ZrXRCSAK8sV/g5YbBwGHJ2V7fvXpoDQhNNN34Kfm41cYVc10FIZxW3qI4fOobmhHxt6xXWIye00v25bqZillH+AjMqZ5lNsllpUULGGICaF5i4Qf69EzYxXtUaKDtlUIWWh3LCN8IwDK11FK4PnWBjgECztAs/Vp9vgm+GkYZKp1NdYm/v7wB2SjlAFqB5hEEXcii+Lcfm2SlLQCwRJ6xXmEEXAf5uC5yyqDOJyw2KVe1wpDZ70HUuUSIMvX8ki2ewQm+dy6V6yCqU24Hd6pR2K4SgKkPdMSHjwlN2szhhpXClfvMDDEvv2MnO0sw7qErofQOW+n3X7qXp3hGxQlV6sDzMhV0kidG7DlEiFqhktaSr0Okh3abopGma99AreryugrCc0nWmrcc9BMjqIT3cKZtGaynaHyBUyCZLU0GUubZXo6PuyDlHVfJqaUmsMvwqmYbVc+ORELpyXkpySJVLlkCnlamdOTcOofwWIWoZUMKdGAFEV27/jmehpen3YmZn+WLsLLeXmN1BX8gUfwC6VEnPdjG7dAAAAABJRU5ErkJggg==" alt=""><button id=hunterSettings>Stop Right There</button><span id=hunterStatus></span><div class=fill></div><button id=locate>Position</button><button id=cast>Cast now</button></div>
@@ -240,7 +240,8 @@ function simulate(cfg,progress){
  queues.push({n,v,left:v.count,gap:spawnTicks(v.count),next:Infinity});queued+=v.count
  }
  function spawn(){
- if(tick>=call&&cursor<queues.length){
+ // Manual calls are keyed by target wave so an automatic call cannot double-advance.
+ while(cursor<queues.length&&(tick>=call||(!queues[cursor-1]?.v.boss&&tick>=cfg.calls?.[queues[cursor].n]))){
  const q=queues[cursor++],n=q.n;q.next=tick;if(n===last&&q.v.boss){bossStart=time;limit=Math.min(time+10000,cfg.duration||Infinity)}
  call=q.v.boss?Infinity:tick+(cfg.autoWave?10*(1+(n>=200?25+5*Math.floor((n-10)/10):n>=10?25:n>=5?20:15)):10)
  }
@@ -724,7 +725,7 @@ $('cast').onclick=()=>{
  if($('cast').disabled)return;
  const at=Math.ceil(elapsed*2)/2,wasPlaying=playing;
  hunter.times=hunter.times.filter(t=>t<at);hunter.times.push(at);save();
- start({at,wasPlaying,selection:selected})
+ start({at,wasPlaying,selection:selected,calls:run.calls})
 };
 function placeHunter(e){
  let [x,y]=cursor(e);
@@ -1191,6 +1192,10 @@ function update(){
  for(let k of ['seek','restart','events','edit'])$(k).disabled=!run;
  const n=frame?.wave??+$('first').value;
  const boss=n%10===0;
+ const next=$('forceWave'),endWave=+$('last').value;
+ next.hidden=!run;
+ next.disabled=!!worker||!run||done||boss||n>=endWave;
+ next.textContent=boss?'Boss wave':n>=endWave?'Final wave':'Next wave · '+(n+1);
  let timer='';
  if(run&&!done){
   if(frame.bossStart!=null)timer='Defeat Boss · '+time(Math.max(0,Math.ceil(frame.bossStart+10000-elapsed)));
@@ -1220,12 +1225,21 @@ function start(resume={}){
  stop();idx=0;selected=tool=-1;worker=new Worker(simWorker);$('run').textContent='Cancel';render();
  worker.onmessage=({data})=>{
  if(data.error){stop();render();notice(data.error);return}
- if(data.run){run=data.run;worker.terminate();worker=null;$('run').textContent='▶  Simulate';seek(resume.at||0);selected=resume.selection??-1;render();if(resume.wasPlaying!==false&&elapsed<run.frames.at(-1).time)play()}
+ if(data.run){run=data.run;run.calls=resume.calls||{};worker.terminate();worker=null;$('run').textContent='▶  Simulate';seek(resume.at||0);selected=resume.selection??-1;render();if(resume.wasPlaying!==false&&elapsed<run.frames.at(-1).time)play()}
  else $('state').textContent='Simulating · '+Math.round(data.progress*100)+'%'
  };
  worker.onerror=()=>{stop();render();notice('Could not start simulation. Reload and check that your browser allows web workers.')};
- worker.postMessage({autoWave:$('waveMode').value==='auto',id,hunter,first:+$('first').value,last:+$('last').value,phases,stats,lag:safe('lag',.3)})
+ worker.postMessage({calls:resume.calls,autoWave:$('waveMode').value==='auto',id,hunter,first:+$('first').value,last:+$('last').value,phases,stats,lag:safe('lag',.3)})
 }
+$('forceWave').onclick=()=>{
+ if(!run||worker||$('forceWave').disabled)return;
+ const n=frame.wave;
+ // Branch at the playhead when rewinding. Keep earlier calls and drop future ones.
+ const calls=Object.fromEntries(Object.entries(run.calls).filter(([wave])=>+wave<=n));
+ const at=Math.ceil(elapsed*2)/2;
+ calls[n+1]=at*10;
+ start({at,calls,wasPlaying:playing,selection:selected})
+};
 $('run').onclick=start;$('play').onclick=play;$('seek').oninput=e=>{pause();seek(+e.target.value)};
 $('restart').onclick=()=>{pause();seek(0)};$('edit').onclick=()=>{stop();render()};
 $('map').innerHTML=titles.map((n,i)=>'<option value='+i+'>'+n+'</option>').join('');
