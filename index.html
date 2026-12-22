@@ -127,14 +127,18 @@ aside section{padding:14px}
 .canvas.zoomed{overflow:auto;scrollbar-width:thin;scrollbar-color:#506988 #101b2b}
 .zoomed #game{max-width:none;cursor:grab}
 .zoomed #game.panning{cursor:grabbing}
-#mapStage:fullscreen,#mapStage.expanded{position:fixed;inset:0;width:100%;height:100%;background:#070d17;overflow:hidden;z-index:999}
-#mapStage:is(:fullscreen,.expanded) .canvas{position:absolute;inset:0;display:flex;height:100%!important;overflow:auto;background:transparent}
-#mapStage:is(:fullscreen,.expanded) #game{flex:none;margin:auto;max-width:none}
-#mapStage .mapTools{position:absolute;top:10px;right:10px;width:auto;z-index:2;padding:5px;background:#0c1628e6;border-radius:10px}
-body:has(#mapStage.expanded){overflow:hidden}
+#mapViewer{width:min(94vw,max(260px,calc((90dvh - 58px)*var(--ratio))));max-width:96vw;max-height:94dvh;padding:0;overflow:hidden;background:#101a2b;box-shadow:0 18px 65px #0009;border:1px solid #41536b}
+#mapViewer::backdrop{background:#030711d9;backdrop-filter:blur(3px)}
+#mapViewer .mapTools{width:auto;gap:6px;margin:0}
+#viewerHead{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 12px}
+#viewerTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#mapViewer #wide{font-size:22px;line-height:1;padding:3px 9px}
+#mapViewer .canvas{background:#080e19}
+body:has(#mapViewer[open]){overflow:hidden}
+@media(prefers-reduced-motion:no-preference){#mapViewer[open]{animation:openMap .16s ease-out}@keyframes openMap{from{opacity:.2;transform:scale(.97)}}}
 @media(max-width:700px){.mapTools{width:100%}#wide{margin-left:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.15.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.16.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -152,9 +156,9 @@ body:has(#mapStage.expanded){overflow:hidden}
 <div id=palette></div><div id=hint></div></div>
 </section>
 <section class=scene>
-<div class="row head" style="flex-wrap:wrap"><div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span></div><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select><div class=mapTools aria-label="Map view"><button id=zoomOut aria-label="Zoom out">−</button><button id=zoomReset title="Reset zoom" aria-label="Reset zoom">100%</button><button id=zoomIn aria-label="Zoom in">+</button><button id=wide>⛶ Fullscreen</button></div></div>
+<div class="row head" style="flex-wrap:wrap"><div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span></div><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select><div class=mapTools aria-label="Map view"><button id=zoomOut aria-label="Zoom out">−</button><button id=zoomReset title="Reset zoom" aria-label="Reset zoom">100%</button><button id=zoomIn aria-label="Zoom in">+</button><button id=wide aria-haspopup=dialog>⤢ Enlarge map</button></div></div>
 
-<div id=mapStage><div class=canvas><canvas id=game aria-label="Tower platform map"></canvas><div id=tip></div></div></div>
+<dialog id=mapViewer aria-labelledby=viewerTitle><div id=viewerHead><strong id=viewerTitle></strong></div></dialog><div id=mapStage><div class=canvas><canvas id=game aria-label="Tower platform map"></canvas><div id=tip></div></div></div>
 <div class="row hunter"><img width=32 height=32 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAPFBMVEUAAAAEFQQAAAAIJwglgh8RWheFuTH///++vr71wpXgpXG7fEidXzF1Nw88JhLd3d3A6DqwsLCZmZloSSZfIcJzAAAAAXRSTlMAQObYZgAAAzZJREFUSMeV1YFy2yAYA+Bh9P/raqBp9/7vOknEMUm2XaNr3HPq7wQYuz+2l/NjZvv5akwNX6d3cPtmpjzhVp4yxmjM77im1spT043wn04KmRcnnaDsfZvwnw6wQBwBErUTCgjacRwPDMno23okpoQrzYGSiUVGJC7goY6uNKUXytoRE8oF9GN5ugDHyev3I5TIRJQbzOBprQvMipSTencmDC5QOWGhrCVxjrQOwoTZATnWmkBZYA0Ez+uyNh15uF8MIV2vQNxBhNDqeoOg2OGaXb3BDzXGk2v74g4oZ/gh+LGVpdGu0Yk9uwlpJqT8v9tPdw+9saoCObPTeWUGQPcAKYOUW+x0YmffGMige4CSoLQjfMgQ00Cf4dzCAe3MMeIh3mh2j7A6iNGJAORdwJDZAVhgnYnfAzERlsxVC0Mg/gIxgg98hkrrmvMLZOQTHIC7CC/gevQzA1awW+HpoiIvoGxLJgzoE/URIpKkjiF59yS2rplVQC8S3ODXhFnpgq535PpkGBaUMic64Zfg12YHO79fdN/UZTdh0dyqYS0yhnIqnE4Qy5ZrXRCSAK8sV/g5YbBwGHJ2V7fvXpoDQhNNN34Kfm41cYVc10FIZxW3qI4fOobmhHxt6xXWIye00v25bqZillH+AjMqZ5lNsllpUULGGICaF5i4Qf69EzYxXtUaKDtlUIWWh3LCN8IwDK11FK4PnWBjgECztAs/Vp9vgm+GkYZKp1NdYm/v7wB2SjlAFqB5hEEXcii+Lcfm2SlLQCwRJ6xXmEEXAf5uC5yyqDOJyw2KVe1wpDZ70HUuUSIMvX8ki2ewQm+dy6V6yCqU24Hd6pR2K4SgKkPdMSHjwlN2szhhpXClfvMDDEvv2MnO0sw7qErofQOW+n3X7qXp3hGxQlV6sDzMhV0kidG7DlEiFqhktaSr0Okh3abopGma99AreryugrCc0nWmrcc9BMjqIT3cKZtGaynaHyBUyCZLU0GUubZXo6PuyDlHVfJqaUmsMvwqmYbVc+ORELpyXkpySJVLlkCnlamdOTcOofwWIWoZUMKdGAFEV27/jmehpen3YmZn+WLsLLeXmN1BX8gUfwC6VEnPdjG7dAAAAABJRU5ErkJggg==" alt=""><button id=hunterSettings>Stop Right There</button><span id=hunterStatus></span><div class=fill></div><button id=locate>Position Hunter</button><button id=cast>Cast now</button></div>
 <div id=metrics></div>
 <div id=replayBar class="row playbar"><button id=play aria-label="Play or pause">▶</button><button id=restart title="Rewind">↺</button><span id=clock>00:00</span><input type=range id=seek min=0 max=1 value=0 step=.1 aria-label="Time"><select id=speed aria-label="Replay speed"><option>1×</option><option>5×</option><option>20×</option><option selected>60×</option><option>300×</option><option>900×</option></select><button id=edit>Edit</button></div>
@@ -1093,7 +1097,7 @@ function hasLowSlot(){
 }
 let mapZoom=1,pan=null;
 const viewport=canvas.parentElement,simMain=$('mapStage'),mapTools=$('wide').parentElement,toolsHome=mapTools.parentElement;
-const mapFull=()=>document.fullscreenElement===simMain||simMain.classList.contains('expanded');
+const viewer=$('mapViewer');let priorView;
 function sizeMap(w,h){
  viewport.classList.toggle('zoomed',mapZoom>1);
  viewport.style.height=mapZoom>1?Math.ceil(h)+'px':'';
@@ -1114,31 +1118,40 @@ function zoomMap(z){
 $('zoomIn').onclick=()=>zoomMap(mapZoom+.25);
 $('zoomOut').onclick=()=>zoomMap(mapZoom-.25);
 $('zoomReset').onclick=()=>zoomMap(1);
-function screenChanged(){
- const full=mapFull();
- (full?simMain:toolsHome).append(mapTools);
- $('tip').style.display='none';pan=null;ghost=null;hover=-1;
- $('wide').textContent=full?'⛶ Exit fullscreen':'⛶ Fullscreen';
- requestAnimationFrame(()=>{
-  draw();
-  viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;
-  viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2
- })
+function openMap(){
+ if(viewer.open)return;
+ priorView=[mapZoom,viewport.scrollLeft,viewport.scrollTop];
+ simMain.style.height=viewport.offsetHeight+'px';
+ const [w,h]=sceneSize[id];
+ viewer.style.setProperty('--ratio',w/(hasLowSlot()?1014:h));
+ $('viewerTitle').textContent=titles[id];
+ $('tip').style.display='none';pan=ghost=null;hover=-1;
+ $('viewerHead').append(mapTools);viewer.append(viewport);
+ $('wide').textContent='×';$('wide').setAttribute('aria-label','Close map');
+ mapZoom=1;viewer.showModal();$('wide').focus({preventScroll:true});
+ background=null;draw()
 }
-$('wide').onclick=async()=>{
- if(document.fullscreenElement===simMain)return document.exitFullscreen();
- if(!simMain.classList.contains('expanded')&&document.fullscreenEnabled){
-  try{await simMain.requestFullscreen();return}catch{}
- }
- simMain.classList.toggle('expanded');screenChanged()
-};
-document.addEventListener('fullscreenchange',screenChanged);
+function closeMap(){
+ if(!viewer.open)return;
+ viewer.close();simMain.append(viewport);toolsHome.append(mapTools);
+ simMain.style.height='';$('wide').textContent='⤢ Enlarge map';$('wide').removeAttribute('aria-label');
+ $('tip').style.display='none';pan=drag=ghost=null;hover=-1;
+ canvas.classList.remove('panning');mapZoom=priorView[0];background=null;draw();
+ viewport.scrollLeft=priorView[1];viewport.scrollTop=priorView[2]
+}
+$('wide').onclick=()=>viewer.open?closeMap():openMap();
+viewer.oncancel=e=>{e.preventDefault();closeMap()};
+viewer.onclick=e=>{if(e.target===viewer)closeMap()};
+viewport.addEventListener('wheel',e=>{
+ if(!viewer.open||e.ctrlKey||!e.deltaY)return;
+ e.preventDefault();zoomMap(mapZoom-Math.sign(e.deltaY)*.25)
+},{passive:false});
 function setupCanvas(){
  const [sky,ground]=sceneFor(id);
  const [W,H]=sceneSize[id],low=hasLowSlot();
  const fullHeight=low?1014:H;
  const available=canvas.parentElement.offsetWidth||900;
- const screenHeight=mapFull()?simMain.clientHeight:0;
+ const screenHeight=viewer.open?window.innerHeight*.90-58:0;
  const scale=screenHeight?Math.min(available/W,screenHeight/fullHeight):Math.min(available/W,740/fullHeight,1.5);
  const w=W*scale,h=fullHeight*scale;
  sizeMap(w,h);
@@ -1186,7 +1199,7 @@ const hunterBody=new Image();
 hunterBody.onload=()=>draw();
 hunterBody.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAABMCAYAAAAShYVmAAAAAXNSR0IArs4c6QAAAetJREFUaIHtmTFOwzAUhn8jhrZXaJfsXKCVop4Ahkoco3POwMwxkDrACVAluEB3FrgCsJUBXtW4du1nOymu3zc2dmJ9efr96gCCIAiCIAj/F5X6hvW8BgCsn9db0/VqOlMA8Pb6EvWci6jZJyTa+OJ2AQBYPaxahj+3361x9x+/l5vJsPX71fWNAoDN0yPrueUaB7AFDg3bIPPE3htgrSVb48ELr+f1LkE4LMcKy/Gh3Go6QzWded8nW+MxNc6qbZ3YWs/WuCy8b2ThfXMZOrGe1woARmqQZOfkdo3ZGk/Wq9y9fwVNLq5XCa5xgvrpZjJsFa/tDej9eCjZGu+sxm1mPd7EefcqJ+sOidAuUYzHwjWfrfGQHE9qOpSijCdFr21fsjUekiqtndJ0RuKDr2lbumRrnFPjxp5kpAYAwlOGjHL7+WyNy8L7JlmOU0q4UiY0t3XKMa4bbQIfTGliSyPXm8nWOGfbM3aFoTnummf4SnceO2fnxm1p45pH121rzNY4J1Vap7MuXKlAvcmeWePzbBRhnNBNHFVLqbB0p46c1rowpoxvL7JLmb9a3zvtPe+zw87+5es7HvdbkYtsjcvC+0YW3jfJ/3N2NV6nKOPGPKad0GCSO96LoowbkRr3JPqrG+Pe3PFHydb4D1bAv2DnP9igAAAAAElFTkSuQmCC';
 function draw(){
- if(!background||view.screenHeight!==(mapFull()?simMain.clientHeight:0)||view.map!==id||view.low!==hasLowSlot()||(canvas.parentElement.offsetWidth||900)!==view.available){setupCanvas();view.map=id}
+ if(!background||view.screenHeight!==(viewer.open?window.innerHeight*.90-58:0)||view.map!==id||view.low!==hasLowSlot()||(canvas.parentElement.offsetWidth||900)!==view.available){setupCanvas();view.map=id}
  let g=ctx,{w,h,ox,oy,scale}=view;
  g.setTransform(1,0,0,1,0,0);g.drawImage(background,0,0);
  g.setTransform(2*scale,0,0,2*scale,2*ox,2*oy);g.imageSmoothingEnabled=false;
@@ -1273,6 +1286,7 @@ canvas.onpointerup=e=>{
  if(placing&&e.button===0){drag=null;placeHunter(e);return}
  if(drag===null||e.button!==0)return;
  let i=hit(e),a=drag,row=phases[idx].layout,d=target(e);drag=ghost=null;$('tip').style.display='none';
+ if(!viewer.open&&i<0&&a<0&&tool<0&&selected<0&&!worker){openMap();return}
  if(run||worker){selected=i;tool=-1;inspector();draw();return}
  if(a!==i&&row[a]&&row[i])mutate(()=>{let x=position(i,row),z=position(a,row);[row[a],row[i]]=[{...row[i],x:z},{...row[a],x}];selected=i;tool=-1});
  else if(i<0&&(tool>=0||row[a])){
@@ -1281,7 +1295,7 @@ canvas.onpointerup=e=>{
  }else{tool=-1;selected=i;render()}
 };
 canvas.oncontextmenu=e=>{e.preventDefault();let i=hit(e);if(i>=0&&!run&&!worker)mutate(()=>{phases[idx].layout[i]=null;selected=-1})};
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(simMain.classList.contains('expanded')){simMain.classList.remove('expanded');screenChanged();return}placing=false;selected=tool=-1;render()}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(viewer.open){e.preventDefault();closeMap();return}placing=false;selected=tool=-1;render()}});
 window.onresize=draw;$('ranges').onchange=$('route').onchange=draw;
 function pause(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶'}
 function stop(){pause();worker?.terminate();worker=null;pin=-1;nextFrame=frame=run=null;elapsed=0;$('run').textContent='▶  Simulate'}
