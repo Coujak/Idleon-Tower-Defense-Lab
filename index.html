@@ -29,17 +29,30 @@ header .wrap{height:60px}
 #builder{position:sticky;top:6px;z-index:5;padding:0;background:#141f32;box-shadow:0 6px 18px #02091550;--funds:#6ce4bd}
 #builder[data-budget=low]{--funds:#ffcc75}
 #builder[data-budget=over]{--funds:#ff858c}
-.money{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;padding:10px 14px;gap:14px}
+.money{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;padding:9px 14px;gap:10px;text-align:center}
 .money>div,.money>button{min-width:0}
 .money span,.money strong{display:block;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .money span{font-size:12px;font-weight:500}
 .money strong{font-size:17px;margin-top:2px;letter-spacing:-.3px}
-#setupCost{color:#ffda87}
+#setupCost,#spentValue{color:#ffda87}
+.money>b{color:#8da2bf;font-size:20px}
+#phaseCost{font-size:12px;color:#aebdd6;border-left:1px solid #3b4b61;padding-left:10px}
+#phaseCost strong{font-size:13px}
+#builder{container-type:inline-size}
+@container (max-width:540px){
+ .left #builder .money{gap:3px;padding:6px;grid-template-columns:1fr auto 1fr auto 1fr}
+ .money>b{font-size:13px}
+ #builder #editBudget{padding:4px 1px}
+ .left #builder .money strong{font-size:clamp(11px,3.4cqw,14px)}
+ .left #builder .money span{font-size:11px}
+ .trayTitle{flex-wrap:wrap}
+ #phaseCost{padding-left:5px}
+}
 #balance span,#balance strong{color:var(--funds)}
-#editBudget{text-align:left;padding:5px 12px;background:#101b2d;border:1px solid #354665}
+#editBudget{text-align:center;padding:5px 8px;background:#101b2d;border:1px solid #354665}
 #editBudget:hover{border-color:#92baff}
 #editBudget strong{color:#bdceff}
-#undo{padding:7px 12px}
+#undo{padding:3px 10px;font-size:12px}
 .funds{height:3px;background:#2a394f}
 #fundsUsed{height:100%;background:var(--funds)}
 #toolsTray{padding:9px 14px 10px}
@@ -76,27 +89,28 @@ aside section{padding:14px}
 @media(min-width:1061px){aside{position:sticky;top:6px;max-height:calc(100dvh - 12px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#415574 transparent}aside section{flex-shrink:0}}
 @media(max-width:1060px){aside{grid-template-columns:1fr 1fr}#inspector{grid-row:span 2}}
 @media(max-width:800px){#palette{display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#405a77 transparent;padding-bottom:4px}#palette button{flex:0 0 70px}#toolsTray{padding:6px 10px}.money{padding:8px 10px;gap:8px}.money strong{font-size:14px}#editBudget{padding:5px 6px}#hint{margin-top:3px}}
-@media(max-width:700px){aside{display:flex}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls .fill{display:none}.controls label:first-child{grid-column:1/-1}.controls input,.controls select,.controls #waveMode{width:100%!important}.controls button{padding:9px 4px}.controls #run{padding:7px 4px;font-size:14px}#builder{top:0}.money{grid-template-columns:1fr 1fr 1fr}.money span{font-size:11px}#undo{font-size:12px;padding:3px 8px;position:absolute;right:10px;top:calc(100% - 36px)}#builder:has(#toolsTray[hidden]) #undo{display:none}#hint{padding-right:60px;min-height:29px;line-height:1.3}#palette canvas[data-art]{width:36px;height:36px}#planCost{font-size:11px}.trayTitle{gap:6px}.money strong{font-size:13px}#deselect{flex-shrink:0}.head{padding:8px}#metrics small{display:block}}
+@media(max-width:700px){aside{display:flex}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls .fill{display:none}.controls label:first-child{grid-column:1/-1}.controls input,.controls select,.controls #waveMode{width:100%!important}.controls button{padding:9px 4px}.controls #run{padding:7px 4px;font-size:14px}#builder{top:0}.money span{font-size:11px}#undo{font-size:12px;padding:3px 8px;position:absolute;right:10px;top:calc(100% - 36px)}#builder:has(#toolsTray[hidden]) #undo{display:none}#hint{padding-right:60px;min-height:29px;line-height:1.3}#palette canvas[data-art]{width:36px;height:36px}#planCost{font-size:11px}.trayTitle{gap:6px}.money strong{font-size:13px}#deselect{flex-shrink:0}.head{padding:8px}#metrics small{display:block}}
 @media(max-height:570px){#builder,aside{position:static;max-height:none}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.13.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.13.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
 <div class=main><div class=left>
 <section id=builder>
 <div class=money>
- <div><span>Setup cost</span><strong id=setupCost aria-live=polite></strong></div>
- <button id=editBudget title="Edit your starting points"><span id=budgetSource>Budget</span><strong id=budgetValue></strong></button>
- <div id=balance><span id=balanceLabel></span><strong id=balanceValue></strong></div>
- <button id=undo>Undo</button>
+ <button id=editBudget title="Edit starting points"><span>Budget ✎</span><strong id=budgetValue></strong></button>
+ <b aria-hidden=true>−</b>
+ <div title="The most points needed across all phases after refunds"><span id=spentLabel>Setup cost</span><strong id=spentValue></strong></div>
+ <b aria-hidden=true>=</b>
+ <div id=balance aria-live=polite><span id=balanceLabel></span><strong id=balanceValue></strong></div>
 </div>
 <div class=funds><div id=fundsUsed></div></div>
-<div id=toolsTray><div class=trayTitle><strong>Towers</strong><span id=planCost></span><span class=fill></span><button id=deselect hidden>Done</button></div>
+<div id=toolsTray><div class=trayTitle><strong>Towers</strong><span id=planCost></span><span id=phaseCost>Setup <strong id=setupCost></strong></span><span class=fill></span><button id=undo>Undo</button><button id=deselect hidden>Done</button></div>
 <div id=palette></div><div id=hint></div></div>
 </section>
 <section class=scene>
-<div class="row head" style="flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><span id=record></span><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select></div>
+<div class="row head" style="flex-wrap:wrap"><div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span></div><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select></div>
 
 <div class=canvas><canvas id=game aria-label="Tower platform map"></canvas><div id=tip></div></div>
 <div class="row hunter"><img width=32 height=32 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAPFBMVEUAAAAEFQQAAAAIJwglgh8RWheFuTH///++vr71wpXgpXG7fEidXzF1Nw88JhLd3d3A6DqwsLCZmZloSSZfIcJzAAAAAXRSTlMAQObYZgAAAzZJREFUSMeV1YFy2yAYA+Bh9P/raqBp9/7vOknEMUm2XaNr3HPq7wQYuz+2l/NjZvv5akwNX6d3cPtmpjzhVp4yxmjM77im1spT043wn04KmRcnnaDsfZvwnw6wQBwBErUTCgjacRwPDMno23okpoQrzYGSiUVGJC7goY6uNKUXytoRE8oF9GN5ugDHyev3I5TIRJQbzOBprQvMipSTencmDC5QOWGhrCVxjrQOwoTZATnWmkBZYA0Ez+uyNh15uF8MIV2vQNxBhNDqeoOg2OGaXb3BDzXGk2v74g4oZ/gh+LGVpdGu0Yk9uwlpJqT8v9tPdw+9saoCObPTeWUGQPcAKYOUW+x0YmffGMige4CSoLQjfMgQ00Cf4dzCAe3MMeIh3mh2j7A6iNGJAORdwJDZAVhgnYnfAzERlsxVC0Mg/gIxgg98hkrrmvMLZOQTHIC7CC/gevQzA1awW+HpoiIvoGxLJgzoE/URIpKkjiF59yS2rplVQC8S3ODXhFnpgq535PpkGBaUMic64Zfg12YHO79fdN/UZTdh0dyqYS0yhnIqnE4Qy5ZrXRCSAK8sV/g5YbBwGHJ2V7fvXpoDQhNNN34Kfm41cYVc10FIZxW3qI4fOobmhHxt6xXWIye00v25bqZillH+AjMqZ5lNsllpUULGGICaF5i4Qf69EzYxXtUaKDtlUIWWh3LCN8IwDK11FK4PnWBjgECztAs/Vp9vgm+GkYZKp1NdYm/v7wB2SjlAFqB5hEEXcii+Lcfm2SlLQCwRJ6xXmEEXAf5uC5yyqDOJyw2KVe1wpDZ70HUuUSIMvX8ki2ewQm+dy6V6yCqU24Hd6pR2K4SgKkPdMSHjwlN2szhhpXClfvMDDEvv2MnO0sw7qErofQOW+n3X7qXp3hGxQlV6sDzMhV0kidG7DlEiFqhktaSr0Okh3abopGma99AreryugrCc0nWmrcc9BMjqIT3cKZtGaynaHyBUyCZLU0GUubZXo6PuyDlHVfJqaUmsMvwqmYbVc+ORELpyXkpySJVLlkCnlamdOTcOofwWIWoZUMKdGAFEV27/jmehpen3YmZn+WLsLLeXmN1BX8gUfwC6VEnPdjG7dAAAAABJRU5ErkJggg==" alt=""><button id=hunterSettings>Stop Right There</button><span id=hunterStatus></span><div class=fill></div><button id=locate>Position</button><button id=cast>Cast now</button></div>
@@ -768,21 +782,26 @@ function displayFunds(){
  const points=n=>Number.isSafeInteger(n)?pointText(n):'≈ '+fmt(n);
  $('setupCost').textContent=points(total)+' pts';
  $('setupCost').title='Placement and upgrades from an empty map using your Construction discounts.';
- $('budgetSource').textContent=(saved!=null?'Manual':estimate.saved?'Checkpoint + estimate':'Estimated')+' budget ✎';
- $('budgetValue').textContent=points(cap);
+ const source=saved!=null?'Manual':estimate.saved?'Checkpoint + estimate':'Estimated';
+ $('editBudget').title=source+' budget · Edit starting points';
+ $('editBudget').setAttribute('aria-label',source+' budget, '+points(cap)+' points. Edit starting points');
+ $('budgetValue').textContent=points(cap)+' pts';
+ $('spentLabel').textContent=phases.length>1?'Plan peak':'Setup cost';
+ $('spentValue').textContent=points(peak)+' pts';
+ $('phaseCost').hidden=phases.length===1;
  $('balanceLabel').textContent=state==='over'?'Over budget':state==='low'?'Low · remaining':'Remaining';
- $('balanceValue').textContent=points(Math.abs(remaining))+(Math.abs(remaining)===1?' pt':' pts');
+ $('balanceValue').textContent=(remaining<0?'−':'')+points(Math.abs(remaining))+(Math.abs(remaining)===1?' pt':' pts');
  $('builder').dataset.budget=state;
  $('fundsUsed').style.width=(cap?Math.min(100,100*peak/cap):peak?100:0)+'%';
  const n=layout.filter(Boolean).length;
- $('planCost').textContent=n+' placed'+(phases.length>1?' · Phase '+(idx+1)+' · Plan peak '+points(peak)+' pts':' · Level 1 prices');
+ $('planCost').textContent=n+' placed'+(phases.length>1?' · Phase '+(idx+1):' · Level 1 prices');
  $('planCost').title='Remaining points use the peak cost across all phases after refunds.';
  $('editBudget').disabled=!!worker;
 }
 $('editBudget').onclick=()=>{
  pause();
  const estimate=budgetFor(id,+$('first').value,stats),value=safe(budgetKey(),null)??estimate.total;
- modal('Starting points','<p>Budget for '+titles[id]+' before wave '+$('first').value+'. Includes tower placement and upgrades across all phases, after refunds.</p><label>Points <input type=number min=0 step=1 id=budgetInput value="'+value+'"></label><div class="row tools"><button class=primary id=setFunds>Set budget</button><button id=useEstimate>Use estimate · '+pointText(estimate.total)+'</button></div><p id=budgetError class=warn></p>');
+ modal('Starting points','<p>'+(safe(budgetKey(),null)!=null?'Manual':estimate.saved?'Checkpoint + estimate':'Estimated')+' budget for '+titles[id]+' before wave '+$('first').value+'. Includes tower placement and upgrades across all phases, after refunds.</p><label>Points <input type=number min=0 step=1 id=budgetInput value="'+value+'"></label><div class="row tools"><button class=primary id=setFunds>Set budget</button><button id=useEstimate>Use estimate · '+pointText(estimate.total)+'</button></div><p id=budgetError class=warn></p>');
  const apply=n=>{store(budgetKey(),n);displayFunds();$('dialog').close()};
  $('useEstimate').onclick=()=>apply(null);
  $('setFunds').onclick=()=>{const n=$('budgetInput').valueAsNumber;if(Number.isSafeInteger(n)&&n>=0)apply(n);else $('budgetError').textContent='Enter a whole number of points.'}
