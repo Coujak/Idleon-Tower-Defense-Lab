@@ -104,6 +104,10 @@ aside section{padding:14px}
 #statForm .statsPair label{display:grid}
 #statForm input[type=checkbox]{width:17px;height:17px;accent-color:#75e4c7}
 #statForm input.changed{border-color:#72dccc;color:#91f9db}
+#statForm #atomRow{flex-wrap:wrap;gap:10px 18px}
+#statForm #atomRow label{display:grid;width:100px}
+#atomRow strong{color:#85e9ce;font-size:14px}
+#carbonDamage{color:#ffda87;font-size:13px;margin-top:4px}
 #statForm #roastInfo{color:#ffda87}
 #statForm .statActions{margin:12px 0 16px;flex-wrap:wrap}
 #statForm{border-bottom:1px solid #364661}
@@ -112,7 +116,7 @@ aside section{padding:14px}
 #lagActions input,#lagActions button{height:38px;box-sizing:border-box;width:100%;min-width:0}
 @media(max-width:600px){#lagActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#lagActions button{padding:4px;font-size:13px}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.14.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.14.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -171,7 +175,9 @@ function parseStats(text){
  hunters.sort((a,b)=>b.level-a.level);
  const info=read(d.TotemInfo),opt=read(d.OptLacc||[]),salt=read(d.SaltLick||[]);
  const checkpoints=records.map((_,i)=>({wave:Math.max(0,Math.floor(+info[1]?.[i]||0)),points:Math.max(0,Math.floor(+info[2]?.[i]||0))}));
- return {levels,records,roast,start,lumi:lumi>0,hunters,checkpoints,meal:Math.max(1,+opt[328]||1),salt:1+.05*(+salt[6]||0),vote:+opt[453]===16}
+ let carbonLevel=null;
+ try{const n=read(d.Atoms)?.[5];if(n!=null&&n!==''&&Number.isSafeInteger(+n)&&+n>=0&&+n<1e6)carbonLevel=+n}catch{}
+ return {levels,records,roast,start,carbonLevel,lumi:lumi>0,hunters,checkpoints,meal:Math.max(1,+opt[328]||1),salt:1+.05*(+salt[6]||0),vote:+opt[453]===16}
 }
 function hunterConfig(id,stats,v={}){
  v=v||{};
@@ -674,7 +680,7 @@ const $=s=>document.getElementById(s),canvas=$('game'),ctx=canvas.getContext('2d
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),clone=structuredClone;
 const safe=(key,other)=>{try{return JSON.parse(localStorage.getItem('tdlab:'+key))??other}catch{return other}};
 const store=(k,v)=>{try{localStorage.setItem('tdlab:'+k,JSON.stringify(v))}catch{notice('Browser storage unavailable. Export the plan to keep your changes.')}};
-const demo={levels:[170,170,200,210,220,220,220,220,120],records:Array(8).fill(0),lumi:true,start:9000,roast:70};
+const demo={carbonLevel:52,levels:[170,170,200,210,220,220,220,220,120],records:Array(8).fill(0),lumi:true,start:9000,roast:70};
 let imported=safe('stats',null),customStats=safe('statOverrides',null),stats={...(imported||demo),...customStats},id=safe('map',5),pts,phases,idx=0,selected=-1,tool=-1,template,hover=-1,drag=null,historyStack=[],worker,run,elapsed=0,playing=false,frame,raf,lastTick,noticeTimer;
 const time=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s%60)].map(x=>('0'+x).slice(-2)).join(':')+(Math.floor(s*10)%10?'.'+Math.floor(s*10)%10:'');
 const fmt=n=>{let k=Math.max(0,Math.floor(Math.log10(n||1)/3));return k>5?n.toExponential(2):+(n/1000**k).toFixed(3)+['','K','M','B','T','Q'][k]};
@@ -1324,7 +1330,7 @@ $('importBtn').onclick=()=>{
  $('load').onclick=()=>{try{apply(parseStats($('paste').value.trim()))}catch{$('msg').textContent='Could not read a full IT export. Check Tower, Dream, TotemInfo and Menagerie.'}};
  $('forget').onclick=()=>apply(null)
 };
-$('dialog').onclose=()=>{cancelSearch();$('body').replaceChildren()};
+$('dialog').onclose=()=>{if($('dialog').open)return;cancelSearch();$('body').replaceChildren()};
 $('more').onclick=()=>{
  pause();
  const base=imported||demo,first=+$('first').value,key=budgetKey(),estimate=budgetFor(id,first,stats).total;
@@ -1332,6 +1338,8 @@ $('more').onclick=()=>{
  modal('Tools & account','<form id=statForm><p>'+(imported?'Imported account':'Demo account')+' · Changes apply across maps in this browser. Importing an account resets stat edits.</p>'+
  '<h3>Construction levels</h3><p>Set a level to 0 to lock that tower. Placed towers keep their in-run upgrades.</p>'+
  '<div class=statGrid>'+names.map((n,i)=>'<label>'+icons(i)+n+levelInput('construction'+i,stats.levels[i])+'</label>').join('')+'</div>'+
+ '<h3>Carbon · Wizard Maximizer</h3><div class="row" id=atomRow><label>Atom level<input type=number id=carbonLevel min=0 max=999999 step=1 placeholder="Unknown" value="'+(stats.carbonLevel??'')+'"></label><div><strong id=carbonCap></strong><div id=carbonDamage></div></div></div>'+
+ '<p>Each Atom level raises the Construction cap by 2. Damage depends on actual tower levels, so adjust those above to test higher levels.</p>'+
  '<h3>Wizard bonuses</h3><label><input type=checkbox id=doubleTrait '+(stats.lumi?'checked':'')+'>Menagerie · Double the first trait</label>'+
  '<div class=statsPair style="margin-top:10px"><label>Equinox · Slow Roast Wiz (%/s)'+levelInput('roastRate',stats.roast)+'</label><label>Menagerie bonus level'+levelInput('menaLvl',stats.start/600)+'</label></div>'+
  '<p id=roastInfo></p><h3>Starting points · '+titles[id]+' · Wave '+first+'</h3>'+
@@ -1342,9 +1350,15 @@ $('more').onclick=()=>{
  $('dialog').scrollTop=0;
  paintIcons();
  const form=$('statForm'),fields=names.map((_,i)=>$('construction'+i));
- const readStats=()=>({levels:fields.map(el=>el.valueAsNumber),lumi:$('doubleTrait').checked,roast:$('roastRate').valueAsNumber,start:$('menaLvl').valueAsNumber*600});
+ const atom=$('carbonLevel');
+ atom.required=base.carbonLevel!=null;
+ const readStats=()=>({carbonLevel:atom.value===''?null:atom.valueAsNumber,levels:fields.map(el=>el.valueAsNumber),lumi:$('doubleTrait').checked,roast:$('roastRate').valueAsNumber,start:$('menaLvl').valueAsNumber*600});
  function refreshStats(){
   const v=readStats();
+  atom.classList.toggle('changed',v.carbonLevel!==(base.carbonLevel??null));
+  $('carbonCap').textContent=v.carbonLevel==null?'Atom level unavailable':atom.validity.valid?'+'+2*v.carbonLevel+' max levels per tower':'Enter a whole level of 0 or higher';
+  const bonus=Math.round((carbonFor(v)-1)*100);
+  $('carbonDamage').textContent=fields.every(el=>el.validity.valid)?'+'+bonus.toLocaleString('en-US')+'% wizard damage · '+carbonFor(v).toFixed(2)+'×':'Check Construction levels';
   fields.forEach((el,i)=>el.classList.toggle('changed',v.levels[i]!==base.levels[i]));
   $('roastInfo').textContent=Number.isFinite(v.start)&&Number.isFinite(v.roast)&&v.start>=0&&v.roast>=0?
    'Start at '+v.start.toLocaleString('en-US')+' s · '+roastMultiplier(v,0).toLocaleString('en-US',{maximumFractionDigits:2})+'× damage · Caps at 14,400 s':'Enter nonnegative levels.';
@@ -1352,13 +1366,14 @@ $('more').onclick=()=>{
  form.oninput=refreshStats;refreshStats();
  $('autoPoints').onclick=()=>{$('statPoints').value=''};
  $('resetStats').onclick=()=>{
+  atom.value=base.carbonLevel??'';
   fields.forEach((el,i)=>el.value=base.levels[i]);$('doubleTrait').checked=base.lumi;
   $('roastRate').value=base.roast;$('menaLvl').value=base.start/600;$('statPoints').value='';refreshStats()
  };
  form.onsubmit=e=>{
   e.preventDefault();
   const v=readStats(),budget=$('statPoints').value===''?null:$('statPoints').valueAsNumber;
-  const different=v.levels.some((n,i)=>n!==base.levels[i])||v.lumi!==base.lumi||v.start!==base.start||v.roast!==base.roast;
+  const different=v.carbonLevel!==(base.carbonLevel??null)||v.levels.some((n,i)=>n!==base.levels[i])||v.lumi!==base.lumi||v.start!==base.start||v.roast!==base.roast;
   stop();customStats=different?v:null;stats={...base,...customStats};
   store('statOverrides',customStats);store(key,budget);
   placing=false;tool=selected=-1;template=null;$('dialog').close();render();
