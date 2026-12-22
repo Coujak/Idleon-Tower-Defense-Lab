@@ -115,8 +115,23 @@ aside section{padding:14px}
 #lagActions{display:grid;grid-template-columns:135px auto auto auto;align-items:end;justify-content:start;gap:10px}
 #lagActions input,#lagActions button{height:38px;box-sizing:border-box;width:100%;min-width:0}
 @media(max-width:600px){#lagActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#lagActions button{padding:4px;font-size:13px}}
+#palette .priceTag[data-ok=true],.priceBox [data-ok=true]{color:#77efb8}
+#palette .priceTag[data-ok=false],.priceBox [data-ok=false]{color:#ff8992}
+#palette button:disabled .priceTag{color:#aab4c5}
+.mapTools{display:flex;align-items:center;gap:4px}
+.mapTools button{font-size:13px;padding:5px 9px;min-height:34px}
+.mapTools #zoomReset{min-width:60px;font-variant-numeric:tabular-nums}
+.mapTools #zoomIn,.mapTools #zoomOut{font-size:18px;padding:2px;width:33px}
+#wide{margin-left:4px}
+.canvas.zoomed{overflow:auto;scrollbar-width:thin;scrollbar-color:#506988 #101b2b}
+.zoomed #game{max-width:none;cursor:grab}
+.zoomed #game.panning{cursor:grabbing}
+main.wrap:fullscreen,main.wrap.expanded{width:100%;height:100%;overflow:auto;background:#0b1120;padding:0 12px 12px;box-sizing:border-box}
+main.wrap.expanded{position:fixed;inset:0;z-index:999}
+body:has(main.expanded){overflow:hidden}
+@media(max-width:700px){.mapTools{width:100%}#wide{margin-left:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.14.4</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.15.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -134,7 +149,7 @@ aside section{padding:14px}
 <div id=palette></div><div id=hint></div></div>
 </section>
 <section class=scene>
-<div class="row head" style="flex-wrap:wrap"><div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span></div><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select></div>
+<div class="row head" style="flex-wrap:wrap"><div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span></div><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select><div class=mapTools aria-label="Map view"><button id=zoomOut aria-label="Zoom out">−</button><button id=zoomReset title="Reset zoom" aria-label="Reset zoom">100%</button><button id=zoomIn aria-label="Zoom in">+</button><button id=wide>⛶ Fullscreen</button></div></div>
 
 <div class=canvas><canvas id=game aria-label="Tower platform map"></canvas><div id=tip></div></div>
 <div class="row hunter"><img width=32 height=32 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAPFBMVEUAAAAEFQQAAAAIJwglgh8RWheFuTH///++vr71wpXgpXG7fEidXzF1Nw88JhLd3d3A6DqwsLCZmZloSSZfIcJzAAAAAXRSTlMAQObYZgAAAzZJREFUSMeV1YFy2yAYA+Bh9P/raqBp9/7vOknEMUm2XaNr3HPq7wQYuz+2l/NjZvv5akwNX6d3cPtmpjzhVp4yxmjM77im1spT043wn04KmRcnnaDsfZvwnw6wQBwBErUTCgjacRwPDMno23okpoQrzYGSiUVGJC7goY6uNKUXytoRE8oF9GN5ugDHyev3I5TIRJQbzOBprQvMipSTencmDC5QOWGhrCVxjrQOwoTZATnWmkBZYA0Ez+uyNh15uF8MIV2vQNxBhNDqeoOg2OGaXb3BDzXGk2v74g4oZ/gh+LGVpdGu0Yk9uwlpJqT8v9tPdw+9saoCObPTeWUGQPcAKYOUW+x0YmffGMige4CSoLQjfMgQ00Cf4dzCAe3MMeIh3mh2j7A6iNGJAORdwJDZAVhgnYnfAzERlsxVC0Mg/gIxgg98hkrrmvMLZOQTHIC7CC/gevQzA1awW+HpoiIvoGxLJgzoE/URIpKkjiF59yS2rplVQC8S3ODXhFnpgq535PpkGBaUMic64Zfg12YHO79fdN/UZTdh0dyqYS0yhnIqnE4Qy5ZrXRCSAK8sV/g5YbBwGHJ2V7fvXpoDQhNNN34Kfm41cYVc10FIZxW3qI4fOobmhHxt6xXWIye00v25bqZillH+AjMqZ5lNsllpUULGGICaF5i4Qf69EzYxXtUaKDtlUIWWh3LCN8IwDK11FK4PnWBjgECztAs/Vp9vgm+GkYZKp1NdYm/v7wB2SjlAFqB5hEEXcii+Lcfm2SlLQCwRJ6xXmEEXAf5uC5yyqDOJyw2KVe1wpDZ70HUuUSIMvX8ki2ewQm+dy6V6yCqU24Hd6pR2K4SgKkPdMSHjwlN2szhhpXClfvMDDEvv2MnO0sw7qErofQOW+n3X7qXp3hGxQlV6sDzMhV0kidG7DlEiFqhktaSr0Okh3abopGma99AreryugrCc0nWmrcc9BMjqIT3cKZtGaynaHyBUyCZLU0GUubZXo6PuyDlHVfJqaUmsMvwqmYbVc+ORELpyXkpySJVLlkCnlamdOTcOofwWIWoZUMKdGAFEV27/jmehpen3YmZn+WLsLLeXmN1BX8gUfwC6VEnPdjG7dAAAAABJRU5ErkJggg==" alt=""><button id=hunterSettings>Stop Right There</button><span id=hunterStatus></span><div class=fill></div><button id=locate>Position Hunter</button><button id=cast>Cast now</button></div>
@@ -774,6 +789,7 @@ function placeHunter(e){
  hunter=hunterConfig(id,stats,{...hunter,x,lane:lane.i});placing=false;save();render()
 }
 function loadMap(n){
+ mapZoom=1;pan=null;
  stop();id=n;pts=slots(id);store('map',id);$('map').value=id;
  let plan=safe(workspaceKey(id),null);
  if(id===2&&!plan){
@@ -799,11 +815,20 @@ function mutate(fn){if(run||worker)stop();checkpoint();fn();save();render()}
 function switchPhase(n){stop();idx=n;selected=tool=-1;render()}
 const descriptions=p=>({start:'At the start',enemy:'Each enemy HP < '+p.value+'%',boss:'Bosses only · each ≤ '+p.value+'%',count:'Enemies left ≤ '+p.value,time:'After '+time(p.value),hp:'Total HP ≤ '+p.value+'%'})[p.kind];
 function budgetKey(){return 'budget'+id+'-'+$('first').value}
+let availablePoints=0;
+function markPrices(){
+ for(const el of document.querySelectorAll('#palette [data-cost],.priceBox [data-cost]')){
+  const cost=Number(el.dataset.cost),ok=cost<=availablePoints;
+  el.dataset.ok=ok;
+  el.title=ok?'Affordable':'Short by '+pointText(cost-availablePoints)+' pts';
+ }
+}
 function displayFunds(){
  const layout=phases[idx].layout,total=purchases(layout,stats).total;
  const peak=ledger(phases,stats).at(-1).peak;
  const saved=safe(budgetKey(),null),estimate=budgetFor(id,+$('first').value,stats);
  const cap=saved??estimate.total,remaining=cap-peak;
+ availablePoints=remaining;markPrices();
  const state=remaining<0?'over':remaining<=cap*.1?'low':'ok';
  const points=n=>Number.isSafeInteger(n)?pointText(n):'≈ '+fmt(n);
  $('setupCost').textContent=points(total)+' pts';
@@ -964,7 +989,7 @@ function liveStats(){
  el.textContent=fmt(u.t===7?d*(1+.3*u.B)/2:u.t===0?d*(1+.25*u.A):d);
  if($('execute'))$('execute').textContent=fmt(d*(1+2*u.A))
 }
-function inspector(){tracking=null;lastStat=-1;fillInspector();paintIcons()}
+function inspector(){tracking=null;lastStat=-1;fillInspector();markPrices();paintIcons()}
 // The point editor accepts safe integers. Stop before cumulative costs lose precision.
 function levelLimit(t,account){
  let level=1,cost=placement(t,0);
@@ -976,11 +1001,11 @@ function towerPrices(v){
  let placed=selected>=0?ledger(phases.slice(0,idx+1),stats,true).at(-1).towers.get(selected):null;
  let base=placed?.base??placement(v.t,phases[idx].layout.filter(Boolean).length),up=0;
  for(let l=1;l<v.lv;l++)up+=price(v.t,l,stats);
- const row=(k,n)=>'<div>'+k+'<b>'+pointText(n)+'</b></div>';
+ const row=(k,n,cost=null)=>'<div>'+k+'<b'+(cost==null?'':' data-cost="'+cost+'"')+'>'+pointText(n)+'</b></div>';
  return '<div class=priceBox><strong>Points</strong>'+
- row(placed?'Placement in plan':'Next placement',base)+
- row('Upgrades to Lv '+v.lv,up)+row('Total at Lv '+v.lv,base+up)+
- (v.lv<levelLimit(v.t,stats)?row('Upgrade to Lv '+(v.lv+1),price(v.t,v.lv,stats)):'')+
+ row(placed?'Placement in plan':'Next placement',base,placed?null:base)+
+ row('Upgrades to Lv '+v.lv,up)+row('Total at Lv '+v.lv,base+up,placed?null:base+up)+
+ (v.lv<levelLimit(v.t,stats)?row('Upgrade to Lv '+(v.lv+1),price(v.t,v.lv,stats),price(v.t,v.lv,stats)+(placed?0:base+up)):'')+
  (placed?row('Sell refund',placed.refund)+'<span>Estimated using preset build order.</span>':'')+'</div>'
 }
 function fillInspector(){
@@ -1037,7 +1062,7 @@ function render(){ghost=null;
 function renderPalette(){
  const left=$('palette').scrollLeft;
  const count=phases[idx].layout.filter(Boolean).length;
- $('palette').innerHTML=names.map((n,t)=>'<button aria-pressed="'+(tool===t)+'" class="'+(tool===t?'on':'')+'" title="'+n+' · '+(stats.levels[t]?pointText(placement(t,count))+' points to place at Lv 1':'Locked')+'">'+icons(t)+'<span>'+short[t]+'</span><b class=priceTag>'+(stats.levels[t]?fmt(placement(t,count))+' pts':'Locked')+'</b></button>').join('');
+ $('palette').innerHTML=names.map((n,t)=>'<button aria-pressed="'+(tool===t)+'" class="'+(tool===t?'on':'')+'" title="'+n+' · '+(stats.levels[t]?pointText(placement(t,count))+' points to place at Lv 1':'Locked')+'">'+icons(t)+'<span>'+short[t]+'</span><b class=priceTag'+(stats.levels[t]?' data-cost="'+placement(t,count)+'"':'')+'>'+(stats.levels[t]?fmt(placement(t,count))+' pts':'Locked')+'</b></button>').join('');
  Array.from($('palette').children).forEach((b,t)=>{b.disabled=!stats.levels[t];b.onclick=()=>selectTool(t)});$('palette').scrollLeft=left;
 }
 
@@ -1063,14 +1088,49 @@ function sceneFor(n){
 function hasLowSlot(){
  return id===1&&pts.some((p,i)=>p.y===952&&phases.some(ph=>ph.layout[i]));
 }
+let mapZoom=1,pan=null;
+const viewport=canvas.parentElement,simMain=document.querySelector('main');
+function sizeMap(w,h){
+ viewport.classList.toggle('zoomed',mapZoom>1);
+ viewport.style.height=mapZoom>1?Math.ceil(h)+'px':'';
+ canvas.style.width=w*mapZoom+'px';canvas.style.height=h*mapZoom+'px';
+ $('zoomReset').textContent=Math.round(100*mapZoom)+'%';
+ $('zoomOut').disabled=mapZoom<=1;$('zoomIn').disabled=mapZoom>=3;
+ canvas.title=mapZoom>1?'Drag empty space to pan. Click the zoom percentage to reset.':'';
+ if(mapZoom===1)viewport.scrollLeft=viewport.scrollTop=0
+}
+function zoomMap(z){
+ const r=canvas.getBoundingClientRect(),v=viewport.getBoundingClientRect();
+ const cx=(v.left+viewport.clientWidth/2-r.left)/r.width,cy=(v.top+viewport.clientHeight/2-r.top)/r.height;
+ mapZoom=clamp(z,1,3);sizeMap(view.w,view.h);
+ viewport.scrollLeft=cx*canvas.offsetWidth-viewport.clientWidth/2;
+ viewport.scrollTop=cy*canvas.offsetHeight-viewport.clientHeight/2;
+ $('tip').style.display='none';ghost=null;hover=-1;draw()
+}
+$('zoomIn').onclick=()=>zoomMap(mapZoom+.25);
+$('zoomOut').onclick=()=>zoomMap(mapZoom-.25);
+$('zoomReset').onclick=()=>zoomMap(1);
+function screenChanged(){
+ const full=document.fullscreenElement===simMain||simMain.classList.contains('expanded');
+ $('wide').textContent=full?'⛶ Exit fullscreen':'⛶ Fullscreen';
+ requestAnimationFrame(()=>{draw();if(full)simMain.scrollTop=0})
+}
+$('wide').onclick=async()=>{
+ if(document.fullscreenElement===simMain)return document.exitFullscreen();
+ if(!simMain.classList.contains('expanded')&&document.fullscreenEnabled){
+  try{await simMain.requestFullscreen();return}catch{}
+ }
+ simMain.classList.toggle('expanded');screenChanged()
+};
+document.addEventListener('fullscreenchange',screenChanged);
 function setupCanvas(){
  const [sky,ground]=sceneFor(id);
  const [W,H]=sceneSize[id],low=hasLowSlot();
  const fullHeight=low?1014:H;
- const available=canvas.parentElement.clientWidth||900;
+ const available=canvas.parentElement.offsetWidth||900;
  const scale=Math.min(available/W,740/fullHeight,1.5);
  const w=W*scale,h=fullHeight*scale;
- canvas.style.width=w+'px';canvas.style.height=h+'px';
+ sizeMap(w,h);
  canvas.width=Math.round(w*2);canvas.height=Math.round(h*2);
  view={available,low,w,h,scale,ox:0,oy:0};
  const b=background=document.createElement('canvas');b.width=canvas.width;b.height=canvas.height;
@@ -1115,7 +1175,7 @@ const hunterBody=new Image();
 hunterBody.onload=()=>draw();
 hunterBody.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAABMCAYAAAAShYVmAAAAAXNSR0IArs4c6QAAAetJREFUaIHtmTFOwzAUhn8jhrZXaJfsXKCVop4Ahkoco3POwMwxkDrACVAluEB3FrgCsJUBXtW4du1nOymu3zc2dmJ9efr96gCCIAiCIAj/F5X6hvW8BgCsn9db0/VqOlMA8Pb6EvWci6jZJyTa+OJ2AQBYPaxahj+3361x9x+/l5vJsPX71fWNAoDN0yPrueUaB7AFDg3bIPPE3htgrSVb48ELr+f1LkE4LMcKy/Gh3Go6QzWded8nW+MxNc6qbZ3YWs/WuCy8b2ThfXMZOrGe1woARmqQZOfkdo3ZGk/Wq9y9fwVNLq5XCa5xgvrpZjJsFa/tDej9eCjZGu+sxm1mPd7EefcqJ+sOidAuUYzHwjWfrfGQHE9qOpSijCdFr21fsjUekiqtndJ0RuKDr2lbumRrnFPjxp5kpAYAwlOGjHL7+WyNy8L7JlmOU0q4UiY0t3XKMa4bbQIfTGliSyPXm8nWOGfbM3aFoTnummf4SnceO2fnxm1p45pH121rzNY4J1Vap7MuXKlAvcmeWePzbBRhnNBNHFVLqbB0p46c1rowpoxvL7JLmb9a3zvtPe+zw87+5es7HvdbkYtsjcvC+0YW3jfJ/3N2NV6nKOPGPKad0GCSO96LoowbkRr3JPqrG+Pe3PFHydb4D1bAv2DnP9igAAAAAElFTkSuQmCC';
 function draw(){
- if(!background||view.map!==id||view.low!==hasLowSlot()||(canvas.parentElement.clientWidth||900)!==view.available){setupCanvas();view.map=id}
+ if(!background||view.map!==id||view.low!==hasLowSlot()||(canvas.parentElement.offsetWidth||900)!==view.available){setupCanvas();view.map=id}
  let g=ctx,{w,h,ox,oy,scale}=view;
  g.setTransform(1,0,0,1,0,0);g.drawImage(background,0,0);
  g.setTransform(2*scale,0,0,2*scale,2*ox,2*oy);g.imageSmoothingEnabled=false;
@@ -1157,7 +1217,7 @@ function draw(){
  }
  if(frame)effects(id,g,frame,nextFrame,elapsed,motionTime,pts,layout,label)
 }
-function cursor(e){let r=canvas.getBoundingClientRect();return [(e.clientX-r.left-view.ox)/view.scale,(e.clientY-r.top-view.oy)/view.scale]}
+function cursor(e){let r=canvas.getBoundingClientRect();return [((e.clientX-r.left)/mapZoom-view.ox)/view.scale,((e.clientY-r.top)/mapZoom-view.oy)/view.scale]}
 function hit(e){
  let [x,y]=cursor(e),row=phases[idx].layout;
  return pts.findIndex((p,i)=>row[i]&&Math.abs(position(i,row)-x)<27&&(run?y>=p.y-72&&y<=p.y+2:Math.abs(y-p.y+25)<26))
@@ -1180,16 +1240,26 @@ function target(e){
  return {i,x,y,ok:i>=0&&legal(id,pts,copy,i,x)}
 }
 canvas.onpointermove=e=>{
+ if(pan&&pan.id===e.pointerId){
+  let dx=e.clientX-pan.x,dy=e.clientY-pan.y;
+  if(pan.active||Math.hypot(dx,dy)>5){
+   pan.active=true;canvas.classList.add('panning');viewport.scrollLeft=pan.left-dx;viewport.scrollTop=pan.top-dy;
+   $('tip').style.display='none';ghost=null;hover=-1;draw();return
+  }
+ }
  let i=hit(e),row=phases[idx].layout;
  ghost=!run&&!worker&&i<0&&(tool>=0||row[drag])?target(e):null;
  hover=i;draw();
  let v=row[i],tip=$('tip');tip.style.display=v||ghost?'block':'none';
- if(v||ghost){tip.textContent=v?names[v.t]+' · Lv '+v.lv+' '+v.path:ghost.ok?'Place at X '+ghost.x:'Blocked position';tip.style.left=clamp(canvas.offsetLeft+e.offsetX+12,0,Math.max(0,view.available-tip.offsetWidth))+'px';tip.style.top=Math.max(0,e.offsetY-48)+'px'}
+ if(v||ghost){tip.textContent=v?names[v.t]+' · Lv '+v.lv+' '+v.path:ghost.ok?'Place at X '+ghost.x:'Blocked position';tip.style.left=clamp(canvas.offsetLeft+e.offsetX+12,viewport.scrollLeft,viewport.scrollLeft+Math.max(0,viewport.clientWidth-tip.offsetWidth))+'px';tip.style.top=Math.max(viewport.scrollTop,e.offsetY-48)+'px'}
 };
 canvas.onpointerleave=()=>{hover=-1;ghost=null;$('tip').style.display='none';draw()};
-canvas.onpointercancel=()=>{drag=ghost=null;draw()};
-canvas.onpointerdown=e=>{if(e.button===0){drag=hit(e);canvas.setPointerCapture(e.pointerId)}};
-canvas.onpointerup=e=>{if(placing&&e.button===0){drag=null;placeHunter(e);return}
+canvas.onpointercancel=()=>{pan=null;canvas.classList.remove('panning');drag=ghost=null;draw()};
+canvas.onpointerdown=e=>{if(e.button===0){drag=hit(e);pan=mapZoom>1&&(drag<0||run||placing)?{id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop}:null;canvas.setPointerCapture(e.pointerId)}};
+canvas.onpointerup=e=>{
+ const moved=pan?.active;pan=null;canvas.classList.remove('panning');
+ if(moved){drag=ghost=null;return}
+ if(placing&&e.button===0){drag=null;placeHunter(e);return}
  if(drag===null||e.button!==0)return;
  let i=hit(e),a=drag,row=phases[idx].layout,d=target(e);drag=ghost=null;$('tip').style.display='none';
  if(run||worker){selected=i;tool=-1;inspector();draw();return}
@@ -1200,7 +1270,7 @@ canvas.onpointerup=e=>{if(placing&&e.button===0){drag=null;placeHunter(e);return
  }else{tool=-1;selected=i;render()}
 };
 canvas.oncontextmenu=e=>{e.preventDefault();let i=hit(e);if(i>=0&&!run&&!worker)mutate(()=>{phases[idx].layout[i]=null;selected=-1})};
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){placing=false;selected=tool=-1;render()}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(simMain.classList.contains('expanded')){simMain.classList.remove('expanded');screenChanged();return}placing=false;selected=tool=-1;render()}});
 window.onresize=draw;$('ranges').onchange=$('route').onchange=draw;
 function pause(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶'}
 function stop(){pause();worker?.terminate();worker=null;pin=-1;nextFrame=frame=run=null;elapsed=0;$('run').textContent='▶  Simulate'}
