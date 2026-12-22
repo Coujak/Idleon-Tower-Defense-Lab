@@ -116,7 +116,7 @@ aside section{padding:14px}
 #lagActions input,#lagActions button{height:38px;box-sizing:border-box;width:100%;min-width:0}
 @media(max-width:600px){#lagActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#lagActions button{padding:4px;font-size:13px}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.14.3</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.14.4</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1152,7 +1152,8 @@ function draw(){
  if(placing||(!run&&$('ranges').value!=='off')){
  g.beginPath();g.arc(x,y-24,radius,0,7);g.strokeStyle='#ffce6e';g.fillStyle='#ffce6e0c';g.fill();g.stroke()
  }
- if(hunterBody.naturalWidth)g.drawImage(hunterBody,x-26,y-74)
+ if(hunterBody.naturalWidth)g.drawImage(hunterBody,x-26,y-74);
+ label('Hunter ▾',x,y-80,'#ffdf95',11)
  }
  if(frame)effects(id,g,frame,nextFrame,elapsed,motionTime,pts,layout,label)
 }
