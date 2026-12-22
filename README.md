@@ -1,33 +1,43 @@
 # Idleon Tower Defense Lab
 
-[Open Tower Defense Lab](https://coujak.github.io/Idleon-Tower-Defense-Lab/)
+[Open Tower Defense Lab](https://coujak.github.io/Idleon-Tower-Defense-Lab/) · [Sushi Station Lab](https://coujak.github.io/Idleon-Sushi-Combo-Optimizer/)
 
-Plan tower placements across eight Worship maps, then replay up to ten waves spawned together. Start with an empty layout on any map or compare account-based presets.
+Build and replay tower layouts across all eight Worship maps in *Legends of Idleon*. Try the demo, import your [Idleon Toolbox](https://idleontoolbox.com/) JSON, or edit Construction levels and bonuses in **Tools**.
 
 ## Try a run
 
-1. Choose a map and wave range. Use the demo stats or import an Idleon Toolbox JSON export.
-2. Select a tower and click a green section of a platform. Click a placed tower to edit its level and traits, drag to move it, or right-click to remove it.
-3. Add a phase to copy your layout and set its trigger. A boss health trigger waits for regular enemies to clear and every remaining boss to reach the threshold.
-4. Optionally configure Hunter’s **Stop Right There** and set the Hunter’s position. Check your effective talent level and cooldown in game.
-5. Select **Simulate**. Click a tower during playback to inspect it. Open **Run report** for phase timings, total damage, boss damage and kills. Expand **Individual towers by phase** to compare placements.
+1. Choose a map and starting wave. For example, enter **251** to plan through the boss at **260**.
+2. Select a tower and click a green platform section. New towers start at level 1. Click a placed tower to edit it, drag to move it, or right-click to remove it.
+3. Use **Tower presets** for a suggested layout or **Optimize upgrades** to keep your placements and compare upgrades.
+4. Select **Simulate**. In **Automatic** mode, the countdown calls each wave. Use **Next wave** to call one early, up to the boss.
+5. Click a tower during playback to inspect its stats. **Run report** breaks down damage and kills by tower and phase.
 
-## Tower presets
+Use **Enlarge map** to zoom and pan. Press Esc to return to the page.
 
-Reimport your Toolbox JSON after upgrading to v1.7 to load saved checkpoint points. Choose the checkpoint balance, an estimate before the first wave or your own starting budget. Estimates use prior wave kills, Salt Lick and the saved meal multiplier. They omit voting bonuses, rush rewards and extra starting bonuses.
+## Plan a layout change
 
-Compare up to three layouts using your available towers, upgrade prices and support traits. The search adjusts Party Starter paths and runs the candidates through the simulator. The best tested result is a suggestion, with no guarantee of an optimal solution. Check the build order for placement costs and refunds. The budget covers the entire plan without counting future kill rewards. Applying a layout changes only the selected phase.
+Select **+ Phase** to copy the current layout, edit the copy, and choose when it should take over. For example, replace Poisonic Elders with Stormcallers at 60% boss health. That trigger waits until regular enemies are gone and every remaining boss meets the threshold.
 
-## Saves and privacy
+To model Hunter crowd control, configure **Stop Right There** and select **Position Hunter**. Check the talent level and cooldown against your character.
 
-The simulator reads your export in the browser and stores derived stats and layouts locally. You can export and load a layout under **Tools**. When moving from localhost, export the layout there first, then load it here and reimport your stats. Never post your account JSON in a public issue.
+## Read the budget
 
-## Accuracy
+| Label | Meaning |
+| --- | --- |
+| Current phase cost | What it would cost to build the selected layout from scratch. |
+| Total points required | The most points needed at any stage of the plan, including purchases, upgrades, and sale refunds. |
+| Remaining points | Starting budget minus total points required. |
 
-Combat results are estimates. Enemies have individual health and positions. Enemies can overlap at their simulated positions. The top enemy’s health bar is visible on the map. Expand **Individual enemies** below the replay and select a sprite to highlight its wave, health and status. Poison ticks resolve on half-second simulation steps. Crowd control, attack timing, and area effects are approximations. See **Model & limits** in the simulator before using a time estimate to plan a long run.
+Edit **Budget** to use your actual starting points. The estimate can use a saved checkpoint and earlier wave rewards. It omits rush rewards, voting bonuses, and extra starting bonuses. The plan does not count future kills toward your budget.
 
-## Running offline
+## Save and share
 
-Download `index.html` and open it in a modern browser. The simulation worker and artwork are embedded in the page. No installation or server is required.
+**Export preset** saves your layout for sharing. Use **Import preset** to try someone else’s plan with your own stats. The simulator stores derived account stats and layouts in your browser. Keep your account JSON private.
 
-An unofficial fan project by Coujak. IdleOn and its game artwork belong to their respective owners.
+## Accuracy and offline use
+
+Attack timing, crowd control, and area effects are approximations. See **Model & limits** before relying on a long-run estimate. Presets compare a limited set of layouts.
+
+For offline use, download `index.html` and open it in a modern browser. The simulation worker and artwork are embedded in the page.
+
+Unofficial fan project by Coujak. Idleon and its artwork belong to their respective owners.
