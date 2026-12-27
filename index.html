@@ -330,8 +330,16 @@ aside .fold{width:100%}
 .phaseCompare b:nth-child(3n){color:var(--mint)}
 #phaseResults ul{padding-left:18px}
 #phaseResults li{margin:5px 0}
+
+#goblinSearch{width:100%;height:35px;margin-top:8px;background:#27324a;border-color:#76643e;color:#ffda87}
+#goblinStatus{margin:6px 0 0;font-size:12px;color:var(--mint)}
+#goblinStatus.warn{color:#ff8888}
+.tomeSummary{padding:10px;color:#aed8ff;background:#101b2d;border-radius:8px}
+#tomeResult details{padding:9px;border-bottom:1px solid var(--line)}
+#tomeResult summary{cursor:pointer;font-weight:600}
+.tomeNotes{white-space:pre-line;color:#c0d2eb;line-height:1.7;margin-top:6px;font-variant-numeric:tabular-nums}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.20.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.21.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -360,7 +368,7 @@ aside .fold{width:100%}
 
 </div><aside>
 <section id=presetPanel><div class="row"><strong>Presets</strong><div class=panelActions><button id=preset>Tower presets</button></div></div>
-<div class=qrow><button id=myPlans>My layouts</button><button id=resetMap>Reset map</button></div><div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><input id=planfile hidden type=file accept=".json,application/json"></section>
+<div class=qrow><button id=myPlans>My layouts</button><button id=resetMap>Reset map</button></div><div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><div id=goblinTool hidden><button id=goblinSearch>Goblin Tome optimizer</button><p id=goblinStatus hidden></p></div><input id=planfile hidden type=file accept=".json,application/json"></section>
 <section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><button id=phaseSearch>Optimize phases</button><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
 <section id=inspector></section>
 
@@ -397,7 +405,7 @@ function parseStats(text){
  // Gaming[12] contains Number2Letter codes 6 and 15 for totem HP.
  let lives=10;
  try{const codes=read(d.Gaming)?.[12];if(typeof codes==='string')lives=5+5*Number(codes.includes('耐'))+10*Number(codes.includes('筍'))}catch{}
- return {levels,records,roast,start,carbonLevel,lives,lumi:lumi>0,hunters,checkpoints,meal:Math.max(1,+opt[328]||1),salt:1+.05*(+salt[6]||0),vote:+opt[453]===16}
+ return {goblinBest:+opt[209]||0,levels,records,roast,start,carbonLevel,lives,lumi:lumi>0,hunters,checkpoints,meal:Math.max(1,+opt[328]||1),salt:1+.05*(+salt[6]||0),vote:+opt[453]===16}
 }
 function hunterConfig(id,stats,v={}){
  v=v||{};
@@ -1004,7 +1012,169 @@ function checkpoint(){redoStack=[];historyStack.push(snapshotPlan());if(historyS
 function mutate(fn){if(run||worker)stop();checkpoint();fn();save();render()}
 function switchPhase(n){stop();idx=n;selected=tool=-1;render()}
 const descriptions=p=>({start:'At the start',clean:'All spawned · Colors cleared',boss60:'Bosses only · Each < 60%',bossT:'Bosses < 60% · ≤ '+p.value+'T',enemy:'Each enemy HP < '+p.value+'%',boss:'Bosses only · each ≤ '+p.value+'%',finalCount:'Last wave called · Enemies ≤ '+p.value,count:'Enemies left ≤ '+p.value,time:'After '+time(p.value),hp:'Total HP ≤ '+p.value+'%'})[p.kind];
-function budgetKey(){return 'budget'+id+'-'+$('first').value}
+function searchGoblins(cfg){
+ const {stats,budget,limit,relocate}=cfg,grid=slots(0),seen=new Set();
+ const order=[6,7,3,4,5,8,2,1,0].filter(t=>stats.levels[t]>0);
+ const paths=['ABBBBBB','AAAAAAA','BBBBBBB','AAAAAAA','BBBBBBB','AAAABBB','BAAAAAA','ABABBBB','BBBBBBB'];
+ const spots=grid.flatMap((p,i)=>[3,4,5,6].includes(p.lane)?[i]:[]);
+ let best=null,tried=0;
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ function level(v,n,path=v.path){
+  v.lv=Math.max(1,Math.min(35,n));let m=Math.floor(v.lv/5);
+  v.path=path.padEnd(m,path.at(-1)||paths[v.t][0]).slice(0,m)
+ }
+ function opening(random){
+  const layout=grid.map(()=>null),center=random?pick([425,575,680,820]):760;
+  const caps={};
+  for(const t of order){
+   const lane=t===6?5:t===5?6:t===8?4:pick([3,5]),x=t===8?300:center+(t===6?-65:t===3?75:0);
+   const distance=i=>Math.abs(grid[i].x-x)+(grid[i].lane===lane?0:1000);
+   const i=spots.filter(i=>!layout[i]&&legal(0,grid,layout,i,grid[i].x)).sort((a,b)=>distance(a)-distance(b))[0];
+   if(i===undefined)continue;
+   layout[i]={t,x:grid[i].x,lv:1,path:''};
+   if(purchases(layout,stats).total>budget)layout[i]=null;
+   caps[t]=random?pick([15,20,25,30,35]):[20,20,20,30,35,35,25,35,30][t]
+  }
+  let spent=purchases(layout,stats).total;
+  for(let l=2;l<=35;l++)for(const t of order){
+   const v=layout.find(v=>v?.t===t);if(!v||v.lv!==l-1||l>caps[t])continue;
+   const add=price(t,l-1,stats);if(spent+add>budget)continue;
+   spent+=add;level(v,l,random?v.path+(Math.random()<.6?paths[t][v.path.length]:pick(['A','B'])):paths[t])
+  }
+  return [{kind:'start',value:0,layout}]
+ }
+ const rank=v=>v.status==='Cleared'?[0,v.leaks,v.time,v.peak,v.rows.length]:[1,v.status==='Lives lost'?1:0,-v.kills,v.hp,v.leaks,v.peak];
+ function test(rows){
+  if(rows.some(p=>!p.layout.some(Boolean)))return;
+  for(const {layout} of rows){
+   const ids=new Set();
+   for(const [i,v] of layout.entries())if(v){
+    if(ids.has(v.t)||!stats.levels[v.t]||!legal(0,grid,layout,i,v.x)||v.path.length!==Math.floor(v.lv/5))return;
+    ids.add(v.t)
+   }
+  }
+  const key=JSON.stringify(rows);if(seen.has(key))return;seen.add(key);
+  const peak=ledger(rows,stats).at(-1).peak;
+  if(!Number.isSafeInteger(peak)||peak>budget)return;
+  const run=simulate({...cfg,phases:rows,fast:true}),f=run.frames.at(-1);
+  tried++;rows=rows.slice(0,run.events.length);
+  const v={rows,peak:ledger(rows,stats).at(-1).peak,status:run.status,leaks:f.leaks,time:f.time,hp:f.hp,kills:f.kills};
+  const a=rank(v),b=best&&rank(best),k=b?a.findIndex((x,i)=>x!==b[i]):-1;
+  if(!best||k>=0&&a[k]<b[k])best=v;
+  postMessage({tried,best})
+ }
+ function change(row){
+  const ids=row.flatMap((v,i)=>v?[i]:[]),i=pick(ids),v=row[i],r=Math.random();
+  if(!v)return;
+  if(r<.4){
+   const j=pick(spots.filter(j=>j!==i&&(v.t!==6||grid[j].lane===5)&&row[j]?.t!==6));
+   if(j==null)return;
+   row[i]=row[j]?{...row[j],x:grid[i].x}:null;row[j]={...v,x:grid[j].x}
+  }else if(r<.58)level(v,v.lv,pick([paths[v.t],'AAAAAAA','BBBBBBB']));
+  else if(r<.8)level(v,v.lv+pick([-10,-5,5,10]));
+  else if(r<.88&&ids.length>1)row[i]=null;
+  else if(v.path){const j=Math.floor(Math.random()*v.path.length);v.path=v.path.slice(0,j)+(v.path[j]==='A'?'B':'A')+v.path.slice(j+1)}
+ }
+ if(!order.length)return postMessage({issue:'Unlock a wizard tower first.'});
+ test(opening(false));
+ if(!best)return postMessage({issue:'No unlocked tower fits this budget.'});
+ for(let attempt=0;attempt<limit*12&&tried<limit;attempt++){
+  const rows=attempt%9===0?opening(true):structuredClone(best.rows);
+  if(relocate&&rows.length<3&&attempt%3===1){
+   const prev=rows.at(-1),layout=structuredClone(prev.layout);
+   const boss=cfg.last%10===0&&(rows.length===2||Math.random()<.5);
+   const kind=boss?'boss':'finalCount',value=boss?pick([100,60,55]):pick([6,12,25,50,100]);
+   if(prev.kind==='boss'&&(!boss||prev.value<=value)||prev.kind==='finalCount'&&!boss&&prev.value<=value)continue;
+   const storm=layout.find(v=>v?.t===4);
+   if(storm&&boss&&value<=60)level(storm,storm.lv,'AAAAAAA');else change(layout);
+   if(JSON.stringify(prev.layout)===JSON.stringify(layout))continue;
+   rows.push({kind,value,layout})
+  }else{const p=pick(rows);change(p.layout);if(Math.random()<.32)change(p.layout)}
+  test(rows)
+ }
+ postMessage({done:true,tried,best})
+}
+function tomeActive(){return id===0&&phases[0]?.goblinTome===true}
+function tomeStats(){return tomeActive()?{...stats,checkpoints:null}:stats}
+function tomeStatus(){
+ $('goblinTool').hidden=id!==0;
+ if(id!==0)return;
+ $('goblinSearch').disabled=!!(worker||run);
+ const p=$('goblinStatus');p.hidden=!tomeActive();
+ if(p.hidden)return;
+ const bad=phases.findIndex(p=>{const ids=p.layout.filter(Boolean).map(t=>t.t);return new Set(ids).size!==ids.length});
+ p.classList.toggle('warn',bad!==-1);
+ p.textContent=bad<0?'Tome · No duplicates. Sell before rebuilding.':'Duplicate tower in phase '+(bad+1)+' · Invalid for Tome'
+}
+function tomeSteps(rows){
+ const bills=ledger(rows,stats);
+ return rows.map((p,k)=>{
+  const previous=rows[k-1]?.layout||[],sold=[],actions=[];
+  function retained(i){
+   const a=previous[i],v=p.layout[i];
+   return a&&v&&a.t===v.t&&a.x===v.x&&v.lv>=a.lv&&v.path.startsWith(a.path)
+  }
+  previous.forEach((v,i)=>{if(v&&!retained(i))sold.push(short[v.t])});
+  bills[k].buy.forEach(v=>{
+   const i=v.i;
+   actions.push((retained(i)?'Upgrade ':'Place ')+short[v.t]+' · Lv '+v.lv+' '+v.path+' · X '+v.x+' Y '+pts[i].y)
+  });
+  return [(k?'':'Start at wave 1 without a checkpoint. Sell old towers before placing this layout.'),sold.length?'Sell first — '+sold.join(', '):'',...actions].filter(Boolean).join('\n')
+ })
+}
+$('goblinSearch').onclick=()=>{
+ if(id!==0||run||worker)return;
+ const first=+$('first').value,last=+$('last').value;
+ if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>300||last<first||last-first>9)return notice('Choose 1–10 waves between 1 and 300.');
+ const estimate=budgetFor(0,first,{...stats,checkpoints:null}).total;
+ modal('Goblin Gorefest · Tome','<p>One of each wizard at a time'+(stats.goblinBest?' · Imported best wave '+stats.goblinBest:'')+'</p>'+
+ '<p>Start the game at wave 1 without a checkpoint. This search tests waves '+first+'–'+last+' only. Enter the points available to build before wave '+first+'.</p>'+
+ '<div class="row tools"><label>Point budget<input id=tomeFunds type=number min=1 step=1 value="'+(safe('tomeBudget0-'+first,null)??estimate)+'"></label><label>Search<select id=tomeTrials><option value=16>Quick · 16</option><option value=64 selected>Standard · 64</option><option value=200>Thorough · 200</option></select></label></div>'+
+ '<p>Fresh run estimate · '+pointText(estimate)+' pts. Earlier spending and leaks are unknown.</p>'+
+ '<label class=option><input type=checkbox id=tomeMove checked> Allow sales and relocations across up to three phases</label>'+
+ '<p>Uses unlocked towers and current Wind Walker settings. Prioritizes a clear, then fewer leaks, faster time and lower cost.</p>'+
+ '<button class=primary id=tomeRun>Find layout</button><p id=tomeMessage role=status></p><div id=tomeResult></div>');
+ const go=$('tomeRun'),msg=$('tomeMessage'),out=$('tomeResult');
+ function reset(){cancelSearch();msg.textContent='';out.replaceChildren();go.textContent='Find layout'}
+ for(const k of ['tomeTrials','tomeFunds','tomeMove'])$(k).oninput=reset;
+ let latest=null;
+ function show(best,budget){
+  const notes=tomeSteps(best.rows);
+  out.innerHTML='<div class=tomeSummary><strong>'+best.status+'</strong> · '+time(best.time)+' · '+best.leaks+' leaks · '+pointText(best.peak)+' pts peak</div>'+
+   best.rows.map((p,i)=>'<details '+(i?'':'open')+'><summary>Phase '+(i+1)+' · '+descriptions(p)+'</summary><div class=tomeNotes></div></details>').join('')+
+   '<p>Costs assume an empty board and 60% refunds on later sales. Applying replaces this map’s phases. Undo restores the previous plan.</p><button class=primary id=tomeApply>Apply layout</button> <button id=tomeDiscard>Discard</button>';
+  out.querySelectorAll('.tomeNotes').forEach((el,i)=>el.textContent=notes[i]);
+  $('tomeDiscard').onclick=()=>$('dialog').close();
+  $('tomeApply').onclick=()=>{
+   $('dialog').close();
+   mutate(()=>{
+    clearGroup();idx=0;placing=false;tool=selected=hover=-1;template=null;
+    phases=best.rows.map((p,i)=>({...p,note:notes[i],goblinTome:true}));
+    store(budgetKey(),budget===estimate?null:budget)
+   });notice('Tome layout loaded. Start at wave 1 and sell before rebuilding.')
+  }
+ }
+ go.onclick=()=>{
+  const budget=$('tomeFunds').valueAsNumber;
+  if(searchTask){cancelSearch();go.textContent='Find layout';msg.textContent+=' · Stopped';if(latest)show(latest,budget);return}
+  reset();latest=null;
+  if(!Number.isSafeInteger(budget)||budget<1){msg.textContent='Enter a positive whole number of points.';return}
+  const url=URL.createObjectURL(new Blob([$('tdEngine').textContent,'\n',searchGoblins.toString(),'\nonmessage=e=>searchGoblins(e.data)'],{type:'text/javascript'}));
+  const task=searchTask=new Worker(url);URL.revokeObjectURL(url);
+  go.textContent='Stop search';msg.textContent='Testing placements…';
+  task.onerror=()=>{if(task===searchTask){reset();msg.textContent='Could not run the Tome search.'}};
+  task.onmessage=({data})=>{
+   if(task!==searchTask)return;
+   if(data.issue){reset();msg.textContent=data.issue;return}
+   latest=data.best;
+   msg.textContent=data.tried+' layouts tested · '+latest.status+' · '+latest.leaks+' leaks';
+   if(data.done){cancelSearch();go.textContent='Search again';show(latest,budget)}
+  };
+  task.postMessage({id:0,first,last,stats,hunter,autoWave:$('waveMode').value==='auto',lag:safe('lag',.3),budget,limit:+$('tomeTrials').value,relocate:$('tomeMove').checked})
+ }
+};
+
+function budgetKey(){return (tomeActive()?'tomeBudget':'budget')+id+'-'+$('first').value}
 let availablePoints=0;
 function markPrices(){
  for(const el of document.querySelectorAll('#palette [data-cost],.priceBox [data-cost]')){
@@ -1016,7 +1186,7 @@ function markPrices(){
 function displayFunds(){
  const layout=phases[idx].layout,total=purchases(layout,stats).total;
  const peak=ledger(phases,stats).at(-1).peak;
- const saved=safe(budgetKey(),null),estimate=budgetFor(id,+$('first').value,stats);
+ const saved=safe(budgetKey(),null),estimate=budgetFor(id,+$('first').value,tomeStats());
  const cap=saved??estimate.total,remaining=cap-peak;
  availablePoints=remaining;markPrices();
  const state=remaining<0?'over':remaining<=cap*.1?'low':'ok';
@@ -1041,7 +1211,7 @@ function displayFunds(){
 }
 $('editBudget').onclick=()=>{
  pause();
- const estimate=budgetFor(id,+$('first').value,stats),value=safe(budgetKey(),null)??estimate.total;
+ const estimate=budgetFor(id,+$('first').value,tomeStats()),value=safe(budgetKey(),null)??estimate.total;
  modal('Starting points','<p>'+(safe(budgetKey(),null)!=null?'Manual':estimate.saved?'Checkpoint + estimate':'Estimated')+' budget for '+titles[id]+' before wave '+$('first').value+'. Includes tower placement and upgrades across all phases, after refunds.</p><label>Points <input type=number min=0 step=1 id=budgetInput value="'+value+'"></label><div class="row tools"><button class=primary id=setFunds>Set budget</button><button id=useEstimate>Use estimate · '+pointText(estimate.total)+'</button></div><p id=budgetError class=warn></p>');
  const apply=n=>{store(budgetKey(),n);displayFunds();$('dialog').close()};
  $('useEstimate').onclick=()=>apply(null);
@@ -1089,6 +1259,7 @@ function bindPhaseNotes(){
  })
 }
 function phaseUI(){
+ tomeStatus();
  displayFunds();
  $('toolsTray').hidden=!!(worker||run);
  $('editBar').hidden=!(run||worker);
@@ -1514,8 +1685,8 @@ function openSearch(){
  pause();
  const first=+$('first').value,last=+$('last').value;
  if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>300||last<first||last-first>9)return notice('Choose 1–10 waves between 1 and 300.');
- let {cp,total,saved}=budgetFor(id,first,stats),same=saved&&cp.wave===first-1;
- let old=safe('budget'+id+'-'+first,null);
+ let {cp,total,saved}=budgetFor(id,first,tomeStats()),same=saved&&cp.wave===first-1;
+ let old=safe(budgetKey(),null);
  const current=ledger(phases,stats);
  modal(action+' · '+titles[id],'<p>Waves '+first+'–'+last+' · Phase '+(idx+1)+' · '+(customStats?'Custom stats':imported?'Imported account':'Demo stats')+'</p>'+
  (!stats.checkpoints?'<p>Import a fresh Toolbox JSON for checkpoint points, tower unlocks and upgrade discounts.</p>':'')+
@@ -1562,7 +1733,7 @@ function openSearch(){
  button.onclick=()=>{
  if(searchTask){cancelSearch();button.textContent=action;msg.textContent+=' · Stopped';return}
  let budget=+wallet.value;if(!wallet.value||!Number.isSafeInteger(budget)||budget<0){msg.textContent='Enter a whole number of points.';return}
- store('budget'+id+'-'+first,source.value==='estimate'||source.value==='save'&&same?null:budget);displayFunds();
+ store(budgetKey(),source.value==='estimate'||source.value==='save'&&same?null:budget);displayFunds();
  reset();button.textContent='Cancel';msg.textContent='Simulating…';
  let task=searchTask=new Worker(simWorker);
  task.onerror=()=>{reset();msg.textContent='Could not run the comparison.'};
@@ -1654,6 +1825,10 @@ function comparePhases(cfg){
   return false
  }
  function test(rows,initial=false){
+  if(!initial&&id===0&&phases[0].goblinTome&&rows.some(p=>{
+   const types=p.layout.filter(Boolean).map(t=>t.t);
+   return types.length!==new Set(types).size
+  }))return;
   const key=JSON.stringify(rows);
   if(seen.has(key))return;
   seen.add(key);
@@ -1733,7 +1908,7 @@ $('phaseSearch').onclick=()=>{
  if(worker||run||hasLockedTower())return notice('Return to editing and unlock all placed towers first.');
  const first=+$('first').value,last=+$('last').value;
  if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>300||last<first||last-first>9)return notice('Choose 1–10 waves between 1 and 300.');
- const budget=safe(budgetKey(),null)??budgetFor(id,first,stats).total;
+ const budget=safe(budgetKey(),null)??budgetFor(id,first,tomeStats()).total;
  modal('Optimize phases','<p>Waves '+first+'–'+last+' · Budget '+pointText(budget)+' pts including refunds</p>'+
  '<div class="row tools"><label>Goal<select id=phaseGoal><option value=safe>Fewest leaks</option><option value=fast>Fastest clear</option><option value=cost>Lowest peak cost</option><option value=balance>Balanced</option></select></label>'+
  '<label>Search limit<select id=phaseLimit><option value=16>Quick · 16 trials</option><option value=64 selected>Standard · 64 trials</option><option value=200>Thorough · 200 trials</option><option value=0>Custom</option></select></label><input type=number id=customLimit min=1 max=1000 value=100 aria-label="Custom trials" hidden></div>'+
@@ -2328,7 +2503,7 @@ $('importBtn').onclick=()=>{
 $('dialog').onclose=()=>{if($('dialog').open)return;cancelSearch();$('body').replaceChildren()};
 $('more').onclick=()=>{
  pause();
- const base=imported||demo,first=+$('first').value,key=budgetKey(),estimate=budgetFor(id,first,stats).total;
+ const base=imported||demo,first=+$('first').value,key=budgetKey(),estimate=budgetFor(id,first,tomeStats()).total;
  const levelInput=(k,value)=>'<input type=number required min=0 step=1 max=999999 id="'+k+'" value="'+value+'">';
  modal('Tools & account','<form id=statForm><p>'+(imported?'Imported account':'Demo account')+' · Changes apply across maps in this browser. Importing an account resets stat edits.</p>'+
  '<h3>Construction levels</h3><p>Set a level to 0 to lock that tower. Placed towers keep their in-run upgrades.</p>'+
@@ -2384,7 +2559,7 @@ function presetData(){
  const {level,mode,cd,first,lane,x,times}=hunter;
  return {version:2,id,waveMode:$('waveMode').value,scene:id===2?69:undefined,first:+$('first').value,last:+$('last').value,
  hunter:{level,mode,cd,first,lane,x,times},
- phases:phases.map(({kind,value,layout,name,note})=>({kind,value,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
+ phases:phases.map(({kind,value,layout,name,note,goblinTome})=>({kind,value,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
 }
 function exportPreset(){
  const data=presetData();
@@ -2403,7 +2578,7 @@ function readPreset(text){
  if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy','finalCount','clean','boss60','bossT'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
  let coords=slots(v.id);if(v.phases.some(p=>p.layout.some((t,i)=>t&&!legal(v.id,coords,p.layout,i,t.x??coords[i].x))))throw Error();
 
- v.phases=v.phases.map(({kind,value,layout,name,note})=>({kind,value,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
+ v.phases=v.phases.map(({kind,value,layout,name,note,goblinTome})=>({kind,value,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
  v.hunter=hunterConfig(v.id,stats,v.hunter);
  return v
 }
