@@ -200,7 +200,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 .phaseNote textarea{display:block;margin:6px 0 4px;padding:8px;min-height:76px;height:auto;font-size:13px;line-height:1.45;font-weight:400}
 .noteHint{font-size:11px;color:var(--dim)}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.4</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.5</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -2175,13 +2175,13 @@ function clockState(events,t){
   seconds:Math.max(0,end-now)/1000,stunned:events[i+3]>now,full:!!events[i+4]}
 }
 function drawCooldowns(g,phase,t){
- const tau=Math.PI*2,top=-Math.PI/2,r=clamp(11/view.scale,11,21);
+ const tau=Math.PI*2,top=-Math.PI/2,r=clamp(7/view.scale,6,12);
  g.save();g.lineCap='round';
  run.damage.forEach((tower,j)=>{
   if(tower.phase!==phase||tower.t===5)return;
   const state=clockState(run.cooldowns[j],t);if(!state)return;
   const {progress,stunned,full}=state,angle=top+progress*tau;
-  const x=tower.x,y=Math.max(r+3,tower.y-107-r*1.2);
+  const x=tower.x,y=Math.max(r+3,tower.y-65-r*1.2);
   const color=stunned?'#ff7280':progress<1?'#8cc8ff':full?'#d8aaff':'#6ef1b4';
   g.fillStyle='#09111ff5';g.strokeStyle='#0b1120';g.lineWidth=r*.36;
   g.beginPath();g.arc(x,y,r,0,tau);g.fill();g.stroke();
