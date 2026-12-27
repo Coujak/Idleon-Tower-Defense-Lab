@@ -167,7 +167,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){#mapViewer[open]{animation:openMap .16s ease-out}@keyframes openMap{from{opacity:.2;transform:scale(.97)}}}
 @media(max-width:700px){.mapTools{width:100%}#wide{margin-left:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.18</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.18.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1440,7 +1440,8 @@ function drawSceneActors(g){
 }
 const hunterBody=new Image();
 hunterBody.onload=()=>draw();
-hunterBody.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAABMCAYAAAAShYVmAAAAAXNSR0IArs4c6QAAAetJREFUaIHtmTFOwzAUhn8jhrZXaJfsXKCVop4Ahkoco3POwMwxkDrACVAluEB3FrgCsJUBXtW4du1nOymu3zc2dmJ9efr96gCCIAiCIAj/F5X6hvW8BgCsn9db0/VqOlMA8Pb6EvWci6jZJyTa+OJ2AQBYPaxahj+3361x9x+/l5vJsPX71fWNAoDN0yPrueUaB7AFDg3bIPPE3htgrSVb48ELr+f1LkE4LMcKy/Gh3Go6QzWded8nW+MxNc6qbZ3YWs/WuCy8b2ThfXMZOrGe1woARmqQZOfkdo3ZGk/Wq9y9fwVNLq5XCa5xgvrpZjJsFa/tDej9eCjZGu+sxm1mPd7EefcqJ+sOidAuUYzHwjWfrfGQHE9qOpSijCdFr21fsjUekiqtndJ0RuKDr2lbumRrnFPjxp5kpAYAwlOGjHL7+WyNy8L7JlmOU0q4UiY0t3XKMa4bbQIfTGliSyPXm8nWOGfbM3aFoTnummf4SnceO2fnxm1p45pH121rzNY4J1Vap7MuXKlAvcmeWePzbBRhnNBNHFVLqbB0p46c1rowpoxvL7JLmb9a3zvtPe+zw87+5es7HvdbkYtsjcvC+0YW3jfJ/3N2NV6nKOPGPKad0GCSO96LoowbkRr3JPqrG+Pe3PFHydb4D1bAv2DnP9igAAAAAElFTkSuQmCC';
+// Wind Walker · CharFam28. The opaque frame occupies (10,10) through (43,75).
+hunterBody.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEoAAAB0BAMAAADQjrmfAAAAHlBMVEUAAAAAAAAWgycdSx00vSf3//cwKy6YYjN/OyqW6Zq/kXJOAAAAAXRSTlMAQObYZgAAAQNJREFUWMPt1cGtg0AQA9DfgltwC26BFmiBFmghLWy332OReyRfImUNDByetCPYEX873xGgVxEOj6m1stAhSkalChtIAa2CZDaHXaXCON3bGXUK4KxFwKxTUN7oifMEGxU2661zAqFUIt/KqFOUohbYqCSvc60FGLVKQEKgUkHeNIlXLhUOPQxGjQIpPuNhV6hhUsYjAyIUCtAMxxAfRoXKxsF07hMkKiXOJ0rzoAo1KCM2zRN+KpRZFGfRWiFq0qsLgPJbIIBSmbn3ufxcK0rzpdWr/BXm5iVbdaXx1F5lI6Y2Kgx46caValSoca/7NkjtlQFcWxXmPPUztbOzs7Pzm/kH3xWma7SUGIgAAAAASUVORK5CYII=';
 function draw(){
  if(!background||view.screenHeight!==(viewer.open?window.innerHeight*.90-58:0)||view.map!==id||view.low!==hasLowSlot()||(canvas.parentElement.offsetWidth||900)!==view.available){setupCanvas();view.map=id}
  let g=ctx,{w,h,ox,oy,scale}=view;
@@ -1479,8 +1480,8 @@ function draw(){
  if(placing||(!run&&$('ranges').value!=='off')){
  g.beginPath();g.arc(x,y-24,radius,0,7);g.strokeStyle='#ffce6e';g.fillStyle='#ffce6e0c';g.fill();g.stroke()
  }
- if(hunterBody.naturalWidth)g.drawImage(hunterBody,x-26,y-74);
- label('Hunter ▾',x,y-80,'#ffdf95',11)
+ if(hunterBody.naturalWidth)g.drawImage(hunterBody,10,10,34,66,x-17,y-66,34,66);
+ label('Hunter ▾',x,y-73,'#ffdf95',11)
  }
  if(frame)effects(id,g,frame,nextFrame,elapsed,motionTime,pts,layout,label)
 }
