@@ -381,7 +381,7 @@ aside .fold{width:100%}
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.21.3</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.21.4</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1509,14 +1509,10 @@ function mountGoblinGuide(){
  const holder=$('guide220');
  if(!holder)return;
  holder.innerHTML='<strong>Goblin Gorefest · Waves 211–220 · Pancake</strong>'+
- '<p>October 2025 · Four base layouts · Earliest wave calls · Pre-Menagerie guide. The hold starts once wave 220 is called and at most 183 enemies remain, including queued spawns.</p>'+
+ '<p>October 2025 · Four base layouts · Earliest wave calls · Pre-Menagerie guide.</p>'+
  '<label><input type=checkbox id=extra43> Add a four-Kraken phase at 43 enemies</label>'+
  '<label><input type=checkbox id=tune220> Adjust the five speed Parties for my Kraken cooldown</label>'+
  '<div id=preview220></div>'+
- '<details><summary>Guide notes and original stats</summary>'+
- '<p>Finish 210 first to save points. Rush 211–220. Hold the crowd, then trade Krakens for damage. Keep Stormcaller on BBBBB for the seven bosses. The optional single-target swap below 60% is left to you.</p>'+
- '<p>Construction levels and traits from the guide<br>Party 123 · AAABB ×5, then BBBBB ×1 and BBBBA ×3<br>Stormcaller 131 · BBBBB · Poisonic 125 · ABABB<br>Frozone 121 · AAAAA · Kraken 121 · BAAA · Void 64 · BBB<br>Atom 1,124% · Cannoli 90 (140% effect)</p>'+
- '<p>Positions are fitted to legal slots. Crowded towers in the hold are estimated. Battle levels use five levels per trait. Uses your account stats and Menagerie. Check the Hunter settings below.</p></details>'+
  '<button class=primary id=apply220>Load waves 211–220</button><p>Replaces all phases on this map. Undo restores your previous plan.</p>';
  const root=guideHunter('apply220');
  const refresh=()=>{
@@ -1549,13 +1545,13 @@ function mountGoblinGuide(){
 // Pancake, October 2025. Positions reconstructed from the supplied panels.
 // Rows use stable slots, including gaps, to preserve refunds and upgrades.
 const pancake={
- 1:['Wakawaka War',220,0.30,'1,204% · Cannoli 90 (1,035%)','128 / 136 / 131 / 125 / 125 / 67','Rush to the boss. Strip colors, then upgrade the last four Krakens to BAAAA. Keep the seven upper Parties for the boss swap. The extra + levels were unspecified.'],
- 2:['Root · Acorn Assault',200,.35,'1,106% · Cannoli 90 (140%)','121 / 130 / 124 / 120 / 121 / 63','Keep Void just inside portal range. First thin the line to two Krakens and Frozone. At six remove one Kraken. At three replace Frozone with AAAA. Save two Parties by placing them behind Stormcaller.'],
- 3:['Frosty Firefight',200,.34,'1,126% · Cannoli 90 (140%)','123 / 131 / 125 / 121 / 121 / 64','Wait for colors to clear. Reduce eight Krakens to seven, six, four and one. Use Hunter root around 130 and 33 enemies if needed. Configure Hunter separately.'],
- 4:['Clash of Cans',200,.32,'1,180% · Cannoli 90 (276%)','127 / 135 / 129 / 124 / 124 / 65','Hold until 21 enemies, or edit the second phase to switch earlier below 35. Keep the Void until the final damage swap.'],
- 5:['OJ Bay · Citric Conflict',200,.28,'1,180% · Cannoli 90 (276%)','127 / 135 / 129 / 124 / 124 / 65','Place the five speed Parties first. Watch purple enemies. Keep a level 25 Kraken for six enemies and one A for three bosses. Pancake had only 27 seconds left. Extra damage Parties are estimated.'],
- 6:['Breezy Battle',190,.35,'1,106% · Cannoli 90 (140%)','121 / 130 / 124 / 120 / 121 / 63','For the bottom row, place two temporary towers on the right, then Void and Poisonic, then sell the temporary towers. If four Parties cannot reach 0.36 s, trade a Poisonic for a fifth Party.'],
- 7:['Pufferblob Brawl',210,.22,'1,482% · Cannoli 110 (8,585%) · Equinox 44','143 / 149 / 144 / 147 / 140 / 77','Check Frozone range. Keep level 25 Krakens during the hold. At 200 keep Poisonic for six bosses. At 210 keep the first Frozone and three Krakens at 24 enemies. Pancake reported about 2 h 22 min for wave 210. Hunter root may need manual timing.']
+ 1:['Wakawaka War',220,0.30],
+ 2:['Root · Acorn Assault',200,.35],
+ 3:['Frosty Firefight',200,.34],
+ 4:['Clash of Cans',200,.32],
+ 5:['OJ Bay · Citric Conflict',200,.28],
+ 6:['Breezy Battle',190,.35],
+ 7:['Pufferblob Brawl',210,.22]
 };
 function pancakePlan(map,end,lastLevel=20,finish=true,tune=false){
  const grid=slots(map),rows=[],puff=map===7,war=map===1;
@@ -1668,17 +1664,14 @@ function pancakePlan(map,end,lastLevel=20,finish=true,tune=false){
 function mountArchive(){
  const box=$('pancake');
  if(!box)return;
- const [name,target,goal,atom,levels,notes]=pancake[id];
+ const [name,target,goal]=pancake[id];
  box.innerHTML='<strong>'+name+' · Wave '+(id===7?'200 / 210':target)+' · Pancake</strong>'+
  '<p>October 2025 · Earliest wave calls · Kraken target ≈ '+goal.toFixed(2)+' s</p>'+
  (id===7?'<div class="row tools"><label>Boss wave <select id=guideEnd><option>200</option><option selected>210</option></select></label><label id=levelBox>Last Kraken <select id=guideLevel><option>15</option><option selected>20</option></select></label></div>':'')+
  (id===6?'<label><input type=checkbox id=finishGuide checked> Switch to Stormcallers below 60%</label>':'')+
  '<label><input type=checkbox id=adaptParty> Tune opening Party speed for my account</label>'+
  ([2,5,7].includes(id)?'<label id=holdOption><input type=checkbox id=keepHold> '+(id===7?'Keep the level 25 Kraken and first Frozone':id===2?'Keep the last BAAA Kraken and Frozone':'Keep the level 25 Kraken and three Frozones')+' to reduce leaks</label>':'')+
- '<div id=planSummary></div><p>'+notes+'</p>'+
- '<details><summary>Original stats and assumptions</summary><p>Atom '+atom+'<br>Construction · Party / Storm / Poison / Frost / Kraken / Void<br>'+levels+'</p>'+
- '<p>Reconstructed from screenshots. Hidden positions and intermediate swaps are estimates. Five battle levels per trait. Reference stats are for comparison only. Your account and Menagerie remain active. Review the Hunter settings below.</p>'+
- (id===7?'<p>The finish uses AAAAAA for damage alongside one BBBBBA crit tower. The damage path was inferred.</p>':'')+'</details>'+
+ '<div id=planSummary></div>'+
  '<button class=primary id=useGuide></button><p>Replaces this map’s phases. Undo restores your previous plan.</p>';
  const root=guideHunter('useGuide');
  function preview(){
