@@ -187,8 +187,20 @@ body:has(#mapViewer[open]){overflow:hidden}
 .option{display:block;padding:9px 0}.option input{margin-right:8px}
 .planItem{border-top:1px solid var(--line);padding:8px 0}.planItem strong{margin-right:auto}
 @media(max-width:700px){.fold{width:100%}.trayTitle .fill{display:none}#tip{font-size:11px}}
+</style><style>
+.phaseCard{margin-top:8px;min-width:0}
+.phaseLine{display:flex;align-items:stretch}
+.phaseLine .phase{flex:1;min-width:0;margin:0;border-radius:8px 0 0 8px}
+.phaseLine .noteToggle{width:40px;flex:none;position:relative;display:grid;place-items:center;border-radius:0 8px 8px 0;border-left:0;padding:0}
+.phaseLine .noteToggle span{font:24px/1 system-ui;display:block;transition:transform .14s}
+.phaseLine .noteToggle[aria-expanded=true] span{transform:rotate(90deg);color:var(--mint)}
+.noteToggle.hasNote:after{content:'';position:absolute;right:5px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--mint)}
+.phaseNote{padding:10px 10px 7px;background:#101b2d;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
+.phaseNote label{display:block;color:#c9dcf1;font-size:12px;font-weight:600}
+.phaseNote textarea{display:block;margin:6px 0 4px;padding:8px;min-height:76px;height:auto;font-size:13px;line-height:1.45;font-weight:400}
+.noteHint{font-size:11px;color:var(--dim)}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.3</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -843,6 +855,38 @@ $('editBudget').onclick=()=>{
  $('setFunds').onclick=()=>{const n=$('budgetInput').valueAsNumber;if(Number.isSafeInteger(n)&&n>=0)apply(n);else $('budgetError').textContent='Enter a whole number of points.'}
 };
 $('deselect').onclick=()=>{tool=selected=-1;placing=false;render()};
+const expandedNotes=new WeakSet();
+const phaseNote=value=>typeof value==='string'?value.slice(0,2000):'';
+function bindPhaseNotes(){
+ Array.from($('phases').children).forEach((card,j)=>{
+  const p=phases[j],button=card.querySelector('.noteToggle'),panel=card.querySelector('.phaseNote'),input=panel.querySelector('textarea');
+  input.value=phaseNote(p.note);
+  let edited=false;
+  function refresh(){
+   const open=expandedNotes.has(p),hasNote=!!input.value.trim();
+   const action=open?'Collapse note':hasNote?'Show note':'Add note';
+   button.setAttribute('aria-expanded',String(open));
+   button.setAttribute('aria-label',action+' for phase '+(j+1));
+   button.title=action;
+   button.classList.toggle('hasNote',hasNote);
+   panel.hidden=!open;
+   if(open){input.style.height='auto';input.style.height=Math.min(240,Math.max(76,input.scrollHeight+3))+'px'}
+  }
+  button.onclick=()=>{
+   if(expandedNotes.has(p))expandedNotes.delete(p);else expandedNotes.add(p);
+   refresh()
+  };
+  input.onfocus=()=>{edited=false;if(playing)pause()};
+  input.oninput=()=>{
+   if(!edited){checkpoint();edited=true;$('undo').disabled=!!(run||worker);$('redo').disabled=true}
+   p.note=phaseNote(input.value);save();refresh()
+  };
+  input.onkeydown=e=>{
+   if(e.key==='Escape'){e.stopPropagation();button.click();button.focus({preventScroll:true})}
+  };
+  refresh()
+ })
+}
 function phaseUI(){
  displayFunds();
  $('toolsTray').hidden=!!(worker||run);
@@ -856,8 +900,9 @@ function phaseUI(){
  $('importPreset').disabled=!!worker;
  $('exportPreset').disabled=!phases.some(p=>p.layout.some(Boolean));
  let live=!!(run||worker),p=phases[idx];
- $('phases').innerHTML=phases.map((v,j)=>'<button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+phaseTitle(v)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div><em>›</em></button>').join('');
- Array.from($('phases').children).forEach((b,j)=>b.onclick=()=>{if(run&&run.events[j]){pause();seek(run.events[j].time)}else switchPhase(j)});
+ $('phases').innerHTML=phases.map((v,j)=>'<div class=phaseCard><div class=phaseLine><button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+phaseTitle(v)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div></button><button type=button class=noteToggle aria-controls="phaseNote'+j+'"><span aria-hidden=true>›</span></button></div><div class=phaseNote id="phaseNote'+j+'" hidden><label>Phase note<textarea rows=3 maxlength=2000 placeholder="Add a reminder for this phase…"></textarea></label><div class=noteHint>Saved automatically</div></div></div>').join('');
+ bindPhaseNotes();
+ Array.from($('phases').querySelectorAll('.phase')).forEach((b,j)=>b.onclick=()=>{if(run&&run.events[j]){pause();seek(run.events[j].time)}else switchPhase(j)});
  phaseControls(live);$('add').disabled=live||phases.length>=12;$('undo').disabled=live||!historyStack.length;$('redo').disabled=live||!redoStack.length;$('del').disabled=live||!idx;$('clear').disabled=live;
  $('trigger').innerHTML=run?'<span id=nextSwitch></span>':live?'Calculating switches…':idx===0?'Add a phase to copy this layout and set a trigger.':'Switch from the previous layout when<div class=row><select aria-label="Trigger condition" id=kind><option value=clean>All spawned · colors cleared</option><option value=boss60>Bosses only · each &lt; 60%</option><option value=bossT>Bosses &lt; 60% · total HP (T) ≤</option><option value=enemy>Each enemy HP % &lt;</option><option value=count>Enemies left ≤</option><option value=finalCount>After last call · enemies ≤</option><option value=boss>Each boss HP % ≤</option><option value=hp>Total HP % ≤</option><option value=time>Elapsed seconds ≥</option></select><input id=threshold type=number aria-label="Threshold"></div>'+(p.kind==='enemy'?'Switches automatically when every surviving enemy, including bosses, is below this percentage.':p.kind==='boss'?'After all non-boss enemies are gone.':'');
  if(idx&&!live){
@@ -1843,7 +1888,7 @@ function presetData(){
  const {level,mode,cd,first,lane,x,times}=hunter;
  return {version:2,id,waveMode:$('waveMode').value,scene:id===2?69:undefined,first:+$('first').value,last:+$('last').value,
  hunter:{level,mode,cd,first,lane,x,times},
- phases:phases.map(({kind,value,layout,name})=>({kind,value,name:phaseName(name),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
+ phases:phases.map(({kind,value,layout,name,note})=>({kind,value,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
 }
 function exportPreset(){
  const data=presetData();
@@ -1862,7 +1907,7 @@ function readPreset(text){
  if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy','finalCount','clean','boss60','bossT'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
  let coords=slots(v.id);if(v.phases.some(p=>p.layout.some((t,i)=>t&&!legal(v.id,coords,p.layout,i,t.x??coords[i].x))))throw Error();
 
- v.phases=v.phases.map(({kind,value,layout,name})=>({kind,value,name:phaseName(name),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
+ v.phases=v.phases.map(({kind,value,layout,name,note})=>({kind,value,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
  v.hunter=hunterConfig(v.id,stats,v.hunter);
  return v
 }
@@ -1981,7 +2026,7 @@ function phaseControls(live){
  for(const k of ['myPlans','resetMap'])$(k).disabled=!!worker;
  const bill=ledger(phases,stats)[idx],delta=bill.cost-bill.refund;
  $('changes').innerHTML=idx?'<details><summary>Transition · '+(delta<0?'Refund ':'Cost ')+pointText(Math.abs(delta))+' pts</summary>Buy '+pointText(bill.cost)+' · Sell '+pointText(bill.refund)+'<br>'+ (diffs().map(d=>'<div style="color:'+d.color+'">'+d.symbol+' '+short[d.v.t]+' Lv '+d.v.lv+' '+d.v.path+' · '+d.x+', '+pts[d.i].y+'</div>').join('')||'No tower changes')+'</details>':'';
- Array.from($('phases').children).forEach((b,j)=>{
+ Array.from($('phases').querySelectorAll('.phase')).forEach((b,j)=>{
   b.draggable=!!j&&!live;b.ondragstart=e=>{phaseDrag=j;e.dataTransfer.setData('text/plain','phase'+j)};
   b.ondragover=e=>{if(phaseDrag&&j)e.preventDefault()};
   b.ondrop=e=>{if(phaseDrag&&j){e.preventDefault();movePhase(phaseDrag,j)}};
