@@ -39,7 +39,7 @@
 body{background:#0b1220}
 header .wrap{height:60px}
 .controls{margin:12px 0;padding:11px 14px;gap:9px}
-.controls #optimize:not(:disabled){color:#c5d5ff;background:#223457;border-color:#4b6395}
+
 .controls #run{min-height:39px;padding:8px 20px}
 .main{gap:12px;align-items:start}
 .left,aside{gap:12px}
@@ -207,7 +207,7 @@ body:has(#mapViewer[open]){overflow:hidden}
  .controls{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr}
  .controls :is(input,select,#waveMode){width:100%!important}
  .controls .fill{display:none}
- .controls #optimize{grid-column:span 2}
+ .controls #waveInfo,.controls #run{grid-column:span 2}
  .controls #run{padding-inline:6px}
 }
 #presetPanel .qrow,.presetFiles,.fold .foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 0}
@@ -289,7 +289,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 .phaseNote p{margin:0 0 3px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;color:#d2e0f7;max-height:240px;overflow:auto}
 
 @media(max-width:460px){header .wrap.row small{justify-self:end}}
-@media(max-width:700px){.controls #optimize{font-size:12px}}
+@media(max-width:700px){.controls #run{grid-column:1/-1}}
 
 #dialog:has(#phaseNameForm){width:min(380px,94vw);padding:16px}
 #dialog:has(#phaseNameForm) #title{font-size:17px}
@@ -318,7 +318,7 @@ aside .fold{width:100%}
  #phasePanel>.row:first-child strong{font-size:14px}
 }
 
-#phaseSearch{width:100%;margin-top:8px;color:var(--mint);font-size:12px;padding:7px}
+#phaseSearch,#optimize{width:100%;margin-top:8px;color:var(--mint);font-size:12px;padding:7px}
 #batchJump{color:var(--mint)}#multi,#batchJump{font-size:12px;padding:6px 9px}
 #batch{display:grid;grid-template-columns:1fr 1.45fr auto;align-items:end;gap:6px}
 #batch input{display:block;width:100%;margin-top:4px}
@@ -338,10 +338,48 @@ aside .fold{width:100%}
 #tomeResult details{padding:9px;border-bottom:1px solid var(--line)}
 #tomeResult summary{cursor:pointer;font-weight:600}
 .tomeNotes{white-space:pre-line;color:#c0d2eb;line-height:1.7;margin-top:6px;font-variant-numeric:tabular-nums}
+
+#labHelp{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#b9dfff}
+#labHelp svg{flex:none}
+@media(max-width:610px){
+ header .wrap.row{display:grid;grid-template-columns:auto 1fr auto auto;gap:7px}
+ header .wrap.row .fill,header .wrap.row .logo{display:none}
+ header .wrap.row #cjLabs span{display:none}
+ header .wrap.row #importBtn{grid-column:1/3;grid-row:2}
+ header .wrap.row #more{min-width:0;grid-column:3}
+ header .wrap.row #labHelp{grid-column:4;grid-row:2}
+ header .wrap.row small{grid-column:3/5;justify-self:end;display:block}
+}
+@media(max-width:400px){header .wrap.row h1{font-size:15px}#labHelp svg{display:none}}
+#dialog:has(#helpTopics){padding:0;width:min(620px,94vw);max-height:90dvh;overflow:auto}
+#dialog:has(#helpTopics)>.row{position:sticky;top:0;background:#141f32;z-index:1;padding:13px 18px;border-bottom:1px solid var(--line)}
+#dialog:has(#helpTopics) #close{width:32px;height:32px;padding:0;font-size:19px}
+#dialog:has(#helpTopics) #body{margin:0;overflow:visible}
+#helpTopics{padding:14px 18px}
+.helpIntro{background:#153239;border:1px solid #32605f;color:#d7e9ed;border-radius:9px;padding:11px 14px;margin-bottom:8px}
+.helpIntro b:first-child{display:block;color:var(--mint);margin-bottom:2px}
+#helpTopics details{border-bottom:1px solid var(--line);padding:0;margin:0}
+#helpTopics summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;color:#edf4ff;font-weight:600;list-style:none}
+#helpTopics summary::-webkit-details-marker{display:none}
+#helpTopics summary:after{content:'';width:7px;height:7px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:5px}
+#helpTopics details[open] summary,#helpTopics summary:hover{color:var(--mint)}
+#helpTopics details[open] summary:after{transform:rotate(45deg)}
+#helpTopics p{margin:0 2px 12px;color:#c0cee1;line-height:1.55}
+#helpTopics p b{color:#eaf1fd}
+#helpTopics .keyGuide{margin:0;padding:0 0 12px;border:none}
+#helpTopics .keyGuide h3{display:none}
+#helpTopics .keyGuide>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:440px){#helpTopics .keyGuide>div{grid-template-columns:1fr}}
+#helpLimits{margin-top:12px;color:var(--sky);background:none;border:none;padding:4px 2px}
+
+#trialField[hidden]{display:none}
+#trialInfo{font-size:13px}
+
+@container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.21.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.21.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
-<section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
+<section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
 <div class=main><div class=left>
 <section id=builder>
@@ -369,7 +407,7 @@ aside .fold{width:100%}
 </div><aside>
 <section id=presetPanel><div class="row"><strong>Presets</strong><div class=panelActions><button id=preset>Tower presets</button></div></div>
 <div class=qrow><button id=myPlans>My layouts</button><button id=resetMap>Reset map</button></div><div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><div id=goblinTool hidden><button id=goblinSearch>Goblin Tome optimizer</button><p id=goblinStatus hidden></p></div><input id=planfile hidden type=file accept=".json,application/json"></section>
-<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><button id=phaseSearch>Optimize phases</button><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
+<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><button id=phaseSearch>Optimize phases</button><button id=optimize disabled>Optimize upgrades</button><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
 <section id=inspector></section>
 
 </aside></div>
@@ -887,7 +925,7 @@ function mobImage(id,m){
 }
 
 </script>
-<script>const simWorker=URL.createObjectURL(new Blob([document.getElementById('tdEngine').textContent,"\n\nfunction optimize(cfg,send){\n const {phases,idx,stats,budget}=cfg,src=phases[idx].layout,keys=src.flatMap((v,i)=>v?[i]:[]);\n if(!keys.length||!phases[0].layout.some(Boolean))return send({issue:'Place towers in the first and selected phases first.'});\n if(keys.some(i=>!stats.levels[src[i].t]))return send({issue:'The selected phase includes a tower locked on this account.'});\n const copy=row=>row.map(v=>v&&{...v});\n const plans=row=>phases.map((p,j)=>j===idx?{...p,layout:row}:p);\n const bill=row=>ledger(plans(row),stats).at(-1).peak;\n const priority=['A','A','B','A','A','B','A','B','B'];\n const set=(v,l)=>{v.lv=l;v.path=v.path.padEnd(Math.floor(l/5),v.path.at(-1)||priority[v.t]).slice(0,Math.floor(l/5))};\n const seen=new Set(),limit=cfg.trials;\n let best,base,tried=0,seed=17417;\n const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);\n const pick=()=>keys[Math.floor(rand()*keys.length)];\n function better(a,b){\n  if(!b)return true;\n  for(const k of ['lost','leaks','hp','time','spent'])if(a[k]!==b[k])return a[k]<b[k];\n  return false\n }\n function test(row,original=false){\n  const spent=bill(row);\n  if(!original&&spent>budget)return;\n  const key=keys.map(i=>row[i].lv+row[i].path).join('/');\n  if(seen.has(key))return;\n  seen.add(key);\n  const r=simulate({...cfg,fast:true,phases:plans(row)});\n  const {time,hp,leaks,kills}=r.frames.at(-1);\n  const result={layout:row,spent,time,hp,leaks,kills,status:r.status,lost:+(r.status==='Lives lost')};\n  if(original)base=result;\n  if(spent<=budget&&better(result,best))best=result;\n  tried++;send({tried,best,base});\n  return r.events.length>idx\n }\n if(!test(src,true))return send({issue:'This phase never activates. Check its trigger or optimize an earlier phase.'});\n const minimal=copy(src),keep=copy(src),future=copy(src);\n for(const i of keys){\n  set(minimal[i],1);\n  for(const [row,j] of [[keep,idx-1],[future,idx+1]]){\n   const v=phases[j]?.layout[i];\n   if(v&&v.t===src[i].t&&v.x===src[i].x)row[i]={...v};\n   else set(row[i],1)\n  }\n }\n // Compare carried-over builds as well as rebuilding at level one.\n const starts=[minimal,keep,future,src].map(row=>({row,cost:bill(row)})).sort((a,b)=>a.cost-b.cost);\n if(starts[0].cost>budget)return send({issue:'No affordable starting build found. Check the budget and other phases.'});\n const floor=starts[0].row;\n function fill(row,mode){\n  const weights=keys.map(i=>mode===0?1:mode===1?[4,4,4,1,6,2,1,6,1][row[i].t]:.1+rand()**3*8);\n  let left=budget-bill(row);\n  // Buy levels in weighted price order. Confirm the full phase ledger before scoring.\n  for(;;){\n   let bestIndex=-1,rank=Infinity,cost;\n   keys.forEach((i,j)=>{\n    const v=row[i],c=price(v.t,v.lv,stats);\n    if(c<=left&&c/weights[j]<rank){rank=c/weights[j];cost=c;bestIndex=i}\n   });\n   if(bestIndex<0)break;\n   const v=row[bestIndex];set(v,v.lv+1);left-=cost\n  }\n  return row\n }\n const even=fill(copy(floor),0),weighted=fill(copy(floor),1);\n const familiar=copy(weighted);\n for(const i of keys){\n  familiar[i].path=src[i].path;\n  set(familiar[i],familiar[i].lv)\n }\n for(const row of [familiar,even,weighted,...starts.map(x=>x.row)])test(row);\n for(let k=0;k<limit*6&&tried<limit;k++){\n  const mode=k%6;\n  const row=copy(mode===0||mode===3?floor:best.layout);\n  if(k%12===8){\n   const v=row[pick()];set(v,Math.max(1,v.lv-1-Math.floor(rand()*5)))\n  }else if(mode===0||mode===3||mode===2){\n   if(mode===2){const v=row[pick()];set(v,Math.max(1,v.lv-1-Math.floor(rand()*5)))}\n   fill(row,2)\n  }\n  if(mode!==2){\n   const candidates=keys.filter(i=>row[i].path.length);\n   if(candidates.length){\n    const count=mode===3?candidates.length:1;\n    for(let j=0;j<count;j++){\n     const v=row[candidates[count===1?Math.floor(rand()*candidates.length):j]];\n     const pos=mode===1?0:Math.floor(rand()*v.path.length);\n     if(mode===3||mode===5)v.path=(rand()<.5?'A':'B').repeat(v.path.length);\n     else v.path=v.path.slice(0,pos)+(v.path[pos]==='A'?'B':'A')+v.path.slice(pos+1)\n    }\n   }\n  }\n  test(row)\n }\n send({done:true,best,base,tried})\n}\n\nonmessage=e=>{\n try{if(e.data.upgrades)return optimize(e.data,m=>postMessage(m));\n let run=simulate({...e.data,packed:true},progress=>postMessage({progress}));postMessage({run},[run.petSteps.buffer,run.petTrail.buffer,...run.cooldowns.filter(Boolean).map(c=>c.buffer),...run.frames.map(f=>f.points.buffer)])}\n catch(e){postMessage({error:e.message})}\n}\r\n"],{type:"text/javascript"}));</script>
+<script>const simWorker=URL.createObjectURL(new Blob([document.getElementById('tdEngine').textContent,"\n\nfunction optimize(cfg,send){\n const {phases,idx,stats,budget}=cfg,src=phases[idx].layout,keys=src.flatMap((v,i)=>v?[i]:[]);\n if(!keys.length||!phases[0].layout.some(Boolean))return send({issue:'Place towers in the first and selected phases first.'});\n if(keys.some(i=>!stats.levels[src[i].t]))return send({issue:'The selected phase includes a tower locked on this account.'});\n const copy=row=>row.map(v=>v&&{...v});\n const plans=row=>phases.map((p,j)=>j===idx?{...p,layout:row}:p);\n const bill=row=>ledger(plans(row),stats).at(-1).peak;\n const priority=['A','A','B','A','A','B','A','B','B'];\n const set=(v,l)=>{v.lv=l;v.path=v.path.padEnd(Math.floor(l/5),v.path.at(-1)||priority[v.t]).slice(0,Math.floor(l/5))};\n const seen=new Set(),limit=cfg.trials;\n let best,base,tried=0,seed=17417;\n const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);\n const pick=()=>keys[Math.floor(rand()*keys.length)];\n function better(a,b){\n  if(!b)return true;\n  for(const k of ['lost','leaks','hp','time','spent'])if(a[k]!==b[k])return a[k]<b[k];\n  return false\n }\n function test(row,original=false){if(tried>=limit)return;\n  const spent=bill(row);\n  if(!original&&spent>budget)return;\n  const key=keys.map(i=>row[i].lv+row[i].path).join('/');\n  if(seen.has(key))return;\n  seen.add(key);\n  const r=simulate({...cfg,fast:true,phases:plans(row)});\n  const {time,hp,leaks,kills}=r.frames.at(-1);\n  const result={layout:row,spent,time,hp,leaks,kills,status:r.status,lost:+(r.status==='Lives lost')};\n  if(original)base=result;\n  if(spent<=budget&&better(result,best))best=result;\n  tried++;send({tried,best,base});\n  return r.events.length>idx\n }\n if(!test(src,true))return send({issue:'This phase never activates. Check its trigger or optimize an earlier phase.'});\n const minimal=copy(src),keep=copy(src),future=copy(src);\n for(const i of keys){\n  set(minimal[i],1);\n  for(const [row,j] of [[keep,idx-1],[future,idx+1]]){\n   const v=phases[j]?.layout[i];\n   if(v&&v.t===src[i].t&&v.x===src[i].x)row[i]={...v};\n   else set(row[i],1)\n  }\n }\n // Compare carried-over builds as well as rebuilding at level one.\n const starts=[minimal,keep,future,src].map(row=>({row,cost:bill(row)})).sort((a,b)=>a.cost-b.cost);\n if(starts[0].cost>budget)return send({issue:'No affordable starting build found. Check the budget and other phases.'});\n const floor=starts[0].row;\n function fill(row,mode){\n  const weights=keys.map(i=>mode===0?1:mode===1?[4,4,4,1,6,2,1,6,1][row[i].t]:.1+rand()**3*8);\n  let left=budget-bill(row);\n  // Buy levels in weighted price order. Confirm the full phase ledger before scoring.\n  for(;;){\n   let bestIndex=-1,rank=Infinity,cost;\n   keys.forEach((i,j)=>{\n    const v=row[i],c=price(v.t,v.lv,stats);\n    if(c<=left&&c/weights[j]<rank){rank=c/weights[j];cost=c;bestIndex=i}\n   });\n   if(bestIndex<0)break;\n   const v=row[bestIndex];set(v,v.lv+1);left-=cost\n  }\n  return row\n }\n const even=fill(copy(floor),0),weighted=fill(copy(floor),1);\n const familiar=copy(weighted);\n for(const i of keys){\n  familiar[i].path=src[i].path;\n  set(familiar[i],familiar[i].lv)\n }\n for(const row of [familiar,even,weighted,...starts.map(x=>x.row)])test(row);\n if(!best)return send({issue:'No affordable build within the search limit. Increase the budget or search size.'}); for(let k=0;k<limit*6&&tried<limit;k++){\n  const mode=k%6;\n  const row=copy(mode===0||mode===3?floor:best.layout);\n  if(k%12===8){\n   const v=row[pick()];set(v,Math.max(1,v.lv-1-Math.floor(rand()*5)))\n  }else if(mode===0||mode===3||mode===2){\n   if(mode===2){const v=row[pick()];set(v,Math.max(1,v.lv-1-Math.floor(rand()*5)))}\n   fill(row,2)\n  }\n  if(mode!==2){\n   const candidates=keys.filter(i=>row[i].path.length);\n   if(candidates.length){\n    const count=mode===3?candidates.length:1;\n    for(let j=0;j<count;j++){\n     const v=row[candidates[count===1?Math.floor(rand()*candidates.length):j]];\n     const pos=mode===1?0:Math.floor(rand()*v.path.length);\n     if(mode===3||mode===5)v.path=(rand()<.5?'A':'B').repeat(v.path.length);\n     else v.path=v.path.slice(0,pos)+(v.path[pos]==='A'?'B':'A')+v.path.slice(pos+1)\n    }\n   }\n  }\n  test(row)\n }\n send({done:true,best,base,tried})\n}\n\nonmessage=e=>{\n try{if(e.data.upgrades)return optimize(e.data,m=>postMessage(m));\n let run=simulate({...e.data,packed:true},progress=>postMessage({progress}));postMessage({run},[run.petSteps.buffer,run.petTrail.buffer,...run.cooldowns.filter(Boolean).map(c=>c.buffer),...run.frames.map(f=>f.points.buffer)])}\n catch(e){postMessage({error:e.message})}\n}\r\n"],{type:"text/javascript"}));</script>
 <script>'use strict';
 const $=s=>document.getElementById(s),canvas=$('game'),ctx=canvas.getContext('2d');
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),clone=structuredClone;
@@ -1695,7 +1733,7 @@ function openSearch(){
  '<option value=estimate>Estimate before wave '+first+'</option><option value=manual>Manual</option></select></label>'+
  '<label>Starting points<input type=number min=0 step=1 id=wallet style="width:180px"></label></div><p id=explain></p>'+
  '<p>Current plan needs <b>'+pointText(current.at(-1).peak)+'</b> points. Budget covers all phases from an empty map, including refunds. No future kills are credited during the run.</p>'+
- '<p>Keep tower types and positions in phase '+(idx+1)+'. Reallocate levels and A/B traits, including downgrades. Test all phases and favor survival, fewer leaks, less HP left, then faster clears and lower cost.</p><label>Search size <select id=trials><option value=12>Quick · up to 12 builds</option><option value=36 selected>Standard · up to 36 builds</option><option value=100>Extended · up to 100 builds</option></select></label>'+
+ '<p>Keep tower types and positions in phase '+(idx+1)+'. Reallocate levels and A/B traits, including downgrades. Test all phases and favor survival, fewer leaks, less HP left, then faster clears and lower cost.</p><div class="row tools"><label>Search size<select id=trials><option value=12>Quick · up to 12 builds</option><option value=36 selected>Standard · up to 36 builds</option><option value=100>Extended · up to 100 builds</option><option value=0>Custom</option></select></label><label id=trialField hidden>New builds (1–1,000)<input id=trialInput type=number min=1 max=1000 step=1 value=100></label></div><p id=trialInfo hidden>The current build is checked separately. The search may finish early if it runs out of distinct affordable builds.</p>'+
  '<div class="row tools"><button class=primary id=compare>'+action+'</button><span id=workStatus></span></div><div id=choices></div>'+
  '<details style="margin-top:14px"><summary style="cursor:pointer;color:#83efcf">Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Probabilities use averages. See Model & limits for combat approximations.</p></details>');
 
@@ -1710,7 +1748,7 @@ function openSearch(){
  function result({base,best,tried,issue}){
   if(issue){reset();msg.textContent=issue;return}
   if(!best){msg.textContent='Checking affordability…';return}
-  msg.textContent=tried+' builds tested';
+  msg.textContent=$('trials').value==='0'?(tried-1)+' / '+$('trialInput').value+' new builds tested':tried+' builds tested';
   const changes=[];
   best.layout.forEach((v,i)=>{
    if(!v)return;
@@ -1727,11 +1765,14 @@ function openSearch(){
    notice('Upgrades applied. Simulate to see the replay.')
   }
  }
- $('trials').onchange=reset;
+ $('trials').onchange=()=>{reset();$('trialField').hidden=$('trialInfo').hidden=$('trials').value!=='0'};
+ $('trialInput').oninput=reset;
  source.onchange=updateBudget;updateBudget();
  wallet.oninput=()=>{reset();source.value='manual';$('explain').textContent='Manual budget for this map and starting wave.'};
  button.onclick=()=>{
  if(searchTask){cancelSearch();button.textContent=action;msg.textContent+=' · Stopped';return}
+ const custom=$('trials').value==='0',requested=$('trialInput').valueAsNumber;
+ if(custom&&(!Number.isInteger(requested)||requested<1||requested>1000)){msg.textContent='Enter a whole number from 1 to 1,000.';return}
  let budget=+wallet.value;if(!wallet.value||!Number.isSafeInteger(budget)||budget<0){msg.textContent='Enter a whole number of points.';return}
  store(budgetKey(),source.value==='estimate'||source.value==='save'&&same?null:budget);displayFunds();
  reset();button.textContent='Cancel';msg.textContent='Simulating…';
@@ -1742,8 +1783,9 @@ function openSearch(){
  if(data.error){reset();msg.textContent='Could not simulate the builds.';return}
   if(data.issue||data.done){cancelSearch();button.textContent=action}
  result(data);
+ if(data.done)msg.textContent+=' · Complete';
  };
- task.postMessage({autoWave:$('waveMode').value==='auto',upgrades:true,trials:+$('trials').value,id,stats,budget,first,last,hunter,idx,phases,lag:safe('lag',.3)})
+ task.postMessage({autoWave:$('waveMode').value==='auto',upgrades:true,trials:custom?requested+1:+$('trials').value,id,stats,budget,first,last,hunter,idx,phases,lag:safe('lag',.3)})
  }
 };
 
@@ -2794,6 +2836,25 @@ function preferences(title,entries,extra=''){
  modal(title,'<div class="viewChoices'+(extra?' withKeys':'')+'">'+switches+'</div>'+extra);
  for(const [k] of entries)$('pref'+k).onchange=e=>{options[k]=e.target.checked;store('viewOptions',options);draw()}
 }
+$('labHelp').onclick=()=>{
+ if(playing)pause();
+ const sections=[
+ ['Account, maps and waves','<b>Import account</b> loads your Toolbox JSON. Use <b>Tools</b> to change stats manually or try the demo.','Choose a defense and up to 10 consecutive waves. <b>Automatic</b> follows the wave timer. <b>Earliest possible</b> calls waves as soon as the simulator allows.'],
+ ['Tower placement and upgrades','Pick a tower, then click a green platform section. Drag a placed tower to move it. Click it to edit its level and A/B traits.','Use <b>Select multiple</b> to edit a group. Double-click a tower to select all of its type. <b>Undo</b> reverses the last group edit.'],
+ ['Budget and costs','Click <b>Budget</b> to change starting points. Tower prices turn red when you cannot afford another placement.','<b>Total points required</b> is the most you need at any stage after refunds. Remaining points subtract that peak from your budget. Future kills do not fund the plan.'],
+ ['Presets and layout phases','<b>Tower presets</b> loads a guide. Use <b>My layouts</b> for saved plans or export a preset to share it.','<b>+ Phase</b> copies the current layout. Change the towers and choose when to switch. For example, replace a Kraken when six enemies remain. Enemy counts include queued spawns.','Open the chevron beside a phase to read its note. Use <b>Edit towers</b> to change notes or towers after a simulation.'],
+ ['Which optimizer should I use?','<b>Optimize upgrades</b> tests levels and traits in the selected phase. Tower types and positions stay fixed. Choose Custom to set a search limit.','<b>Optimize phases</b> tests when to switch layouts and whether to keep or replace support towers. Uncheck the tower comparison to test timing alone.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
+ ['Map overlays and Wind Walker','<b>Overlays</b> shows buffs, range, idle towers and cooldown clocks. Blue means charging, green means ready or passive, red means stunned and purple means the Kraken summon limit is reached.','Use <b>Position Hunter</b> to set where Wind Walker stands. <b>Stop Right There</b> controls when nearby enemies are held in place.'],
+ ['Replay, damage and leaks','Drag the timeline to rewind or skip ahead. <b>Auto-pause</b> can stop at a phase change, the first leak or the boss wave. <b>Next wave</b> calls one wave early.','<b>DPS</b> averages the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss by percentage. Gold bars mark bosses below 60%.','A leak costs one life and sends the enemy back to the start. Click a tower or enemy to inspect it, or open <b>Run report</b> for the results.'],
+ ['Editor shortcuts',shortcutGuide()]
+ ];
+ modal('Simulator help','<div id=helpTopics><div class=helpIntro><b>Quick start</b>Choose a defense and waves, load a tower preset or place towers, then click <b>Simulate</b>.</div>'+
+ sections.map(([title,...lines])=>'<details><summary>'+title+'</summary>'+lines.map(line=>line.startsWith('<section')?line:'<p>'+line+'</p>').join('')+'</details>').join('')+
+ '<button id=helpLimits>Model &amp; limits →</button></div>');
+ $('dialog').scrollTop=0;
+ $('helpLimits').onclick=()=>{$('assume').click();$('dialog').scrollTop=0}
+};
+
 function shortcutGuide(){
  const mod=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl';
  const shortcuts=[['Copy tower',mod,'C'],['Place copy',mod,'V'],['Duplicate',mod,'D'],['Sell tower','Delete'],['Level up','+'],['Level down','−'],['Undo',mod,'Z'],['Redo',mod,'Y'],['Deselect','Esc']];
