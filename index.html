@@ -160,7 +160,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){#mapViewer[open]{animation:openMap .16s ease-out}@keyframes openMap{from{opacity:.2;transform:scale(.97)}}}
 @media(max-width:700px){.mapTools{width:100%}#wide{margin-left:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.16.6</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.16.7</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1011,7 +1011,7 @@ function openSearch(upgrades){
  task.postMessage({autoWave:$('waveMode').value==='auto',compare:true,upgrades,trials:upgrades?+$('trials').value:0,id,stats,budget,first,last,hunter,idx,phases,lag:safe('lag',.3)})
  }
 };
-const defaults=['AAAAAA','AAAAAA','BBBBBB','AAAAAAB','AAAAAA','AAAAAAA','ABA','ABBBBB','BBBBB'];
+
 function selectTool(t){if(run||worker)stop();selected=-1;tool=t;template=make(t,'',1);render()}
 let tracking=null,lastStat=-1;
 function liveStats(){
@@ -1064,17 +1064,17 @@ function fillInspector(){
  div.insertAdjacentHTML('beforeend',towerPrices(v));liveStats();return
  }
  div.innerHTML='<div class=row>'+icons(v.t)+'<div><strong>'+names[v.t]+'</strong><br><span>'+(selected<0?'Placement brush':'X '+u.x+' · Y '+u.y)+' · Construction '+stats.levels[v.t]+'</span></div></div>'+
- '<div class="tools buildFields"><label>Level<input id=level type=number min=1 max='+levelLimit(v.t,stats)+' value='+v.lv+'></label><label>Build preset<select id=build><option value="" disabled>Custom</option><option>All A</option><option>All B</option><option>Default</option>'+(v.t===5?'<option>AABBBBB</option>':v.t===4?'<option>BBBBAA</option>':v.t===7?'<option>AAABBB</option>':'')+'</select></label></div>'+
+ '<div class="tools buildFields"><label>Level<input id=level type=number min=1 max='+levelLimit(v.t,stats)+' value='+v.lv+'></label><label>Build preset<select id=build><option value="" disabled>Custom</option><option>All A</option><option>All B</option>'+(v.t===5?'<option>AABBBBB</option>':v.t===4?'<option>BBBBAA</option>':v.t===7?'<option>AAABBB</option>':'')+'</select></label></div>'+
  '<div class=traits>'+[...v.path].map((c,j)=>'<button class='+c.toLowerCase()+' data-j='+j+'>'+c+(stats.lumi&&j===0?'²':'')+'</button>').join('')+'</div><p>A · '+traits[v.t][0]+'<br>B · '+traits[v.t][1]+'</p>'+
  '<div class=attributes><div>Reach<b>'+u.r+' px</b></div><div>Cooldown<b>'+(v.t===5?'Passive':(Math.floor(u.cd*100)/100).toFixed(2)+' s')+'</b></div><div>Effective A / B<b>'+u.A+' / '+u.B+'</b></div><div>'+(v.t===5?'Speed / damage<b>+'+25*u.A+'% / +'+15*u.B+'%':'Crit chance<b>'+Math.round(u.crit*100)+'%')+'</b></div></div>'+
  towerPrices(v)+(selected>=0?'<div class=row><button id=copy>Copy build</button><button id=erase>Remove</button></div>':'<p>Click green sections to place copies. Esc cancels.</p>');
  const preset=$('build');
  preset.options[0].textContent=v.path?'Custom':'No traits yet';
- preset.value=/^A+$/.test(v.path)?'All A':/^B+$/.test(v.path)?'All B':Array.from(preset.options).some(o=>o.value===v.path)?v.path:v.path===defaults[v.t]?'Default':'';
+ preset.value=/^A+$/.test(v.path)?'All A':/^B+$/.test(v.path)?'All B':Array.from(preset.options).some(o=>o.value===v.path)?v.path:'';
  if(locked){div.querySelectorAll('button,select,input').forEach(e=>e.disabled=true);return}
  const change=fn=>{if(selected<0){fn();render()}else mutate(fn)};
  $('level').onchange=()=>change(()=>{const max=levelLimit(v.t,stats);if(+$('level').value>max)notice('Higher prices exceed the exact point range.');v.lv=number('level',1,max);v.path=v.path.padEnd(Math.floor(v.lv/5),'A').slice(0,Math.floor(v.lv/5))});
- $('build').onchange=e=>change(()=>{let a=e.target.value;if(!a)return;if(a.startsWith('All'))v.path=a.at(-1).repeat(Math.floor(v.lv/5));else{v.path=a==='Default'?defaults[v.t]:a;v.lv=v.path.length*5}});
+ $('build').onchange=e=>change(()=>{let a=e.target.value;if(!a)return;if(a.startsWith('All'))v.path=a.at(-1).repeat(Math.floor(v.lv/5));else{v.path=a;v.lv=v.path.length*5}});
  div.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>change(()=>{let j=+b.dataset.j;v.path=v.path.slice(0,j)+(v.path[j]==='A'?'B':'A')+v.path.slice(j+1)}));
  if(selected>=0){$('copy').onclick=()=>{template=clone(v);delete template.x;tool=v.t;selected=-1;render()};$('erase').onclick=()=>mutate(()=>{p.layout[selected]=null;selected=-1})}
 }
