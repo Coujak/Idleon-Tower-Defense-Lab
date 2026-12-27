@@ -200,7 +200,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 .phaseNote textarea{display:block;margin:6px 0 4px;padding:8px;min-height:76px;height:auto;font-size:13px;line-height:1.45;font-weight:400}
 .noteHint{font-size:11px;color:var(--dim)}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.5</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.6</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -701,6 +701,7 @@ function effects(id,g,f,next,elapsed,clock,pts,row,label){
  let img=mobImage(id,m);
  sprite(g,key,fr,x,y,scale,dir,a.feet,img);
  let h=y-Math.round(a.feet*scale)-8;
+ if(b&&options.bossFlag)h=Math.round(y)-Math.round((a.feet-mobTop(img,a,fr))*scale)-8;
  if(uid===pin){g.strokeStyle='#ffda75';g.lineWidth=2;g.strokeRect(x-22,h-3,44,y-h+4);label('#'+(uid+1),x,h-23,'#ffda75',12)}
  tags.set(Math.round(x)+','+y,{x,h,hp,skull,b,held,chilled,uid})
  }
@@ -709,13 +710,13 @@ function effects(id,g,f,next,elapsed,clock,pts,row,label){
  if(chilled&&iceIcon.naturalWidth)g.drawImage(iceIcon,x+7,h-20,19,19);
  if(held&&rootIcon.naturalWidth)g.drawImage(rootIcon,x-39,h-16,18,20);
  if(b&&options.bossFlag){
-  const left=x-35;
-  g.fillStyle=uid===pin?'#ffda75':'#111222';g.fillRect(left-2,h-2,74,11);
-  g.fillStyle='#442438';g.fillRect(left,h,70,7);
-  g.fillStyle=hp<.6?'#ffd15c':'#ff626e';g.fillRect(left,h,70*clamp(hp,0,1),7);
-  g.fillStyle='#141324';g.fillRect(left+40,h-2,5,11);
-  g.fillStyle='#fff';g.fillRect(left+41,h-2,2,11);
-  sprite(g,'skull'+skull,0,left-10,h+8,.85)
+  const left=Math.round(x)-20;
+  g.fillStyle=uid===pin?'#ffda75':'#111222';g.fillRect(left-1,h-1,42,6);
+  g.fillStyle='#442438';g.fillRect(left,h,40,4);
+  g.fillStyle=hp<.6?'#ffd15c':'#ff626e';g.fillRect(left,h,40*clamp(hp,0,1),4);
+  g.fillStyle='#141324';g.fillRect(left+22,h-2,4,8);
+  g.fillStyle='#fff';g.fillRect(left+23,h-2,2,8);
+  sprite(g,'skull'+skull,0,left-8,h+6,.65)
  }else{
   g.fillStyle='#161530';g.fillRect(x-21,h,42,6);g.fillStyle=uid===pin?'#ffda75':b?'#ffa495':'#71f0b4';g.fillRect(x-20,h+1,40*hp,4);
   sprite(g,'skull'+skull,0,x,h-1,.85)
@@ -723,7 +724,19 @@ function effects(id,g,f,next,elapsed,clock,pts,row,label){
  }
  visibleMobs=mobs.slice();drawRoster(mobs,key,a,clock)
 }
-const mobSheets=new Map();
+const mobSheets=new Map(),mobTops=new WeakMap();
+function mobTop(img,a,fr){
+ // Ignore transparent padding above the current pose. Scan each frame only once.
+ let tops=mobTops.get(img);
+ if(!tops){tops=[];mobTops.set(img,tops)}
+ if(tops[fr]===undefined){
+  const pixels=img.getContext('2d').getImageData(fr%a.cols*a.w,Math.floor(fr/a.cols)*a.h,a.w,a.h).data;
+  let i=3;
+  while(i<pixels.length&&pixels[i]<64)i+=4;
+  tops[fr]=i<pixels.length?Math.floor(i/(4*a.w)):0
+ }
+ return tops[fr]
+}
 function mobImage(id,m){
  let key=id*10+m;
  if(!mobSheets.has(key)){
