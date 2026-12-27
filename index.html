@@ -290,8 +290,17 @@ body:has(#mapViewer[open]){overflow:hidden}
 
 @media(max-width:460px){header .wrap.row small{justify-self:end}}
 @media(max-width:700px){.controls #optimize{font-size:12px}}
+
+#dialog:has(#phaseNameForm){width:min(380px,94vw);padding:16px}
+#dialog:has(#phaseNameForm) #title{font-size:17px}
+#dialog:has(#phaseNameForm) #close{width:30px;height:30px;padding:0;font-size:18px}
+#dialog:has(#phaseNameForm) #body{margin-top:12px}
+#phaseNameForm{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#phaseNameForm :is(input,button){height:38px;font-size:13px}
+#phaseNameForm button{padding:0 17px}
+#phaseNameEdit:focus{outline:none;border-color:var(--mint)}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.8</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.9</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1103,6 +1112,70 @@ $('preset').onclick=()=>{
 $('optimize').onclick=()=>openSearch();
 function hasLockedTower(){return phases.some(p=>p.layout.some(u=>u&&!stats.levels[u.t]))}
 // W1 reference layouts. Stable slot indices preserve purchases across swaps.
+// Pancake's October 2025 guides. Match by trigger so optional phases can be skipped.
+function addGuideNotes(map,rows,end){
+ const last=rows.at(-1),has=(p,t)=>p.layout.some(v=>v?.t===t);
+ const keep=has(last,3),level=last.layout.find(v=>v?.t===6)?.lv;
+ const notes=[
+  {
+   start:'Call waves 211–220 as fast as possible. Aim for a Kraken cooldown of 0.30–0.35 s.',
+   finalCount:'Keep seven Krakens and one Frozone. Add a Party Starter and a Poisonic Elder.',
+   count43:'Line up four Krakens beside Frozone. Add three Party Starters on the left.',
+   count28:'Keep three Krakens and one Frozone. Put a Poisonic Elder beside the Krakens.',
+   count7:'Keep one Kraken and one Frozone. Keep Stormcaller on BBBBB for the seven bosses.'
+  },
+  {
+   start:'Rush to wave 220. Aim for a 0.30 s Kraken cooldown. Keep Voidinator until all colors are gone.',
+   clean:'Use eight Krakens. Give the last four BAAAA to hold the crowd.',
+   boss:'Keep the seven upper Party Starters. Hold the bosses with two Krakens and one Frozone while Poisonic Elders attack.'
+  },
+  {
+   start:'Keep the portal just inside Voidinator range to avoid stuns. Aim for a Kraken cooldown under 0.35 s.',
+   finalCount:'Use Frozone and two Krakens near the entrance. Fill the freed slots with damage towers.',
+   count6:'Replace one Kraken with a Poisonic Elder. Keep Frozone.',
+   count3:keep?'Keep Frozone and the BAAA Kraken to prevent leaks.':'Replace Frozone with an AAAA Kraken. Swap the old Kraken for a Poisonic Elder.',
+   bossT:'Once every boss is below 60% and total HP is 140T or less, switch Poisonic Elders to Stormcallers.'
+  },
+  {
+   start:'Keep this layout through wave 200 until all colors are gone. Aim for a 0.33–0.35 s Kraken cooldown.',
+   clean:'Remove Voidinator. Keep eight Krakens and both Frozones.',
+   count210:'Reduce the line to seven Krakens and one Frozone.',
+   count130:'Keep six Krakens. Use Stop Right There if enemies slip through.',
+   count33:'Put Frozone first, followed by four Krakens. Use Stop Right There to hold the group.',
+   count6:'Keep one Kraken and one Frozone. Add a Poisonic Elder beside them.',
+   bossT:'Wait for every boss to drop below 60% and total HP to reach 285T or less. Then swap Poisonic Elders for Stormcallers.'
+  },
+  {
+   start:'Aim for a 0.32 s Kraken cooldown. Hold until 21 enemies remain. If the line is stable, you can switch earlier below 35.',
+   finalCount:'Keep one Kraken, one Frozone and Voidinator. Add Poisonic Elders and four Party Starters.',
+   bossT:'At 545T or less, check that every boss is below 60%. Remove Voidinator and switch to Stormcallers.'
+  },
+  {
+   start:'Place the five Party Starters first so Voidinator can hit early. Aim for a 0.27–0.28 s Kraken cooldown. Watch purple enemies.',
+   clean:'Replace Voidinator with a BBBBB Stormcaller. Keep the rest of the line in place.',
+   count6:keep?'Keep three Frozones and one level 25 Kraken. Add Poisonic Elders around the hold.':'Keep one level 25 BAAAA Kraken. Hold the six enemies in the middle of your Poisonic Elders.',
+   boss:keep?'Keep the level 25 Kraken and three Frozones until the damage swap.':'Use a level 5 Kraken with one A trait to hold the three bosses in range.',
+   bossT:'Wait until all three bosses are below 60% and total HP is 590T or less. Switch to Stormcallers. Keep the Kraken.'
+  },
+  {
+   start:'Place two temporary towers on the right. Place Voidinator and Poisonic Elder below, then sell the temporary towers. Aim for a 0.35 s Kraken cooldown.',
+   finalCount:'Remove one Frozone and three Krakens. Add two Poisonic Elders on the bottom row.',
+   count30:'Remove two Krakens. Add two AAABB Party Starters. Aim for a 0.27 s Kraken cooldown.',
+   count11:'Remove Frozone and one Kraken. Add a Poisonic Elder and a Stormcaller.',
+   count3:'Keep one Kraken. Add two Poisonic Elders and a Stormcaller.'+(last.kind==='count'?' Finish with this layout.':''),
+   boss60:'Once every boss is below 60%, replace the Poisonic Elders with Stormcallers. Keep one Kraken.'
+  },
+  {
+   start:'Check Frozone range. Aim for a 0.22 s cooldown on level 25 Krakens. Use Stop Right There if enemies slip through.',
+   clean:'Remove Voidinator after every enemy loses its color. Keep both Frozones for now.',
+   count12:'Keep two Krakens and the first Frozone. Place Poisonic Elders around the six high-HP enemies.',
+   count24:'Keep the first Frozone and three Krakens. Add Poisonic Elders on both sides.',
+   boss:end===200?'Keep one level 25 Kraken and Frozone. Finish all six bosses with Poisonic Elders.':keep?'Keep the level 25 Kraken and first Frozone to prevent leaks.':'Use a level '+level+' Kraken to keep the three bosses in range of all damage towers.',
+   bossT:'At 4,075T or less, wait until all three bosses are below 60%. Swap to Stormcallers and keep one BBBBBA for crit.'
+  }
+ ][map];
+ for(const p of rows)p.note=notes[p.kind==='count'?'count'+p.value:p.kind];
+}
 function goblinGuide(extra,tune){
  const paths={V:[8,'BBB'],S:[4,'BBBBB'],P:[7,'ABABB'],F:[3,'AAAAA'],K:[6,'BAAA'],H:[5,'AAABB'],B:[5,'BBBBB'],A:[5,'BBBBA']};
  const slots0=slots(0),rows=[];
@@ -1163,6 +1236,7 @@ function goblinGuide(extra,tune){
   }
   adjust(keep)
  }
+ addGuideNotes(0,rows,220);
  return {rows,speed}
 }
 // Center the root on the photographed hold unless the user keeps their position.
@@ -1380,6 +1454,7 @@ if(m===7)for(const r of rows.slice(3)){
  const old=rows[2].layout;for(let j=0;j<old.length;j++)if(old[j]?.t===3||r.layout[j]?.t===6)r.layout[j]=old[j]
 }
   }
+  addGuideNotes(id,rows,end);
   const cap=safe('budget'+id+'-'+first,null)??budgetFor(id,first,stats).total;
   const cost=ledger(rows,stats).at(-1).peak;
   const locked=[...new Set(rows.flatMap(p=>p.layout.filter(v=>v&&!stats.levels[v.t]).map(v=>names[v.t])))];
