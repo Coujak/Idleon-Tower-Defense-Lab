@@ -372,12 +372,16 @@ aside .fold{width:100%}
 @media(max-width:440px){#helpTopics .keyGuide>div{grid-template-columns:1fr}}
 #helpLimits{margin-top:12px;color:var(--sky);background:none;border:none;padding:4px 2px}
 
-#trialField[hidden]{display:none}
+#trialField[hidden],#phaseTrialField[hidden]{display:none}
+#phaseSearchFields{align-items:flex-end}
+#phaseSearchFields label{flex:1 1 0;min-width:0}
+#phaseSearchFields :is(input,select){width:100%;height:39px;box-sizing:border-box}
+@media(max-width:610px){#phaseSearchFields label{flex-basis:100%}}
 #trialInfo{font-size:13px}
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.21.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.21.3</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1954,15 +1958,15 @@ $('phaseSearch').onclick=()=>{
  if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>300||last<first||last-first>9)return notice('Choose 1–10 waves between 1 and 300.');
  const budget=safe(budgetKey(),null)??budgetFor(id,first,tomeStats()).total;
  modal('Optimize phases','<p>Waves '+first+'–'+last+' · Budget '+pointText(budget)+' pts including refunds</p>'+
- '<div class="row tools"><label>Goal<select id=phaseGoal><option value=safe>Fewest leaks</option><option value=fast>Fastest clear</option><option value=cost>Lowest peak cost</option><option value=balance>Balanced</option></select></label>'+
- '<label>Search limit<select id=phaseLimit><option value=16>Quick · 16 trials</option><option value=64 selected>Standard · 64 trials</option><option value=200>Thorough · 200 trials</option><option value=0>Custom</option></select></label><input type=number id=customLimit min=1 max=1000 value=100 aria-label="Custom trials" hidden></div>'+
+ '<div class="row tools" id=phaseSearchFields><label>Goal<select id=phaseGoal><option value=safe>Fewest leaks</option><option value=fast>Fastest clear</option><option value=cost>Lowest peak cost</option><option value=balance>Balanced</option></select></label>'+
+ '<label>Search limit<select id=phaseLimit><option value=16>Quick · 16 trials</option><option value=64 selected>Standard · 64 trials</option><option value=200>Thorough · 200 trials</option><option value=0>Custom</option></select></label><label id=phaseTrialField hidden>Trials (1–1,000)<input type=number id=customLimit min=1 max=1000 value=100></label></div>'+
  '<label class=option><input type=checkbox id=tryTiming '+(phases.length>1?'checked':'disabled')+'> Adjust existing phase thresholds</label>'+
  '<label class=option><input type=checkbox id=trySwaps checked> Compare Voidinator and Party Starter builds</label>'+
  '<p>Tests support slots, including keeping a previous Voidinator. Later phases can also try Stormcaller, Poisonic Elder or selling Voidinator. Positions stay fixed.</p>'+
  '<p id=goalHint></p><button class=primary id=beginPhase>Compare plans</button><p id=phaseMsg role=status></p><div id=phaseResults></div>');
  const go=$('beginPhase'),out=$('phaseResults'),msg=$('phaseMsg');
  function reset(){cancelSearch();out.replaceChildren();msg.textContent='';go.textContent='Compare plans';
-  $('customLimit').hidden=+$('phaseLimit').value!==0;
+  $('phaseTrialField').hidden=+$('phaseLimit').value!==0;
   $('goalHint').textContent='Clearing comes first. '+({safe:'Fewer leaks wins, then faster clears.',fast:'Faster clears win, even with leaks.',cost:'Lower peak spending wins, then fewer leaks.',balance:'Each leak adds 60 seconds to the score. Spending the full budget adds another 60 seconds, scaled by usage.'})[$('phaseGoal').value]
  }
  for(const key of ['tryTiming','trySwaps','phaseGoal','phaseLimit','customLimit'])$(key).oninput=reset;
