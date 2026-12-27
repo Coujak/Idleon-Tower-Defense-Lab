@@ -318,7 +318,7 @@ aside .fold{width:100%}
  #phasePanel>.row:first-child strong{font-size:14px}
 }
 
-#phaseSearch,#optimize{width:100%;margin-top:8px;color:var(--mint);font-size:12px;padding:7px}
+#optimize{width:100%;margin-top:8px;color:var(--mint);font-size:12px;padding:7px}
 #batchJump{color:var(--mint)}#multi,#batchJump{font-size:12px;padding:6px 9px}
 #batch{display:grid;grid-template-columns:1fr 1.45fr auto;align-items:end;gap:6px}
 #batch input{display:block;width:100%;margin-top:4px}
@@ -381,7 +381,7 @@ aside .fold{width:100%}
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.22.5</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.23.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -411,7 +411,7 @@ aside .fold{width:100%}
 </div><aside>
 <section id=presetPanel><div class="row"><strong>Presets</strong><div class=panelActions><button id=preset>Tower presets</button></div></div>
 <div class=qrow><button id=myPlans>My layouts</button><button id=resetMap>Reset map</button></div><div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><div id=goblinTool hidden><button id=goblinSearch>Goblin Tome optimizer</button><p id=goblinStatus hidden></p></div><input id=planfile hidden type=file accept=".json,application/json"></section>
-<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><button id=phaseSearch>Optimize phases</button><button id=optimize disabled>Optimize upgrades</button><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
+<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><button id=optimize disabled>Optimize Setup</button><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
 <section id=inspector></section>
 
 </aside></div>
@@ -964,7 +964,7 @@ function mobImage(id,m){
 }
 
 </script>
-<script>const simWorker=URL.createObjectURL(new Blob([document.getElementById('tdEngine').textContent,"\n\nfunction optimize(cfg,send){\n const {phases,stats,budget,trials:totalTrials}=cfg;\n const hasParty=phases.some(p=>p.layout.some(v=>v?.t===5));\n const reserve=hasParty||cfg.compareSupport&&phases.some(p=>p.layout.some(v=>v?.t===8))?Math.min(Math.max(0,totalTrials-4),Math.ceil(totalTrials*.35)):0;\n let trials=totalTrials-reserve;\n if(!phases[0].layout.some(Boolean))return send({issue:'Place towers in the opening phase first.'});\n const rows=phases.map(p=>p.layout),groups=[],active=[],seen=new Set();\n const defaults=['ABBBB','AAAAA','BBBBB','AAAAA','BBBBB','AABBBBB','BAAAA','ABBBB','BBBBB'];\n const copy=src=>src.map(row=>row.map(v=>v&&{...v}));\n const plans=layouts=>phases.map((p,j)=>({...p,layout:layouts[j]}));\n const cost=layouts=>ledger(plans(layouts),stats).at(-1).peak;\n // Shared upgrades stay on the same physical tower until it is sold or moved.\n rows.forEach((row,j)=>row.forEach((v,i)=>{\n  if(!v){active[i]=null;return}\n  const prev=rows[j-1]?.[i];\n  if(!prev||prev.t!==v.t||prev.x!==v.x){\n   active[i]={i,t:v.t,start:j,end:j};groups.push(active[i])\n  }\n  active[i].end=j\n }));\n if(groups.some(g=>!stats.levels[g.t]))return send({issue:'Unlock or remove locked towers before optimizing.'});\n let best,base,tried=0,seed=17417;\n const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);\n const pick=a=>a[Math.floor(rand()*a.length)];\n function set(v,n,path){\n  const count=Math.max(1,Math.floor(n/5));v.lv=count*5;\n  v.path=path.padEnd(count,path.at(-1)||defaults[v.t][0]).slice(0,count)\n }\n function better(v){\n  if(!best)return true;\n  for(const k of (v.failed?['failed','lost','leaks','hp','time','spent']:['failed','leaks','score','time','spent']))if(v[k]!==best[k])return k==='time'&&v.lost?v.time>best.time:v[k]<best[k];\n  if(hasParty){\n   const bonus=r=>r.layouts.reduce((sum,row,j)=>j>=r.reached?sum:sum+row.reduce((n,v)=>n+(!v||v.t!==5&&v.t!==8?0:(v.t===5?15:20)*([...v.path].filter(c=>c==='B').length+(stats.lumi&&v.path[0]==='B'?1:0))),0),0);\n   return bonus(v)>bonus(best)\n  }\n  return false\n }\n const finish=phases.map((p,j)=>['boss60','bossT'].includes(p.kind)||(['boss','enemy'].includes(p.kind)&&p.value<=60)?j:-1).filter(j=>j>=0&&rows[j].filter(v=>v?.t===4).length>=2);\n // One central provider in execution phases. Its range depends on its proposed level.\n function specialize(layout){\n  for(const j of finish){\n   const row=layout[j],units=configure(cfg.id,row,stats,cfg.lag).filter(u=>u.t===4);\n   const need=stats.lumi?4:5;\n   const ranked=units.map(u=>{\n    const d=units.map(v=>Math.hypot(u.x-v.x,u.y-v.y));\n    return {u,covered:d.filter(x=>x<u.r+10).length,reach:Math.max(...d),total:d.reduce((a,b)=>a+b,0),traits:Math.min(need,Math.floor(u.lv/5))}\n   }).sort((a,b)=>b.covered-a.covered||b.traits-a.traits||a.reach-b.reach||a.total-b.total||a.u.i-b.u.i);\n   const center=ranked[0];\n   for(const u of units){\n    const v=row[u.i],count=Math.floor(v.lv/5);\n    v.path='B'.repeat(u===center.u?center.traits:0).padEnd(count,'A')\n   }\n  }\n  return layout\n }\n function test(layouts,original=false,speedTrial=false){\n  if(tried>=trials)return;\n  const target=finish.length?specialize(copy(layouts)):layouts;\n  const matches=!original||finish.every(j=>target[j].every((v,i)=>!v||v.path===layouts[j][i].path));\n  if(!original)layouts=target;\n  const key=layouts.map(row=>row.filter(Boolean).map(v=>v.t+':'+v.lv+v.path).join(',')).join('/');\n  if(seen.has(key))return;seen.add(key);\n  const spent=cost(layouts);\n  if(!original&&(!Number.isSafeInteger(spent)||spent>budget))return;\n  const r=simulate({...cfg,phases:plans(layouts),fast:true,measureHold:true}),{time,hp,leaks}=r.frames.at(-1);\n  const candidate={layouts,spent,time,hp,leaks,reached:r.events.length,status:r.status,failed:+(r.status!=='Cleared'),lost:+(r.status==='Lives lost')};\n  candidate.netDps=Math.max(0,r.initial-hp)/Math.max(.1,time);candidate.holds=r.holds;\n  const samples=r.holds.reduce((n,h)=>n+h.samples,0);\n  const uptime=samples?r.holds.reduce((n,h)=>n+h.range+h.active,0)/(2*samples):r.holds.length?0:1;\n  candidate.score=time*(1+.03*(1-uptime)+.01*(r.holds.length?spent:0)/Math.max(1,budget));\n  candidate.finish=finish;if(original)base=candidate;\n  const eligible=layouts.every(row=>row.every(v=>!v||(v.lv>=5&&v.lv%5===0)));\n  const improved=matches&&eligible&&spent<=budget&&Number.isSafeInteger(spent)&&(\n   speedTrial&&best&&candidate.status===best.status&&candidate.leaks===best.leaks&&!candidate.lost&&candidate.netDps!==best.netDps\n    ?candidate.netDps>best.netDps:better(candidate));\n  if(improved)best=candidate;\n  tried++;\n  if(original||improved)send({tried,best,base});\n  else send({tried,progressOnly:true})\n }\n test(rows,true);\n // Price each persistent tower once, then verify the whole plan including sales and refunds.\n const tables=defaults.map((_,t)=>{\n  const values=[0,0];let l=1,sum=placement(t,0);\n  while(Number.isSafeInteger(sum+=price(t,l,stats))){values.push(values[l]+price(t,l,stats));l++}\n  return values\n });\n const floor=copy(rows);\n for(const row of floor)for(const v of row)if(v)set(v,5,'');\n const fixed=cost(specialize(floor));\n if(fixed>budget&&!best)return send({issue:'Level 5 for every tower requires at least '+fixed.toLocaleString('en-US')+' points. Raise the budget or remove towers.'});\n function allocate(mode){\n  const layout=copy(floor),weights=groups.map(g=>mode===0?1:mode===1?[3,3,3,1,6,2,1,6,1][g.t]:.15+rand()**3*8);\n  const flips=groups.map(()=>mode===2&&rand()<.25?pick(['A','B']):'');\n  function fill(factor){\n   groups.forEach(({i,t,start,end},k)=>{\n    const table=tables[t];let n=5;\n    while(n+5<table.length&&table[n+5]-table[5]<=factor*weights[k])n+=5;\n    const path=flips[k]||(mode===0&&rows[start][i].path)||defaults[t];\n    for(let j=start;j<=end;j++)set(layout[j][i],n,path)\n   })\n  }\n  let lo=0,hi=Math.max(1,budget-fixed)*8;\n  for(let k=0;k<24;k++){\n   const mid=(lo+hi)/2;fill(mid);\n   if(cost(specialize(layout))<=budget)lo=mid;else hi=mid\n  }\n  fill(lo);return specialize(layout)\n }\n const rounded=copy(rows);\n for(const row of rounded)for(const v of row)if(v)set(v,v.lv,v.path);\n const equal=allocate(0),weighted=allocate(1);\n test(weighted);test(equal);test(rounded);\n if(!best)test(floor);\n // Try each affordable trait split at each level for a single tower.\n function splits(src,g,n){\n  const count=n/5;\n  for(let a=count;a>=0&&tried<trials;a--){\n   const path='A'.repeat(a)+'B'.repeat(count-a);\n   for(const p of stats.lumi&&a&&a<count?[path,[...path].reverse().join('')]:[path]){\n    const plan=copy(src);\n    for(let j=g.start;j<=g.end;j++)set(plan[j][g.i],n,p);\n    test(plan)\n   }\n  }\n }\n if(groups.length===1&&phases.length===1){\n  const g=groups[0];\n  for(let n=equal[0][g.i].lv;n>=5&&tried<trials;n-=5)splits(equal,g,n)\n }\n function shift(layout,g,delta){\n  for(let j=g.start;j<=g.end;j++){\n   const v=layout[j][g.i];set(v,v.lv+delta,v.path)\n  }\n }\n // Probe the entire hold line before individual edits. Reinvest savings in nearby damage.\n const krakens=groups.filter(g=>g.t===6),dps=groups.filter(g=>g.t===4||g.t===7);\n if(best&&krakens.length&&dps.length){\n  const seedPlan=best.layouts,limit=Math.min(trials,tried+Math.max(4,Math.floor(trials*.4)));\n  const tune=(layout,lv,j=-1)=>{\n   layout.forEach((row,k)=>{\n    if(j!==-1&&j!==k)return;\n    for(const v of row)if(v?.t===6)set(v,lv,'BAAAAAAAA')\n   })\n  };\n  function fund(plan){\n   for(const g of dps){\n    const next=copy(plan);shift(next,g,5);\n    if(cost(specialize(next))<=budget)plan=next\n   }\n   return plan\n  }\n  for(const n of [5,10,15,20,25,30,35]){\n   if(tried>=limit)break;\n   const line=copy(seedPlan);tune(line,n);test(line)\n  }\n  for(const n of [15,20]){\n   if(tried>=limit)break;\n   const line=copy(seedPlan);tune(line,n);test(fund(line))\n  }\n  for(let j=0;j<phases.length&&tried<limit;j++){\n   const row=best.layouts[j];\n   if(!row.some(v=>v?.t===6))continue;\n   for(const n of [15,20]){\n    if(tried>=limit-2)break;\n    const line=copy(best.layouts);tune(line,n,j);test(line)\n   }\n  }\n  for(const side of [0,1]){\n   if(tried>=limit)break;\n   const mixed=copy(best.layouts);\n   for(const row of mixed){\n    const line=row.filter(v=>v?.t===6);\n    line.forEach((v,i)=>set(v,(i<line.length/2)===!!side?15:20,'BAAA'))\n   }\n   test(mixed)\n  }\n }\n // Favor upgrades to damage dealers. Try funding them with one downgrade.\n const priority=[...groups].sort((a,b)=>[4,7,0,1,2,6,3,5,8].indexOf(a.t)-[4,7,0,1,2,6,3,5,8].indexOf(b.t));\n for(const g of priority){\n  if(!best||tried>=Math.min(trials,Math.ceil(trials*.5)))break;\n  const plan=copy(best.layouts);shift(plan,g,5);\n  if(cost(plan)<=budget){test(plan);continue}\n  const donors=priority.filter(d=>d!==g&&plan[d.start][d.i].lv>5).reverse();\n  for(const d of donors){\n   const swap=copy(plan);shift(swap,d,-5);\n   if(cost(swap)<=budget){test(swap);break}\n  }\n }\n \n for(let k=0;k<trials*8&&tried<trials;k++){\n  if(k%6===0||!best){test(allocate(2));continue}\n  const layout=copy(best.layouts);\n  const edits=k%4===0?Math.min(groups.length,4):1;\n  for(let m=0;m<edits;m++){\n   const g=pick(groups),{i,t,start,end}=g;\n   const first=k%3===1?start:start+Math.floor(rand()*(end-start+1)),last=k%3===2?first:end;\n   const v=layout[first][i],delta=pick([-10,-5,5,10]);\n   const n=Math.min(5*Math.floor((tables[t].length-1)/5),Math.max(5,v.lv+delta));\n   let path=v.path,level=v.lv;\n   if(k%5===0||!path)level=n;\n   else if(k%4===0)path=pick(['A','B']);\n   else{const pos=Math.floor(rand()*path.length);path=path.slice(0,pos)+(path[pos]==='A'?'B':'A')+path.slice(pos+1)}\n   for(let j=first;j<=last;j++)set(layout[j][i],level,path)\n  }\n  test(layout)\n }\n if(best&&tried<trials){\n  for(const g of priority){\n   if(tried>=trials)break;\n   const n=best.layouts[g.start][g.i].lv;\n   for(const lv of [n,n-5,n+5])if(lv>=5&&tried<trials)splits(best.layouts,g,lv)\n  }\n }\n trials=totalTrials;\n if(best&&reserve){\n  // Spend effective A traits on the Party Starters covering the most Krakens first.\n  // Keep first-trait doubling in the count, even when exactly one A is wanted.\n  function speedPlan(src,fraction,phase=-1,offset=0){\n   const plan=copy(src);\n   plan.forEach((row,j)=>{\n    if(phase>=0&&j!==phase)return;\n    const units=configure(cfg.id,row,stats,cfg.lag);\n    const parties=units.filter(u=>u.t===5),double=+!!stats.lumi;\n    const weight=u=>units.reduce((n,v)=>n+(Math.hypot(u.x-v.x,u.y-v.y)<u.r+10?(v.t===6?100:v.t===4||v.t===7?1:0):0),0);\n    parties.sort((a,b)=>weight(b)-weight(a)||b.A-a.A||a.i-b.i);\n    let left=Math.max(0,Math.round(fraction*parties.reduce((n,u)=>n+u.A,0))+offset);\n    for(const u of parties){\n     const v=row[u.i],count=v.lv/5,need=Math.min(left,count+double);\n     if(double&&count===1&&need===1){v.path='B';continue}\n     v.path=double&&need===1?'B'.repeat(count-1)+'A':'A'.repeat(Math.max(0,need-double)).padEnd(count,'B');\n     left-=need\n    }\n   });\n   return plan\n  }\n  const swaps=cfg.compareSupport&&stats.levels[5]&&stats.levels[8];\n  const speedLimit=trials-(swaps?Math.ceil((trials-tried)*.4):0);\n  const src=best.layouts;\n  const testSpeed=plan=>test(plan,false,true);\n  for(const f of [0,.5,.75,.25]){\n   if(tried>=speedLimit)break;\n   testSpeed(speedPlan(src,f))\n  }\n  for(const delta of [-1,1,-2,2,-3,3]){\n   if(tried>=speedLimit)break;\n   testSpeed(speedPlan(best.layouts,1,-1,delta))\n  }\n  const maxA=Math.max(...src.map(row=>row.reduce((n,u)=>n+(u?.t===5?u.lv/5+Number(!!stats.lumi):0),0)));\n  for(let n=0;n<=maxA&&tried<speedLimit-Math.min(phases.length*2,Math.floor(reserve/4));n++)testSpeed(speedPlan(src,0,-1,n));\n  for(let j=0;j<phases.length&&tried<speedLimit;j++){\n   for(const f of [0,.5,.75,.25]){\n    if(tried>=speedLimit)break;\n    testSpeed(speedPlan(best.layouts,f,j))\n   }\n  }\n  // Price and replay real replacements, including refunds and color stripping.\n  if(swaps){\n   const supports=groups.filter(g=>g.t===5||g.t===8);\n   supports.sort((a,b)=>best.layouts[a.start][a.i].path.includes('A')-best.layouts[b.start][b.i].path.includes('A'));\n   function replaceSupport(g,lv,roundMode,j=-1){\n    let plan=copy(best.layouts);const target=g.t===5?8:5;\n    for(let k=g.start;k<=g.end;k++){\n     if(j>=0&&j!==k)continue;\n     const v=plan[k][g.i];\n     if(v.t!==g.t)continue;\n     if(cfg.id===0&&phases[0].goblinTome&&plan[k].some(w=>w?.t===target))return;\n     const lostA=target===8?[...v.path].reduce((n,c,h)=>n+(c==='A'?(stats.lumi&&!h?2:1):0),0):0;\n     v.t=target;set(v,lv,'B');\n     if(lostA&&roundMode)plan=speedPlan(plan,1,k,lostA)\n    }\n    test(plan)\n   }\n   for(let round=0;round<6&&tried<trials;round++){\n    for(const g of supports){\n     if(tried>=trials)break;\n     const lv=(g.t===5?[30,30,25,35,25,20]:[35,30,25,20,40,15])[round];\n     replaceSupport(g,lv,round%2===0);\n     if(g.end>g.start&&tried<trials)replaceSupport(g,lv,round%2===0,g.end)\n    }\n   }\n  }\n }\n send({done:true,best,base,tried})\n}\n\nonmessage=e=>{\n try{if(e.data.upgrades)return optimize(e.data,m=>postMessage(m));\n let run=simulate({...e.data,packed:true},progress=>postMessage({progress}));postMessage({run},[run.petSteps.buffer,run.petTrail.buffer,...run.cooldowns.filter(Boolean).map(c=>c.buffer),...run.frames.map(f=>f.points.buffer)])}\n catch(e){postMessage({error:e.message})}\n}\r\n"],{type:"text/javascript"}));</script>
+<script>const simWorker=URL.createObjectURL(new Blob([document.getElementById('tdEngine').textContent,"\n\nonmessage=e=>{\n try{\n let run=simulate({...e.data,packed:true},progress=>postMessage({progress}));postMessage({run},[run.petSteps.buffer,run.petTrail.buffer,...run.cooldowns.filter(Boolean).map(c=>c.buffer),...run.frames.map(f=>f.points.buffer)])}\n catch(e){postMessage({error:e.message})}\n}\r\n"],{type:"text/javascript"}));</script>
 <script>'use strict';
 const $=s=>document.getElementById(s),canvas=$('game'),ctx=canvas.getContext('2d');
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),clone=structuredClone;
@@ -1302,14 +1302,19 @@ function bindPhaseNotes(){
   const p=phases[j],button=card.querySelector('.noteToggle'),panel=card.querySelector('.phaseNote'),input=panel.querySelector('textarea');
   const reading=!!(run||worker);
   input.value=phaseNote(p.note);
+  const guide=p.setupGuide===true?setupInstructions(phases,j):'';
   if(reading){
    const note=document.createElement('p');
    note.textContent=input.value.trim()||'No note for this phase.';
-   panel.replaceChildren(note)
+   panel.replaceChildren(...(guide&&!input.value.trim()?[]:[note]))
+  }
+  if(guide){
+   const instructions=document.createElement('p');instructions.textContent=guide;
+   instructions.style.marginBottom='8px';panel.prepend(instructions)
   }
   let edited=false;
   function refresh(){
-   const open=expandedNotes.has(p),hasNote=!!input.value.trim();
+   const open=expandedNotes.has(p),hasNote=!!guide||!!input.value.trim();
    const action=open?'Collapse note':reading||hasNote?'Show note':'Add note';
    button.setAttribute('aria-expanded',String(open));
    button.setAttribute('aria-label',action+' for phase '+(j+1));
@@ -1748,103 +1753,6 @@ if(m===7)for(const r of rows.slice(3)){
  box.onchange=preview;preview()
 }
 
-function openSearch(){
- if(hasLockedTower())return notice('Raise locked tower levels in Tools or remove those towers first.');
- const action='Optimize upgrades';
- if(worker)return notice('Finish or cancel the simulation first.');
- pause();
- const first=+$('first').value,last=+$('last').value;
- if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>300||last<first||last-first>9)return notice('Choose 1–10 waves between 1 and 300.');
- let {cp,total,saved}=budgetFor(id,first,tomeStats()),same=saved&&cp.wave===first-1;
- let old=safe(budgetKey(),null);
- const current=ledger(phases,stats);
- modal(action+' · '+titles[id],'<p>Waves '+first+'–'+last+' · '+phases.length+' '+(phases.length===1?'phase':'phases')+' · '+(customStats?'Custom stats':imported?'Imported account':'Demo stats')+'</p>'+
- (!stats.checkpoints?'<p>Import a fresh Toolbox JSON for checkpoint points, tower unlocks and upgrade discounts.</p>':'')+
- '<div class="row tools"><label>Point budget<select id=source>'+
- (cp?.points?'<option value=save>Checkpoint · wave '+cp.wave+'</option>':'')+
- '<option value=estimate>Estimate before wave '+first+'</option><option value=manual>Manual</option></select></label>'+
- '<label>Starting points<input type=number min=0 step=1 id=wallet style="width:180px"></label></div><p id=explain></p>'+
- '<p>Current plan needs <b>'+pointText(current.at(-1).peak)+'</b> points. Budget covers all phases from an empty map, including refunds. No future kills are credited during the run.</p>'+
- '<p>Tests all phases at trait levels only (5, 10, 15, 20 and up). Below 60% boss HP, one central Stormcaller supplies crit (4 Bs with doubling, 5 without). Other Stormcallers use all A. The search tests lighter Kraken lines. If coverage stays low, move the damage towers closer to the hold. For clears with equal leaks, better damage uptime and range can offset up to 3% in time, and lower cost up to 1%. Levels can go down as well as up. The search adjusts Party Starter speed and damage while keeping positions and triggers fixed.</p><label class=option><input type=checkbox id=compareSupport> Also compare Party Starter and Voidinator replacements</label><div class="row tools"><label>Search size<select id=trials><option value=12>Quick · up to 12 builds</option><option value=36 selected>Standard · up to 36 builds</option><option value=100>Extended · up to 100 builds</option><option value=0>Custom</option></select></label><label id=trialField hidden>New builds (1–1,000)<input id=trialInput type=number min=1 max=1000 step=1 value=100></label></div><p id=trialInfo hidden>The current build is checked separately. The search may finish early if it runs out of distinct affordable builds.</p>'+
- '<div class="row tools"><button class=primary id=compare>'+action+'</button><span id=workStatus></span></div><div id=choices></div>'+
- '<details style="margin-top:14px"><summary style="cursor:pointer;color:#83efcf">Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Probabilities use averages. See Model & limits for combat approximations.</p></details>');
-
- const source=$('source'),wallet=$('wallet'),msg=$('workStatus'),box=$('choices'),button=$('compare');
- function reset(){cancelSearch();box.replaceChildren();msg.textContent='';button.textContent=action}
- source.value=old!=null?'manual':same?'save':'estimate';
- function updateBudget(){
- reset();let mode=source.value;
- wallet.value=mode==='save'?cp.points:mode==='manual'?(old??total):total;
- $('explain').textContent=mode==='manual'?'Enter total starting points, before placing towers.':mode==='save'?'Saved after wave '+cp.wave+'. '+(same?'Matches this start.':'This checkpoint differs from the selected start.'):'Estimate from '+(saved?'wave '+cp.wave+' checkpoint':'5 base points')+' plus prior kills. Excludes rush rewards, extra starting bonuses and voting bonuses. Assumes each wave clears separately. Edit to override.'
- }
- function result({base,best,tried,issue,progressOnly}){
-  if(issue){reset();msg.textContent=issue;return}
-  if(!best&&!progressOnly){msg.textContent='Checking affordability…';return}
-  msg.textContent=$('trials').value==='0'?(tried-1)+' / '+$('trialInput').value+' new builds tested':tried+' builds tested';
-  if(progressOnly)return;
-  const changes=[];
-  best.layouts.forEach((row,j)=>row.forEach((v,i)=>{
-   if(!v)return;
-   const old=phases[j].layout[i];
-   if(v.t!==old.t||v.lv!==old.lv||v.path!==old.path)changes.push([j+1,old.t===v.t?names[v.t]:names[old.t]+' → '+names[v.t],position(i,row)+', '+pts[i].y,old.lv+' '+old.path,v.lv+' '+v.path]);
-  }));
-  function supportInfo(row){
-   const units=configure(id,row,stats,safe('lag',.3));
-   const parties=units.filter(v=>v.t===5),krakens=units.filter(v=>v.t===6);
-   const periods=krakens.map(v=>v.period),low=Math.min(...periods),high=Math.max(...periods);
-   return {show:parties.length||units.some(v=>v.t===8),speed:parties.reduce((n,v)=>n+v.A,0),damage:Math.round(((units[0]?.buff??1)-1)*100)+'%',cd:periods.length?low.toFixed(2)+(high>low?'–'+high.toFixed(2):'')+'s':'—'}
-  }
-  const supportRows=best.layouts.flatMap((row,j)=>{
-   const a=supportInfo(base.layouts[j]),b=supportInfo(row);
-   return a.show||b.show?[[j+1,a.speed+' → '+b.speed,a.cd+' → '+b.cd,a.damage+' → '+b.damage]]:[]
-  });
-  const coverage=best.finish.map(j=>{
-   const towers=configure(id,best.layouts[j],stats,0).filter(v=>v.t===4);
-   const center=towers.find(v=>v.B);
-   if(!center)return '';
-   const outside=towers.filter(v=>Math.hypot(v.x-center.x,v.y-center.y)>=center.r+10);
-   return '<p'+(outside.length||center.B<5?' class=warn':'')+'>Phase '+(j+1)+' · Stormcaller at ('+center.x+', '+center.y+') · '+center.path+' · '+Math.min(100,20*center.B)+'% crit · '+(towers.length-outside.length)+'/'+towers.length+' in range.'+(outside.length?' Outside range '+outside.map(v=>'('+v.x+', '+v.y+')').join(', ')+'.':'')+'</p>'
-  }).join('');
-  const pct=(h,key)=>h?.samples?Math.round(100*h[key]/h.samples)+'%':'—';
-  const holds=best.holds.map(h=>{
-   const prev=base.holds.find(x=>x.phase===h.phase);
-   return [h.phase+1,pct(prev,'range')+' → '+pct(h,'range'),pct(prev,'active')+' → '+pct(h,'active'),h.shots]
-  });
-  const summary=r=>[r.status,r.reached+' / '+phases.length,time(r.time),r.leaks,fmt(r.hp),pointText(r.spent)];
-  box.innerHTML='<div style="overflow:auto">'+grid(['Build','Result','Phases reached','Time','Leaks','HP left','Peak points'],[['Current',...summary(base)],['Best tested',...summary(best)]])+'</div>'+
-  '<p>'+(base.spent>+wallet.value?'Current plan exceeds the budget. ':base.layouts.some(row=>row.some(v=>v&&v.lv%5))?'Your current levels are shown for comparison only. ':'')+pointText(+wallet.value-best.spent)+' points left.</p>'+
-  (supportRows.length?'<details open><summary>Support balance · Current → Best tested</summary><div style="overflow:auto">'+grid(['Phase','Effective Party A','Kraken interval','Global damage bonus'],supportRows)+'</div><p>Net DPS after healing · '+fmt(base.netDps)+' → '+fmt(best.netDps)+'</p><p>Kraken intervals include cast lag. Speed affects nearby towers. Damage bonuses from Party Starters and Voidinators apply across the map.</p></details>':'')+coverage+(best.holds.some(h=>h.samples&&h.range<h.samples*.5)?'<p class=warn>Less than 50% range coverage in at least one phase. Try moving damage towers closer to where the Krakens hold enemies.</p>':'')+(holds.length?'<details open><summary>Kraken hold · Current → Best tested</summary><div style="overflow:auto">'+grid(['Phase','In range','Dealing damage','Best casts'],holds)+'</div><p>Poisonic Elders and Stormcallers are sampled twice a second after first contact. In range means a target is within reach. Damage counts hits in the last attack cycle, including poison ticks. A dash means no samples.</p></details>':'')+(best.reached<phases.length?'<p class=warn>Later phases were not reached. Their upgrades are budgeted but untested in combat.</p>':'')+
-  (changes.length?'<button id=applyBuild class=primary>Apply plan</button><p>Undo restores all phases. Review any notes that refer to previous upgrades.</p><div style="overflow:auto">'+grid(['Phase','Tower','X, Y','Current','Proposed'],changes)+'</div>':'<p>Your current build is the best found so far.</p>');
-  if(changes.length)$('applyBuild').onclick=()=>{
-   cancelSearch();$('dialog').close();
-   mutate(()=>{clearGroup();phases.forEach((p,j)=>p.layout=best.layouts[j]);selected=tool=-1});
-   notice('Upgrades applied. Simulate to see the replay.')
-  }
- }
- $('trials').onchange=()=>{reset();$('trialField').hidden=$('trialInfo').hidden=$('trials').value!=='0'};
- $('trialInput').oninput=reset;$('compareSupport').onchange=reset;
- source.onchange=updateBudget;updateBudget();
- wallet.oninput=()=>{reset();source.value='manual';$('explain').textContent='Manual budget for this map and starting wave.'};
- button.onclick=()=>{
- if(searchTask){cancelSearch();button.textContent=action;msg.textContent+=' · Stopped';return}
- const custom=$('trials').value==='0',requested=$('trialInput').valueAsNumber;
- if(custom&&(!Number.isInteger(requested)||requested<1||requested>1000)){msg.textContent='Enter a whole number from 1 to 1,000.';return}
- let budget=+wallet.value;if(!wallet.value||!Number.isSafeInteger(budget)||budget<0){msg.textContent='Enter a whole number of points.';return}
- store(budgetKey(),source.value==='estimate'||source.value==='save'&&same?null:budget);displayFunds();
- reset();button.textContent='Cancel';msg.textContent='Simulating…';
- let task=searchTask=new Worker(simWorker);
- task.onerror=()=>{reset();msg.textContent='Could not run the comparison.'};
- task.onmessage=({data})=>{
- if(task!==searchTask)return;
- if(data.error){reset();msg.textContent='Could not simulate the builds.';return}
-  if(data.issue||data.done){cancelSearch();button.textContent=action}
- result(data);
- if(data.done)msg.textContent+=' · Complete';
- };
- task.postMessage({autoWave:$('waveMode').value==='auto',upgrades:true,compareSupport:$('compareSupport').checked,trials:custom?requested+1:+$('trials').value,id,stats,budget,first,last,hunter,idx,phases,lag:safe('lag',.3)})
- }
-};
-
 let group=new Set(),groupRow=null,boxDrag=null,groupPaste=null,multi=false;
 function clearGroup(){
  group.clear();groupRow=boxDrag=groupPaste=null;multi=false
@@ -1905,31 +1813,353 @@ function syncGroup(){
  $('batchJump').hidden=group.size<2;
  $('multi').setAttribute('aria-pressed',String(multi));
  $('multi').classList.toggle('on',multi);
- $('phaseSearch').disabled=!!(run||worker)||!phases[0].layout.some(Boolean);
+
 }
 
-function comparePhases(cfg){
- const {phases,budget,goal,stats,id}=cfg,grid=slots(id),seen=new Set();
- let base,best,tried=0,over=0;
+function setupInstructions(rows,j){
+ const p=rows[j],v=p.value,old=rows[j-1]?.layout||[];
+ const when={
+  start:'Build this setup before calling the first wave.',
+  clean:'Wait until all enemies have spawned and lost their colors.',
+  boss60:'Wait until only bosses remain and each is below 60% HP.',
+  bossT:'Wait until only bosses remain, each below 60% HP, with at most '+v+'T HP combined.',
+  enemy:'Switch when every remaining enemy is below '+v+'% HP.',
+  boss:'Wait until only bosses remain'+(v<100?' and each has at most '+v+'% HP':'')+'.',
+  finalCount:'After calling the last wave, switch at '+v+' or fewer enemies.',
+  count:'Switch when '+v+' or fewer enemies remain.',
+  time:'Switch at '+time(v)+' elapsed.',
+  hp:'Switch when combined HP drops to '+v+'% or less.'
+ }[p.kind];
+ const sales=new Map(),builds=new Map(),describe=u=>names[u.t]+' (Lv '+u.lv+(u.path?', '+u.path:'')+')';
+ function add(list,label){list.set(label,(list.get(label)||0)+1)}
+ p.layout.forEach((u,i)=>{
+  const a=old[i],same=u&&a&&u.t===a.t&&u.x===a.x;
+  if(same&&u.lv===a.lv&&u.path===a.path)return;
+  if(same&&u.lv>a.lv&&u.path.startsWith(a.path))add(builds,'Upgrade '+names[u.t]+' from Lv '+a.lv+' to Lv '+u.lv+' ('+u.path+')');
+  else{
+   if(a)add(sales,'Sell '+(u&&a.t===u.t?describe(a):names[a.t]));
+   if(u)add(builds,'Build '+describe(u))
+  }
+ });
+ const lines=[when];
+ const swaps=(from,to)=>p.layout.filter((u,i)=>u?.t===to&&old[i]?.t===from).length;
+ if(swaps(7,4))lines.push('Replace Poisonic Elders with Stormcallers'+(['boss60','bossT'].includes(p.kind)||p.kind==='boss'&&v<=60?' to finish the weakened bosses.':'.'));
+ if(swaps(6,7)||swaps(6,4))lines.push('Use the freed Kraken spots for damage towers.');
+ if(swaps(5,8))lines.push('Swap Party Starters for Voidinators where shown on the map.');
+ if(j&&sales.size&&builds.size)lines.push('Sell first, then rebuild. Leave the other towers in place.');
+ for(const [action,n] of [...sales,...builds])lines.push((n===1?action:action.replace(' ',' '+n+' × '))+'.');
+ if(!sales.size&&!builds.size)lines.push('Keep the current towers and upgrades.');
+ const krakens=p.layout.filter(u=>u?.t===6).length;
+ if(krakens&&j&&old.filter(u=>u?.t===6).length>krakens)lines.push('Keep '+krakens+' Kraken'+(krakens===1?'':'s')+' to hold enemies in range.');
+ if(p.layout.some(u=>u?.t===4&&u.path.includes('B'))&&p.layout.some(u=>u?.t===4&&!u.path.includes('B')))lines.push('The Stormcaller with B traits boosts nearby critical hits.');
+ return lines.join('\n')
+}
+
+function layoutTraits(cfg,phases){
+ const stats=cfg.stats,rows=phases.map(p=>p.layout);
+ const finish=phases.map((p,j)=>['boss60','bossT'].includes(p.kind)||(['boss','enemy'].includes(p.kind)&&p.value<=60)?j:-1).filter(j=>j>=0&&rows[j].filter(v=>v?.t===4).length>=2);
+ // One central provider in execution phases. Its range depends on its proposed level.
+ function specialize(layout){
+  for(const j of finish){
+   const row=layout[j],units=configure(cfg.id,row,stats,cfg.lag).filter(u=>u.t===4);
+   const need=stats.lumi?4:5;
+   const ranked=units.map(u=>{
+    const d=units.map(v=>Math.hypot(u.x-v.x,u.y-v.y));
+    return {u,covered:d.filter(x=>x<u.r+10).length,reach:Math.max(...d),total:d.reduce((a,b)=>a+b,0),traits:Math.min(need,Math.floor(u.lv/5))}
+   }).sort((a,b)=>b.covered-a.covered||b.traits-a.traits||a.reach-b.reach||a.total-b.total||a.u.i-b.u.i);
+   const center=ranked[0];
+   for(const u of units){
+    const v=row[u.i],count=Math.floor(v.lv/5);
+    v.path='B'.repeat(u===center.u?center.traits:0).padEnd(count,'A')
+   }
+  }
+  return layout
+ }
+ return {finish,specialize}
+}
+
+function tuneLayout(cfg,testPlan,better,send){
+ const {phases,stats,budget,trials:totalTrials}=cfg;
+ const hasParty=phases.some(p=>p.layout.some(v=>v?.t===5));
+ const reserve=hasParty||cfg.compareSupport&&phases.some(p=>p.layout.some(v=>v?.t===8))?Math.min(Math.max(0,totalTrials-4),Math.ceil(totalTrials*.35)):0;
+ let trials=totalTrials-reserve;
+ if(!phases[0].layout.some(Boolean))return send({issue:'Place towers in the opening phase first.'});
+ const rows=phases.map(p=>p.layout),groups=[],active=[],seen=new Set();
+ const defaults=['ABBBB','AAAAA','BBBBB','AAAAA','BBBBB','AABBBBB','BAAAA','ABBBB','BBBBB'];
+ const copy=src=>src.map(row=>row.map(v=>v&&{...v}));
+ const plans=layouts=>phases.map((p,j)=>({...p,layout:layouts[j]}));
+ const cost=layouts=>ledger(plans(layouts),stats).at(-1).peak;
+ // Shared upgrades stay on the same physical tower until it is sold or moved.
+ rows.forEach((row,j)=>row.forEach((v,i)=>{
+  if(!v){active[i]=null;return}
+  const prev=rows[j-1]?.[i];
+  if(!prev||prev.t!==v.t||prev.x!==v.x){
+   active[i]={i,t:v.t,start:j,end:j};groups.push(active[i])
+  }
+  active[i].end=j
+ }));
+ if(groups.some(g=>!stats.levels[g.t]))return send({issue:'Unlock or remove locked towers before optimizing.'});
+ let best,tried=0,seed=cfg.seed||17417;
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ const pick=a=>a[Math.floor(rand()*a.length)];
+ function set(v,n,path){
+  const count=Math.max(1,Math.floor(n/5));v.lv=count*5;
+  v.path=path.padEnd(count,path.at(-1)||defaults[v.t][0]).slice(0,count)
+ }
+ const {finish,specialize}=layoutTraits(cfg,phases);
+ function test(layouts,original=false,speedTrial=false){
+  if(tried>=trials)return;
+  if(finish.length)layouts=specialize(copy(layouts));
+  const key=layouts.map(row=>row.filter(Boolean).map(v=>v.t+':'+v.lv+v.path).join(',')).join('/');
+  if(seen.has(key))return;seen.add(key);
+  if(layouts.some(row=>row.some(v=>v&&(v.lv<5||v.lv%5))))return;
+  const result=testPlan(plans(layouts),false,speedTrial);
+  if(!result)return;
+  tried++;
+  if(better(result,best,speedTrial))best={...result,layouts}
+ }
+ test(rows);
+ // Price each persistent tower once, then verify the whole plan including sales and refunds.
+ const tables=defaults.map((_,t)=>{
+  const values=[0,0];let l=1,sum=placement(t,0);
+  while(Number.isSafeInteger(sum+=price(t,l,stats))){values.push(values[l]+price(t,l,stats));l++}
+  return values
+ });
+ const floor=copy(rows);
+ for(const row of floor)for(const v of row)if(v)set(v,5,'');
+ const fixed=cost(specialize(floor));
+ if(fixed>budget&&!best)return send({issue:'Level 5 for every tower requires at least '+fixed.toLocaleString('en-US')+' points. Raise the budget or remove towers.'});
+ function allocate(mode){
+  const layout=copy(floor),weights=groups.map(g=>mode===0?1:mode===1?[3,3,3,1,6,2,1,6,1][g.t]:.15+rand()**3*8);
+  const flips=groups.map(()=>mode===2&&rand()<.25?pick(['A','B']):'');
+  function fill(factor){
+   groups.forEach(({i,t,start,end},k)=>{
+    const table=tables[t];let n=5;
+    while(n+5<table.length&&table[n+5]-table[5]<=factor*weights[k])n+=5;
+    const path=flips[k]||(mode===0&&rows[start][i].path)||defaults[t];
+    for(let j=start;j<=end;j++)set(layout[j][i],n,path)
+   })
+  }
+  let lo=0,hi=Math.max(1,budget-fixed)*8;
+  for(let k=0;k<24;k++){
+   const mid=(lo+hi)/2;fill(mid);
+   if(cost(specialize(layout))<=budget)lo=mid;else hi=mid
+  }
+  fill(lo);return specialize(layout)
+ }
+ const rounded=copy(rows);
+ for(const row of rounded)for(const v of row)if(v)set(v,v.lv,v.path);
+ const equal=allocate(0),weighted=allocate(1);
+ test(weighted);test(equal);test(rounded);
+ if(!best)test(floor);
+ // Try each affordable trait split at each level for a single tower.
+ function splits(src,g,n){
+  const count=n/5;
+  for(let a=count;a>=0&&tried<trials;a--){
+   const path='A'.repeat(a)+'B'.repeat(count-a);
+   for(const p of stats.lumi&&a&&a<count?[path,[...path].reverse().join('')]:[path]){
+    const plan=copy(src);
+    for(let j=g.start;j<=g.end;j++)set(plan[j][g.i],n,p);
+    test(plan)
+   }
+  }
+ }
+ if(groups.length===1&&phases.length===1){
+  const g=groups[0];
+  for(let n=equal[0][g.i].lv;n>=5&&tried<trials;n-=5)splits(equal,g,n)
+ }
+ function shift(layout,g,delta){
+  for(let j=g.start;j<=g.end;j++){
+   const v=layout[j][g.i];set(v,v.lv+delta,v.path)
+  }
+ }
+ // Probe the entire hold line before individual edits. Reinvest savings in nearby damage.
+ const krakens=groups.filter(g=>g.t===6),dps=groups.filter(g=>g.t===4||g.t===7);
+ if(best&&krakens.length&&dps.length){
+  const seedPlan=best.layouts,limit=Math.min(trials,tried+Math.max(4,Math.floor(trials*.4)));
+  const tune=(layout,lv,j=-1)=>{
+   layout.forEach((row,k)=>{
+    if(j!==-1&&j!==k)return;
+    for(const v of row)if(v?.t===6)set(v,lv,'BAAAAAAAA')
+   })
+  };
+  function fund(plan){
+   for(const g of dps){
+    const next=copy(plan);shift(next,g,5);
+    if(cost(specialize(next))<=budget)plan=next
+   }
+   return plan
+  }
+  for(const n of [5,10,15,20,25,30,35]){
+   if(tried>=limit)break;
+   const line=copy(seedPlan);tune(line,n);test(line)
+  }
+  for(const n of [15,20]){
+   if(tried>=limit)break;
+   const line=copy(seedPlan);tune(line,n);test(fund(line))
+  }
+  for(let j=0;j<phases.length&&tried<limit;j++){
+   const row=best.layouts[j];
+   if(!row.some(v=>v?.t===6))continue;
+   for(const n of [15,20]){
+    if(tried>=limit-2)break;
+    const line=copy(best.layouts);tune(line,n,j);test(line)
+   }
+  }
+  for(const side of [0,1]){
+   if(tried>=limit)break;
+   const mixed=copy(best.layouts);
+   for(const row of mixed){
+    const line=row.filter(v=>v?.t===6);
+    line.forEach((v,i)=>set(v,(i<line.length/2)===!!side?15:20,'BAAA'))
+   }
+   test(mixed)
+  }
+ }
+ // Favor upgrades to damage dealers. Try funding them with one downgrade.
+ const priority=[...groups].sort((a,b)=>[4,7,0,1,2,6,3,5,8].indexOf(a.t)-[4,7,0,1,2,6,3,5,8].indexOf(b.t));
+ for(const g of priority){
+  if(!best||tried>=Math.min(trials,Math.ceil(trials*.5)))break;
+  const plan=copy(best.layouts);shift(plan,g,5);
+  if(cost(plan)<=budget){test(plan);continue}
+  const donors=priority.filter(d=>d!==g&&plan[d.start][d.i].lv>5).reverse();
+  for(const d of donors){
+   const swap=copy(plan);shift(swap,d,-5);
+   if(cost(swap)<=budget){test(swap);break}
+  }
+ }
+ 
+ for(let k=0;k<trials*8&&tried<trials;k++){
+  if(k%6===0||!best){test(allocate(2));continue}
+  const layout=copy(best.layouts);
+  const edits=k%4===0?Math.min(groups.length,4):1;
+  for(let m=0;m<edits;m++){
+   const g=pick(groups),{i,t,start,end}=g;
+   const first=k%3===1?start:start+Math.floor(rand()*(end-start+1)),last=k%3===2?first:end;
+   const v=layout[first][i],delta=pick([-10,-5,5,10]);
+   const n=Math.min(5*Math.floor((tables[t].length-1)/5),Math.max(5,v.lv+delta));
+   let path=v.path,level=v.lv;
+   if(k%5===0||!path)level=n;
+   else if(k%4===0)path=pick(['A','B']);
+   else{const pos=Math.floor(rand()*path.length);path=path.slice(0,pos)+(path[pos]==='A'?'B':'A')+path.slice(pos+1)}
+   for(let j=first;j<=last;j++)set(layout[j][i],level,path)
+  }
+  test(layout)
+ }
+ if(best&&tried<trials){
+  for(const g of priority){
+   if(tried>=trials)break;
+   const n=best.layouts[g.start][g.i].lv;
+   for(const lv of [n,n-5,n+5])if(lv>=5&&tried<trials)splits(best.layouts,g,lv)
+  }
+ }
+ trials=totalTrials;
+ if(best&&reserve){
+  // Spend effective A traits on the Party Starters covering the most Krakens first.
+  // Keep first-trait doubling in the count, even when exactly one A is wanted.
+  function speedPlan(src,fraction,phase=-1,offset=0){
+   const plan=copy(src);
+   plan.forEach((row,j)=>{
+    if(phase>=0&&j!==phase)return;
+    const units=configure(cfg.id,row,stats,cfg.lag);
+    const parties=units.filter(u=>u.t===5),double=+!!stats.lumi;
+    const weight=u=>units.reduce((n,v)=>n+(Math.hypot(u.x-v.x,u.y-v.y)<u.r+10?(v.t===6?100:v.t===4||v.t===7?1:0):0),0);
+    parties.sort((a,b)=>weight(b)-weight(a)||b.A-a.A||a.i-b.i);
+    let left=Math.max(0,Math.round(fraction*parties.reduce((n,u)=>n+u.A,0))+offset);
+    for(const u of parties){
+     const v=row[u.i],count=v.lv/5,need=Math.min(left,count+double);
+     if(double&&count===1&&need===1){v.path='B';continue}
+     v.path=double&&need===1?'B'.repeat(count-1)+'A':'A'.repeat(Math.max(0,need-double)).padEnd(count,'B');
+     left-=need
+    }
+   });
+   return plan
+  }
+  const swaps=cfg.compareSupport&&stats.levels[5]&&stats.levels[8];
+  const speedLimit=trials-(swaps?Math.ceil((trials-tried)*.4):0);
+  const src=best.layouts;
+  const testSpeed=plan=>test(plan,false,true);
+  for(const f of [0,.5,.75,.25]){
+   if(tried>=speedLimit)break;
+   testSpeed(speedPlan(src,f))
+  }
+  for(const delta of [-1,1,-2,2,-3,3]){
+   if(tried>=speedLimit)break;
+   testSpeed(speedPlan(best.layouts,1,-1,delta))
+  }
+  const maxA=Math.max(...src.map(row=>row.reduce((n,u)=>n+(u?.t===5?u.lv/5+Number(!!stats.lumi):0),0)));
+  for(let n=0;n<=maxA&&tried<speedLimit-Math.min(phases.length*2,Math.floor(reserve/4));n++)testSpeed(speedPlan(src,0,-1,n));
+  for(let j=0;j<phases.length&&tried<speedLimit;j++){
+   for(const f of [0,.5,.75,.25]){
+    if(tried>=speedLimit)break;
+    testSpeed(speedPlan(best.layouts,f,j))
+   }
+  }
+  // Price and replay real replacements, including refunds and color stripping.
+  if(swaps){
+   const supports=groups.filter(g=>g.t===5||g.t===8);
+   supports.sort((a,b)=>best.layouts[a.start][a.i].path.includes('A')-best.layouts[b.start][b.i].path.includes('A'));
+   function replaceSupport(g,lv,roundMode,j=-1){
+    let plan=copy(best.layouts);const target=g.t===5?8:5;
+    for(let k=g.start;k<=g.end;k++){
+     if(j>=0&&j!==k)continue;
+     const v=plan[k][g.i];
+     if(v.t!==g.t)continue;
+     if(cfg.id===0&&phases[0].goblinTome&&plan[k].some(w=>w?.t===target))return;
+     const lostA=target===8?[...v.path].reduce((n,c,h)=>n+(c==='A'?(stats.lumi&&!h?2:1):0),0):0;
+     v.t=target;set(v,lv,'B');
+     if(lostA&&roundMode)plan=speedPlan(plan,1,k,lostA)
+    }
+    test(plan)
+   }
+   for(let round=0;round<6&&tried<trials;round++){
+    for(const g of supports){
+     if(tried>=trials)break;
+     const lv=(g.t===5?[30,30,25,35,25,20]:[35,30,25,20,40,15])[round];
+     replaceSupport(g,lv,round%2===0);
+     if(g.end>g.start&&tried<trials)replaceSupport(g,lv,round%2===0,g.end)
+    }
+   }
+  }
+ }
+}
+
+function optimizeSetup(cfg){
+ const {phases,budget,goal,stats,id}=cfg,grid=slots(id),seen=new Map();
+ let base,best,tried=0,over=0,issue='',stage='Current setup';
+ const mixed=cfg.upgrades&&(cfg.timing||cfg.swaps||cfg.grow);
+ const phaseLimit=mixed?Math.max(1,Math.floor(cfg.limit*.7)):cfg.limit;
+ let ceiling=cfg.limit;
  function rank(v){
   const result=v.status==='Cleared'?0:v.status==='Lives lost'?2:1;
   const cost=v.peak,seconds=v.time,lives=v.leaks;
-  return [result,...(result?[v.hp,-v.kills,lives]:[]),...(goal==='fast'?[seconds,lives,cost]:goal==='cost'?[cost,lives,seconds]:goal==='safe'?[lives,seconds,cost]:[seconds+60*lives+60*cost/Math.max(1,budget),lives,cost]),v.spent]
+  return [result,...(result?[v.hp,-v.kills,lives]:[]),...(goal==='fast'?[seconds,lives,cost]:goal==='cost'?[cost,lives,seconds]:goal==='safe'?[lives,seconds,cost]:[seconds*(1+.03*(1-v.uptime))+60*lives+60*cost/Math.max(1,budget),lives,cost]),v.spent,-v.netDps,-v.uptime,-v.bonus]
  }
- function better(a,b){
+ function better(a,b,speedTrial=false){
   if(!b)return true;
+  if(speedTrial&&goal==='balance'&&a.status===b.status&&a.status!=='Lives lost'&&a.leaks===b.leaks&&a.peak===b.peak&&a.netDps!==b.netDps)return a.netDps>b.netDps;
   const x=rank(a),y=rank(b);
   for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]<y[i];
   return false
  }
- function test(rows,initial=false){
+ function test(rows,initial=false,speedTrial=false){
+  if(tried>ceiling)return;
+  const {finish,specialize}=layoutTraits(cfg,rows);
+  if(cfg.upgrades&&!initial){
+   const layouts=rows.map(p=>p.layout.map(v=>{
+    if(!v)return v;
+    const n=Math.max(1,Math.floor(v.lv/5));
+    return {...v,lv:n*5,path:v.path.padEnd(n,v.path.at(-1)||'A').slice(0,n)}
+   }));
+   specialize(layouts);rows=rows.map((p,j)=>({...p,layout:layouts[j]}))
+  }
   if(!initial&&id===0&&phases[0].goblinTome&&rows.some(p=>{
    const types=p.layout.filter(Boolean).map(t=>t.t);
    return types.length!==new Set(types).size
   }))return;
-  const key=JSON.stringify(rows);
-  if(seen.has(key))return;
-  seen.add(key);
+  const key=JSON.stringify(rows.map(p=>[p.kind,p.value,p._added,p.layout.map(v=>v&&[v.t,v.lv,v.path,v.x])]));
+  if(seen.has(key))return seen.get(key);
+  seen.set(key,null);
   const {peak,spent}=ledger(rows,stats).at(-1);
   if(!initial&&(!Number.isSafeInteger(peak)||peak>budget)){over++;return}
   const windows=[];
@@ -1940,18 +2170,32 @@ function comparePhases(cfg){
     w.boss??=t;if(s.max<.6)w.execute??=t
    }
   }
-  const r=simulate({...cfg,phases:rows,fast:true,observe:cfg.grow?observe:null}),f=r.frames.at(-1);
-  const result={rows,windows,peak,spent,time:f.time,hp:f.hp,kills:f.kills,leaks:f.leaks,status:r.status,reached:r.events.length};
+  const r=simulate({...cfg,phases:rows,fast:true,measureHold:true,observe:cfg.grow?observe:null}),f=r.frames.at(-1);
+  const samples=r.holds.reduce((n,h)=>n+h.samples,0);
+  const uptime=samples?r.holds.reduce((n,h)=>n+h.range+h.active,0)/(2*samples):r.holds.length?0:1;
+  const bonus=rows.slice(0,r.events.length).reduce((sum,p)=>sum+p.layout.reduce((n,v)=>n+(!v||v.t!==5&&v.t!==8?0:(v.t===5?15:20)*([...v.path].filter(c=>c==='B').length+(stats.lumi&&v.path[0]==='B'?1:0))),0),0);
+  const result={rows,windows,bonus,finish,holds:r.holds,uptime,netDps:Math.max(0,r.initial-f.hp)/Math.max(.1,f.time),peak,spent,time:f.time,hp:f.hp,kills:f.kills,leaks:f.leaks,status:r.status,reached:r.events.length};
   if(rows.length>phases.length){
    const originalReached=v=>v.rows.slice(0,v.reached).filter(p=>!p._added).length;
    const skipped=rows.some((p,i)=>p._added&&(!windows[i]||!windows[i-1]||windows[i].end<=windows[i].start));
    if(skipped||originalReached(result)<originalReached(best)){tried++;postMessage({tried,over});return}
   }
   if(initial)base=result;
-  if(peak<=budget&&Number.isSafeInteger(peak)&&better(result,best))best=result;
-  tried++;postMessage({tried,over})
+  if(peak<=budget&&Number.isSafeInteger(peak)){
+   seen.set(key,result);
+   if(better(result,best,speedTrial))best=result
+  }
+  tried++;postMessage({tried,over,stage});
+  return seen.get(key)
  }
  test(phases,true);
+ function tune(limit,seed){
+  if(!cfg.upgrades||tried>limit)return;
+  ceiling=limit;stage=seed===17417?'Upgrades':'Refining setup';
+  tuneLayout({...cfg,phases:best?.rows||phases,trials:limit-tried+2,seed,compareSupport:cfg.swaps},test,better,m=>issue=m.issue);
+ }
+ tune(mixed?Math.max(1,Math.floor(cfg.limit*.35)):cfg.limit,17417);
+ ceiling=phaseLimit;stage='Phase changes';
  function choices(rows){
   const timings=[],builds=[],support=[];
   rows.forEach((p,j)=>{
@@ -2004,7 +2248,7 @@ function comparePhases(cfg){
   }
   return queue
  }
- const refineLimit=cfg.grow&&phases.length<12&&best?Math.floor(cfg.limit/2):cfg.limit;
+ const refineLimit=cfg.grow&&phases.length<12&&best?Math.floor((tried-1+phaseLimit)/2):phaseLimit;
  for(let round=0;round<4&&tried<=refineLimit;round++){
   const seed=best?.rows||phases,queue=choices(seed);
   for(const candidate of queue){
@@ -2087,87 +2331,142 @@ function comparePhases(cfg){
   return Array.from({length:Math.max(0,...lanes.map(l=>l.length))},(_,i)=>lanes.map(l=>l[i]).filter(Boolean)).flat()
  }
  if(cfg.grow&&best){
-  for(let round=0;round<3&&best.rows.length<12&&tried<=cfg.limit;round++){
-   const seed=best,quota=tried+Math.ceil((cfg.limit+1-tried)/(3-round));
+  for(let round=0;round<3&&best.rows.length<12&&tried<=phaseLimit;round++){
+   const seed=best,quota=tried+Math.ceil((phaseLimit+1-tried)/(3-round));
    for(const candidate of additions(seed)){
-    if(tried>cfg.limit||best!==seed&&tried>=quota)break;
+    if(tried>phaseLimit||best!==seed&&tried>=quota)break;
     test(candidate)
    }
    if(best===seed)break
   }
  }
- postMessage({done:true,base,best:best===base?null:best,tried,over})
+ if(mixed)tune(cfg.limit,59381);
+ postMessage({done:true,issue:best?'':issue,base,best:best===base?null:best,tried,over})
 }
-$('phaseSearch').onclick=()=>{
- if(worker||run||hasLockedTower())return notice('Return to editing and unlock all placed towers first.');
+
+function openSearch(){
+ if(hasLockedTower())return notice('Raise locked tower levels in Tools or remove those towers first.');
+ const action='Optimize Setup';
+ if(worker||run)return notice('Return to editing before optimizing your setup.');
+ pause();
  const first=+$('first').value,last=+$('last').value;
  if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>300||last<first||last-first>9)return notice('Choose 1–10 waves between 1 and 300.');
- const budget=safe(budgetKey(),null)??budgetFor(id,first,tomeStats()).total;
- modal('Optimize phases','<p>Waves '+first+'–'+last+' · Budget '+pointText(budget)+' pts including refunds</p>'+
- '<div class="row tools" id=phaseSearchFields><label>Goal<select id=phaseGoal><option value=safe>Fewest leaks</option><option value=fast>Fastest clear</option><option value=cost>Lowest peak cost</option><option value=balance>Balanced</option></select></label>'+
+ let {cp,total,saved}=budgetFor(id,first,tomeStats()),same=saved&&cp.wave===first-1;
+ let old=safe(budgetKey(),null);
+ const current=ledger(phases,stats);
+ modal(action+' · '+titles[id],'<p>Waves '+first+'–'+last+' · '+phases.length+' '+(phases.length===1?'phase':'phases')+' · '+(customStats?'Custom stats':imported?'Imported account':'Demo stats')+'</p>'+
+ (!stats.checkpoints?'<p>Import a fresh Toolbox JSON for checkpoint points, tower unlocks and upgrade discounts.</p>':'')+
+ '<div class="row tools"><label>Point budget<select id=source>'+
+ (cp?.points?'<option value=save>Checkpoint · wave '+cp.wave+'</option>':'')+
+ '<option value=estimate>Estimate before wave '+first+'</option><option value=manual>Manual</option></select></label>'+
+ '<label>Starting points<input type=number min=0 step=1 id=wallet style="width:180px"></label></div><p id=explain></p>'+
+ '<p>Current plan needs <b>'+pointText(current.at(-1).peak)+'</b> points. Budget covers all phases from an empty map, including refunds. No future kills are credited during the run.</p>'+
+ '<div class="row tools" id=phaseSearchFields><label>Goal<select id=phaseGoal><option value=safe>Fewest leaks</option><option value=fast>Fastest clear</option><option value=cost>Lowest peak cost</option><option value=balance selected>Balanced</option></select></label>'+
  '<label>Search limit<select id=phaseLimit><option value=16>Quick · 16 trials</option><option value=64 selected>Standard · 64 trials</option><option value=200>Thorough · 200 trials</option><option value=0>Custom</option></select></label><label id=phaseTrialField hidden>Trials (1–1,000)<input type=number id=customLimit min=1 max=1000 value=100></label></div>'+
+ '<p><b>What can change?</b> Tower positions stay fixed.</p>'+
+ '<label class=option><input type=checkbox id=tryUpgrades checked> Tower levels in steps of five and A/B traits</label>'+
  '<label class=option><input type=checkbox id=tryTiming '+(phases.length>1?'checked':'disabled')+'> Adjust existing phase thresholds</label>'+
- '<label class=option><input type=checkbox id=trySwaps checked> Compare Voidinator and Party Starter builds</label>'+
+ '<label class=option><input type=checkbox id=trySwaps checked> Replace support towers, including Party Starters and Voidinators</label>'+
  '<label class=option><input type=checkbox id=tryGrow '+(phases.length<12?'checked':'disabled')+'> Add phases when they improve the result</label>'+
  '<p>'+(phases.length<12?'Test up to '+Math.min(3,12-phases.length)+' extra phases using enemy counts, elapsed time or boss HP. New phases can swap towers at existing positions.':'The plan already has 12 phases. Remove a phase to allow additions.')+'</p>'+
- '<p id=goalHint></p><button class=primary id=beginPhase>Compare plans</button><p id=phaseMsg role=status></p><div id=phaseResults></div>');
+ '<p id=goalHint></p><button class=primary id=beginPhase>Compare plans</button><p id=phaseMsg role=status></p><div id=phaseResults></div>'+
+ '<details style="margin-top:14px"><summary style="cursor:pointer;color:#83efcf">Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Probabilities use averages. See Model & limits for combat approximations.</p></details>');
+
+
+ const source=$('source'),wallet=$('wallet');
  const go=$('beginPhase'),out=$('phaseResults'),msg=$('phaseMsg');
  function reset(){cancelSearch();out.replaceChildren();msg.textContent='';go.textContent='Compare plans';
   $('phaseTrialField').hidden=+$('phaseLimit').value!==0;
-  $('goalHint').textContent='Clearing comes first. '+({safe:'Fewer leaks wins, then faster clears.',fast:'Faster clears win, even with leaks.',cost:'Lower peak spending wins, then fewer leaks.',balance:'Each leak adds 60 seconds to the score. Spending the full budget adds another 60 seconds, scaled by usage.'})[$('phaseGoal').value]
+  $('goalHint').textContent='Clearing comes first. '+({safe:'Fewer leaks wins, then faster clears.',fast:'Faster clears win, even with leaks.',cost:'Lower peak spending wins, then fewer leaks.',balance:'Each leak adds 60 seconds. Cost adds up to 60 seconds. Missed range and damage uptime add up to 3% of clear time.'})[$('phaseGoal').value]
  }
- for(const key of ['tryTiming','trySwaps','tryGrow','phaseGoal','phaseLimit','customLimit'])$(key).oninput=reset;
- reset();
+ for(const key of ['tryUpgrades','tryTiming','trySwaps','tryGrow','phaseGoal','phaseLimit','customLimit'])$(key).oninput=reset;
+ source.value=old!=null?'manual':same?'save':'estimate';
+ function updateBudget(){
+ reset();let mode=source.value;
+ wallet.value=mode==='save'?cp.points:mode==='manual'?(old??total):total;
+ $('explain').textContent=mode==='manual'?'Enter total starting points, before placing towers.':mode==='save'?'Saved after wave '+cp.wave+'. '+(same?'Matches this start.':'This checkpoint differs from the selected start.'):'Estimate from '+(saved?'wave '+cp.wave+' checkpoint':'5 base points')+' plus prior kills. Excludes rush rewards, extra starting bonuses and voting bonuses. Assumes each wave clears separately. Edit to override.'
+ }
+ source.onchange=updateBudget;updateBudget();
+ wallet.oninput=()=>{reset();source.value='manual';$('explain').textContent='Manual budget for this map and starting wave.'};
  go.onclick=()=>{
   if(searchTask){reset();msg.textContent='Search stopped. Your plan is unchanged.';return}
   reset();const limit=+$('phaseLimit').value||+$('customLimit').value;
   if(!Number.isInteger(limit)||limit<1||limit>1000){msg.textContent='Choose 1–1,000 trials.';return}
-  if(!$('tryTiming').checked&&!$('trySwaps').checked&&!$('tryGrow').checked){msg.textContent='Select at least one comparison.';return}
+  const budget=+wallet.value;
+  if(!wallet.value||!Number.isSafeInteger(budget)||budget<0){msg.textContent='Enter a whole number of points.';return}
+  if(!$('tryUpgrades').checked&&!$('tryTiming').checked&&!$('trySwaps').checked&&!$('tryGrow').checked){msg.textContent='Select at least one comparison.';return}
+  store(budgetKey(),source.value==='estimate'||source.value==='save'&&same?null:budget);displayFunds();
   go.textContent='Stop search';msg.textContent='Simulating current plan…';
-  const url=URL.createObjectURL(new Blob([$('tdEngine').textContent,'\n',comparePhases.toString(),'\nonmessage=e=>comparePhases(e.data)'],{type:'text/javascript'}));
+  const url=URL.createObjectURL(new Blob([$('tdEngine').textContent,'\n',layoutTraits.toString(),'\n',tuneLayout.toString(),'\n',optimizeSetup.toString(),'\nonmessage=e=>optimizeSetup(e.data)'],{type:'text/javascript'}));
   const task=searchTask=new Worker(url);URL.revokeObjectURL(url);
   task.onerror=()=>{if(task===searchTask){reset();msg.textContent='Could not simulate these plans.'}};
   task.onmessage=({data:d})=>{
    if(task!==searchTask)return;
-   msg.textContent=(d.tried-1)+' trials · '+d.over+' over budget';
+   msg.textContent=(d.stage?d.stage+' · ':'')+(d.tried-1)+' trials · '+d.over+' over budget';
    if(!d.done)return;
    cancelSearch();go.textContent='Compare again';
    const {base,best}=d;
-   if(!best&&d.tried===1&&!d.over)msg.textContent+=' · No eligible variations for these settings.';
+   if(d.issue)msg.textContent+=' · '+d.issue;
+   else if(!best&&d.tried===1&&!d.over)msg.textContent+=' · No eligible variations for these settings.';
    else if(!best)msg.textContent+=base.peak>budget?' · No affordable plan found.':' · No improvement found.';
-   const metrics=[['Result',v=>v.status],['Elapsed',v=>time(v.time)],['Leaks',v=>v.leaks],['HP left',v=>fmt(v.hp)],['Peak points',v=>pointText(v.peak)],['Net spent',v=>pointText(v.spent)],['Phases reached',v=>v.reached+' / '+v.rows.length]];
+   const metrics=[['Result',v=>v.status],['Elapsed',v=>time(v.time)],['Net DPS',v=>fmt(v.netDps)],['Leaks',v=>v.leaks],['HP left',v=>fmt(v.hp)],['Peak points',v=>pointText(v.peak)],['Net spent',v=>pointText(v.spent)],['Phases reached',v=>v.reached+' / '+v.rows.length]];
    out.innerHTML='<div class=phaseCompare><b>Metric</b><b>Current</b><b>Candidate</b>'+metrics.map(([label,f])=>'<span>'+label+'</span><span>'+f(base)+'</span><b>'+(best?f(best):'—')+'</b>').join('')+'</div>';
    if(!best)return;
    const describe=v=>v?names[v.t]+' Lv '+v.lv+' '+v.path:'Empty';
-   const changes=[];
+   const changes=[],previous=[];
    let original=0,nextIndex=idx;
    best.rows.forEach((p,j)=>{
     const added=p._added,old=added?best.rows[j-1]:phases[original],prefix='Phase '+(j+1)+' · ';
+    previous.push(old);
     if(added)changes.push('New phase '+(j+1)+' · '+descriptions(p));
     else{
      if(original===idx)nextIndex=j;
      original++;
      if(p.value!==old.value||p.kind!==old.kind)changes.push(prefix+descriptions(old)+' → '+descriptions(p))
     }
-    const steps=[];
+    
     p.layout.forEach((v,i)=>{const a=old.layout[i];if(describe(a)!==describe(v)){
      const step='X '+(v?.x??a?.x??pts[i].x)+', Y '+pts[i].y+' · '+describe(a)+' → '+describe(v);
-     steps.push(step);changes.push(prefix+step)
+     changes.push(prefix+step)
     }});
-    if(added){
-     p.note=phaseNote(descriptions(p)+'\n'+(p.goblinTome?'Sell replaced towers first.\n':'')+steps.join('\n'));
-     delete p._added
-    }
+    p.setupGuide=true;delete p._added
    });
+   function supportInfo(row){
+   const units=configure(id,row,stats,safe('lag',.3));
+   const parties=units.filter(v=>v.t===5),krakens=units.filter(v=>v.t===6);
+   const periods=krakens.map(v=>v.period),low=Math.min(...periods),high=Math.max(...periods);
+   return {show:parties.length||units.some(v=>v.t===8),speed:parties.reduce((n,v)=>n+v.A,0),damage:Math.round(((units[0]?.buff??1)-1)*100)+'%',cd:periods.length?low.toFixed(2)+(high>low?'–'+high.toFixed(2):'')+'s':'—'}
+  }
+  const supportRows=best.rows.map(p=>p.layout).flatMap((row,j)=>{
+   const a=supportInfo(previous[j].layout),b=supportInfo(row);
+   return a.show||b.show?[[j+1,a.speed+' → '+b.speed,a.cd+' → '+b.cd,a.damage+' → '+b.damage]]:[]
+  });
+  const coverage=best.finish.map(j=>{
+   const towers=configure(id,best.rows.map(p=>p.layout)[j],stats,0).filter(v=>v.t===4);
+   const center=towers.find(v=>v.B);
+   if(!center)return '';
+   const outside=towers.filter(v=>Math.hypot(v.x-center.x,v.y-center.y)>=center.r+10);
+   return '<p'+(outside.length||center.B<5?' class=warn':'')+'>Phase '+(j+1)+' · Stormcaller at ('+center.x+', '+center.y+') · '+center.path+' · '+Math.min(100,20*center.B)+'% crit · '+(towers.length-outside.length)+'/'+towers.length+' in range.'+(outside.length?' Outside range '+outside.map(v=>'('+v.x+', '+v.y+')').join(', ')+'.':'')+'</p>'
+  }).join('');
+  const pct=(h,key)=>h?.samples?Math.round(100*h[key]/h.samples)+'%':'—';
+  const holds=best.holds.map(h=>{
+   const prev=base.holds.find(x=>base.rows[x.phase]===previous[h.phase]);
+   return [h.phase+1,pct(prev,'range')+' → '+pct(h,'range'),pct(prev,'active')+' → '+pct(h,'active'),h.shots]
+  });
+  out.insertAdjacentHTML('beforeend',(supportRows.length?'<details open><summary>Support balance · Previous → Proposed</summary><div style="overflow:auto">'+grid(['Phase','Effective Party A','Kraken interval','Global damage bonus'],supportRows)+'</div><p>Net DPS after healing · '+fmt(base.netDps)+' → '+fmt(best.netDps)+'</p><p>Kraken intervals include cast lag. Speed affects nearby towers. Damage bonuses from Party Starters and Voidinators apply across the map.</p></details>':'')+coverage+(best.holds.some(h=>h.samples&&h.range<h.samples*.5)?'<p class=warn>Less than 50% range coverage in at least one phase. Try moving damage towers closer to where the Krakens hold enemies.</p>':'')+(holds.length?'<details open><summary>Kraken hold · Previous → Proposed</summary><div style="overflow:auto">'+grid(['Phase','In range','Dealing damage','Best casts'],holds)+'</div><p>Poisonic Elders and Stormcallers are sampled twice a second after first contact. In range means a target is within reach. Damage counts hits in the last attack cycle, including poison ticks. A dash means no samples.</p></details>':'')+(best.reached<best.rows.length?'<p class=warn>Later phases were not reached. Their upgrades are budgeted but untested in combat.</p>':''));
    const addedCount=best.rows.length-phases.length;
    if(addedCount)msg.textContent+=' · '+addedCount+' new phase'+(addedCount>1?'s':'')+' proposed';
+   const preview=document.createElement('details');
+   preview.innerHTML='<summary>Phase instructions</summary>';
+   best.rows.forEach((p,j)=>{const line=document.createElement('p');line.style.whiteSpace='pre-line';line.textContent='Phase '+(j+1)+' · '+setupInstructions(best.rows,j);preview.append(line)});
+   out.append(preview);
    const list=document.createElement('ul');for(const text of changes){const li=document.createElement('li');li.textContent=text;list.append(li)}out.append(list);
    if(base.peak>budget)msg.textContent+=' · Current plan exceeds budget. Compare results before applying.';
-   out.insertAdjacentHTML('beforeend','<p>Existing notes are preserved. New phases include instructions for the tower swaps.</p><button class=primary id=applyPhases>Apply plan</button> <button id=discardPhases>Discard</button>');
+   out.insertAdjacentHTML('beforeend','<p>Each phase includes instructions. Your existing notes stay separate.</p><button class=primary id=applyPhases>Apply plan</button> <button id=discardPhases>Discard</button>');
    $('discardPhases').onclick=()=>$('dialog').close();
    $('applyPhases').onclick=()=>{$('dialog').close();mutate(()=>{clearGroup();tool=selected=-1;idx=nextIndex;phases=best.rows});notice('Plan applied. Undo restores the previous phases.')}
   };
-  task.postMessage({id,phases,first,last,stats,hunter,lag:safe('lag',.3),autoWave:$('waveMode').value==='auto',budget,limit,goal:$('phaseGoal').value,timing:$('tryTiming').checked,swaps:$('trySwaps').checked,grow:$('tryGrow').checked})
+  task.postMessage({id,phases,first,last,stats,hunter,lag:safe('lag',.3),autoWave:$('waveMode').value==='auto',budget,limit,upgrades:$('tryUpgrades').checked,goal:$('phaseGoal').value,timing:$('tryTiming').checked,swaps:$('trySwaps').checked,grow:$('tryGrow').checked})
  }
 };
 
@@ -2595,7 +2894,7 @@ function switchReport(){
  return '<h3>DPS at layout changes</h3><div style="overflow:auto">'+grid(['Phase','Switch','Before','After','Change'],rows)+'</div><p>Each side uses 10 simulated seconds. Shorter phases show a dash. Red marks a drop of 30% or more. Damage includes lingering poison and excludes overkill.</p>'
 }
 function update(){
- $('optimize').disabled=!!worker||!phases[0].layout.some(Boolean);
+ $('optimize').disabled=!!(run||worker)||!phases[0].layout.some(Boolean);
  $("roster").hidden=!frame;updateReplayTools();hunterBar();liveStats();
  let ws=waveRows(),hp=frame?.hp??ws.reduce((s,w)=>s+w.total,0),count=frame?.count??ws.reduce((s,w)=>s+w.count,0);
  let end=run?.frames.at(-1).time||0,done=run&&elapsed>=end;
@@ -2811,7 +3110,7 @@ function presetData(){
  const {level,mode,cd,first,lane,x,times}=hunter;
  return {version:2,id,waveMode:$('waveMode').value,scene:id===2?69:undefined,first:+$('first').value,last:+$('last').value,
  hunter:{level,mode,cd,first,lane,x,times},
- phases:phases.map(({kind,value,layout,name,note,goblinTome})=>({kind,value,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
+ phases:phases.map(({kind,value,layout,name,note,goblinTome,setupGuide})=>({kind,value,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
 }
 function exportPreset(){
  const data=presetData();
@@ -2830,7 +3129,7 @@ function readPreset(text){
  if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy','finalCount','clean','boss60','bossT'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
  let coords=slots(v.id);if(v.phases.some(p=>p.layout.some((t,i)=>t&&!legal(v.id,coords,p.layout,i,t.x??coords[i].x))))throw Error();
 
- v.phases=v.phases.map(({kind,value,layout,name,note,goblinTome})=>({kind,value,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
+ v.phases=v.phases.map(({kind,value,layout,name,note,goblinTome,setupGuide})=>({kind,value,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
  v.hunter=hunterConfig(v.id,stats,v.hunter);
  return v
 }
@@ -3053,7 +3352,7 @@ $('labHelp').onclick=()=>{
  ['Tower placement and upgrades','Pick a tower, then click a green platform section. Drag a placed tower to move it. Click it to edit its level and A/B traits.','Use <b>Select multiple</b> to edit a group. Double-click a tower to select all of its type. <b>Undo</b> reverses the last group edit.'],
  ['Budget and costs','Click <b>Budget</b> to change starting points. Tower prices turn red when you cannot afford another placement.','<b>Total points required</b> is the most you need at any stage after refunds. Remaining points subtract that peak from your budget. Future kills do not fund the plan.'],
  ['Presets and layout phases','<b>Tower presets</b> loads a guide. Use <b>My layouts</b> for saved plans or export a preset to share it.','<b>+ Phase</b> copies the current layout. Change the towers and choose when to switch. For example, replace a Kraken when six enemies remain. Enemy counts include queued spawns.','Open the chevron beside a phase to read its note. Use <b>Edit towers</b> to change notes or towers after a simulation.'],
- ['Which optimizer should I use?','<b>Optimize upgrades</b> tests upgrades in steps of five levels across all phases. Positions and triggers stay fixed. Enable the support comparison to allow Party Starter and Voidinator replacements. Choose Custom to set a search limit.','<b>Optimize phases</b> tests when to switch layouts and whether to keep or replace support towers. It can add intermediate layouts when they improve the result. To test timing alone, select only the threshold option.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
+ ['How does Optimize Setup work?','Choose a goal and a shared search limit. Test upgrades, adjust phase timing, compare support towers or add phases. Tower positions stay fixed.','For upgrades alone, leave only the first option checked. The search tests Kraken levels, Party Starter speed versus damage and a central Stormcaller crit provider below 60% boss HP.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
  ['Map overlays and Wind Walker','<b>Overlays</b> shows buffs, range, idle towers and cooldown clocks. Blue means charging, green means ready or passive, red means stunned and purple means the Kraken summon limit is reached.','Use <b>Position Hunter</b> to set where Wind Walker stands. <b>Stop Right There</b> controls when nearby enemies are held in place.'],
  ['Replay, damage and leaks','Drag the timeline to rewind or skip ahead. <b>Auto-pause</b> can stop at a phase change, the first leak or the boss wave. <b>Next wave</b> skips the countdown. On the next second tick, the new wave starts spawning alongside any earlier waves. Rush points are shown separately from the planning budget.','<b>DPS</b> averages the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss by percentage. Gold bars mark bosses below 60%.','A leak costs one life and sends the enemy back to the start. Click a tower or enemy to inspect it, or open <b>Run report</b> for the results.'],
  ['Editor shortcuts',shortcutGuide()]
