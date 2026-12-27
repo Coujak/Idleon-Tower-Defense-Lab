@@ -188,7 +188,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 .planItem{border-top:1px solid var(--line);padding:8px 0}.planItem strong{margin-right:auto}
 @media(max-width:700px){.fold{width:100%}.trayTitle .fill{display:none}#tip{font-size:11px}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -774,7 +774,7 @@ function placeHunter(e){
  hunter=hunterConfig(id,stats,{...hunter,x,lane:lane.i});placing=false;save();render()
 }
 function loadMap(n){
- stop();mapZoom=1;pan=null;id=n;pts=slots(id);store('map',id);$('map').value=id;
+ stop();mapZoom=1;pan=null;editorFit=true;background=null;id=n;pts=slots(id);store('map',id);$('map').value=id;
  let plan=safe(workspaceKey(id),null);
  if(id===2&&!plan){
   const old=safe('workspace2',null);
@@ -848,7 +848,7 @@ function phaseUI(){
  $('toolsTray').hidden=!!(worker||run);
  $('editBar').hidden=!(run||worker);
  $('editState').textContent=(worker?'Simulating':'Replay')+' · Phase '+(idx+1);
- $('fitBattle').hidden=!run;$('replayBar').hidden=!run;
+ $('fitBattle').hidden=!!worker;$('fitBattle').textContent=run?'Fit battle':'Fit width';$('fitBattle').title=run?'Frame enemy spawn and towers for each phase':'Fill the editor width';$('replayBar').hidden=!run;
  $('simStatus').hidden=!run&&!worker;
  $('metrics').hidden=!run;
  $('deselect').hidden=tool<0&&selected<0;
@@ -1386,7 +1386,21 @@ function sizeMap(w,h){
  canvas.title=mapZoom>1?'Drag empty space to pan. Click the zoom percentage to reset.':'';
  if(mapZoom===1)viewport.scrollLeft=viewport.scrollTop=0
 }
-let editorCamera=null,autoFrame=false,framedPhase=-1;
+let editorCamera=null,autoFrame=false,framedPhase=-1,editorFit=true;
+function fitEditor(){
+ const {w,h,scale}=view;
+ mapZoom=clamp(viewport.offsetWidth/w,1,3);
+ sizeMap(w,h);
+ const px=scale*mapZoom;
+ const height=Math.min(740,Math.ceil(id===0?(sceneSize[0][1]-534)*px:h*mapZoom));
+ if(height>=h*mapZoom)return;
+ viewport.classList.add('zoomed','goblinCrop');
+ viewport.style.height=height+'px';
+ viewport.scrollLeft=0;
+ viewport.scrollTop=id===0?Math.floor(534*px):Math.max(0,maps[id].path[0][2]*px-height*.5);
+ $('zoomReset').title='Show full map';$('zoomOut').disabled=false;
+ canvas.title='Drag empty space to pan. Click the zoom percentage to see the entire map.'
+}
 function fitBattle(){
  const [x,,y]=maps[id].path[0], [kind,px,py]=sceneActors[id],portal=atlas['portal'+kind];
  let left=Math.min(x-46,px-12),right=Math.max(x+46,px+portal.w+12);
@@ -1430,12 +1444,13 @@ function fitBattle(){
 function restoreCamera(){
  autoFrame=false;framedPhase=-1;
  if(!editorCamera)return;
- const [zoom,x,y]=editorCamera;editorCamera=null;
- mapZoom=zoom;sizeMap(view.w,view.h);
+ const [zoom,x,y,fit]=editorCamera;editorCamera=null;editorFit=fit;
+ mapZoom=zoom;if(editorFit&&!viewer.open)fitEditor();else sizeMap(view.w,view.h);
  viewport.scrollLeft=x;viewport.scrollTop=y
 }
-$('fitBattle').onclick=()=>{autoFrame=true;framedPhase=-1;draw()};
+$('fitBattle').onclick=()=>{if(run){autoFrame=true;framedPhase=-1}else{editorFit=true;fitEditor()}draw()};
 function zoomMap(z){
+ if(!viewer.open&&!run&&!worker)editorFit=false;
  autoFrame=false;
  const r=canvas.getBoundingClientRect(),v=viewport.getBoundingClientRect();
  const cx=(v.left+viewport.clientWidth/2-r.left)/r.width,cy=(v.top+viewport.clientHeight/2-r.top)/r.height;
@@ -1529,7 +1544,7 @@ hunterBody.onload=()=>draw();
 // Wind Walker · CharFam28. The opaque frame occupies (10,10) through (43,75).
 hunterBody.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEoAAAB0BAMAAADQjrmfAAAAHlBMVEUAAAAAAAAWgycdSx00vSf3//cwKy6YYjN/OyqW6Zq/kXJOAAAAAXRSTlMAQObYZgAAAQNJREFUWMPt1cGtg0AQA9DfgltwC26BFmiBFmghLWy332OReyRfImUNDByetCPYEX873xGgVxEOj6m1stAhSkalChtIAa2CZDaHXaXCON3bGXUK4KxFwKxTUN7oifMEGxU2661zAqFUIt/KqFOUohbYqCSvc60FGLVKQEKgUkHeNIlXLhUOPQxGjQIpPuNhV6hhUsYjAyIUCtAMxxAfRoXKxsF07hMkKiXOJ0rzoAo1KCM2zRN+KpRZFGfRWiFq0qsLgPJbIIBSmbn3ufxcK0rzpdWr/BXm5iVbdaXx1F5lI6Y2Kgx46caValSoca/7NkjtlQFcWxXmPPUztbOzs7Pzm/kH3xWma7SUGIgAAAAASUVORK5CYII=';
 function draw(){
- if(!background||view.screenHeight!==(viewer.open?window.innerHeight*.90-58:0)||view.map!==id||view.low!==hasLowSlot()||(canvas.parentElement.offsetWidth||900)!==view.available){setupCanvas();view.map=id;framedPhase=-1}
+ if(!background||view.screenHeight!==(viewer.open?window.innerHeight*.90-58:0)||view.map!==id||view.low!==hasLowSlot()||(canvas.parentElement.offsetWidth||900)!==view.available){setupCanvas();view.map=id;framedPhase=-1;if(editorFit&&!viewer.open&&!run&&!worker)fitEditor()}
  if(autoFrame&&run&&framedPhase!==idx)fitBattle();
  let g=ctx,{w,h,ox,oy,scale}=view;
  g.setTransform(1,0,0,1,0,0);g.drawImage(background,0,0);
@@ -1711,7 +1726,7 @@ function start(resume={}){
  const resumeCamera=resume.at!=null&&editorCamera;
  stop(!!resumeCamera);
  if(!resumeCamera){
-  editorCamera=[mapZoom,viewport.scrollLeft,viewport.scrollTop];
+  editorCamera=[mapZoom,viewport.scrollLeft,viewport.scrollTop,editorFit];
   autoFrame=true;framedPhase=-1
  }
  idx=0;selected=tool=-1;worker=new Worker(simWorker);$('run').textContent='Cancel';render();
