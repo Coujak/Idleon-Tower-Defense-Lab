@@ -299,8 +299,26 @@ body:has(#mapViewer[open]){overflow:hidden}
 #phaseNameForm :is(input,button){height:38px;font-size:13px}
 #phaseNameForm button{padding:0 17px}
 #phaseNameEdit:focus{outline:none;border-color:var(--mint)}
+
+/* Keep both panel actions in the same column as the preset controls. */
+aside .fold{width:100%}
+.fold:not(.closed) :is(#presetPanel,#phasePanel)>.row:first-child{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:0
+}
+.panelActions{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px}
+#presetPanel :is(.qrow,.presetFiles){gap:8px}
+#presetPanel :is(.qrow,.presetFiles,.panelActions) button,#phasePanel .panelActions button{
+ display:flex;align-items:center;justify-content:center;gap:5px;
+ position:static;width:100%;height:34px;padding:0 4px;line-height:1.2;font-size:12px
+}
+#presetPanel .panelActions .foldToggle,#phasePanel .panelActions .foldToggle{padding:0}
+.panelActions svg{flex:none}
+@media(max-width:330px){
+ .fold:not(.closed) :is(#presetPanel,#phasePanel)>.row:first-child{grid-template-columns:minmax(0,1fr) 134px}
+ #phasePanel>.row:first-child strong{font-size:14px}
+}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.9</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.10</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -328,9 +346,9 @@ body:has(#mapViewer[open]){overflow:hidden}
 <div id=simStatus class="row status"><span id=state></span><div class=fill></div><button id=events>Run report</button></div></section>
 
 </div><aside>
-<section id=presetPanel><div class="row"><strong>Presets</strong><div class=fill></div><button id=preset>Tower presets</button></div>
+<section id=presetPanel><div class="row"><strong>Presets</strong><div class=panelActions><button id=preset>Tower presets</button></div></div>
 <div class=qrow><button id=myPlans>My layouts</button><button id=resetMap>Reset map</button></div><div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><input id=planfile hidden type=file accept=".json,application/json"></section>
-<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=fill></div><button id=add>＋ Phase</button></div><div id=phases></div><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
+<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
 <section id=inspector></section>
 
 </aside></div>
@@ -2471,9 +2489,12 @@ for(const [key,title] of [['phasePanel','Layout phases'],['presetPanel','Presets
  const panel=$(key),parent=document.createElement('div'),button=document.createElement('button');
  parent.className='fold';panel.before(parent);parent.append(button,panel);
  button.className='foldToggle';button.setAttribute('aria-controls',key);
+ const actions=panel.querySelector('.panelActions');
  function fold(closed){
+  if(actions){if(closed)parent.prepend(button);else actions.append(button)}
   panel.hidden=closed;button.textContent=closed?'▸ '+title:'−';button.title=(closed?'Show ':'Collapse ')+title;
   button.setAttribute('aria-label',button.title);button.setAttribute('aria-expanded',String(!closed));
+  if(actions&&!closed)button.innerHTML='<svg width=14 height=14 viewBox="0 0 14 14" aria-hidden=true><path d="M2 7h10" stroke="currentColor" stroke-width="1.6"/></svg>';
   parent.classList.toggle('closed',closed)
  }
  button.onclick=()=>{fold(!panel.hidden);store('closed-'+key,panel.hidden)};fold(safe('closed-'+key,false))
