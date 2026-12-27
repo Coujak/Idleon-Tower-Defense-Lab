@@ -166,8 +166,28 @@ aside section{padding:14px}
 body:has(#mapViewer[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){#mapViewer[open]{animation:openMap .16s ease-out}@keyframes openMap{from{opacity:.2;transform:scale(.97)}}}
 @media(max-width:700px){.mapTools{width:100%}#wide{margin-left:auto}}
+</style><style>
+.qrow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:7px 0}.qrow button,#undo,#redo,#overlays{font-size:12px;padding:6px 9px}
+.trayTitle{flex-wrap:wrap;height:auto}#builder #undo{position:static}#builder #hint{padding-right:10px}.qrow[hidden],#replayExtra[hidden],.fold section[hidden],#builder:has(#toolsTray[hidden]) #redo{display:none}
+#lifeBadge,#changes summary,#replayNote{color:#80eed2;font-size:13px}
+#changes{font-size:12px;overflow-wrap:anywhere;margin:6px 0}details summary{cursor:pointer}
+.phase div,.planItem strong{overflow-wrap:anywhere;min-width:0}.phase[draggable=true]{cursor:grab}
+#phaseActions button{flex:1}.fold{position:relative;flex:none;min-width:0}
+.fold .foldToggle{position:absolute;right:10px;top:12px;padding:3px 7px;background:#1d2b40;font-size:15px;z-index:1}
+.fold.closed .foldToggle{position:static;width:100%;text-align:left;padding:12px}
+.fold section>.row:first-child{padding-right:30px;flex-wrap:wrap}.fold #inspector>strong:first-child{padding-right:28px}
+#tip{max-width:min(240px,80%);white-space:normal;pointer-events:none}
+#replayExtra{padding:4px 15px 0}#eta,#replayNote{font-size:12px}
+#timeline{position:relative;height:22px;margin:4px 6px;background:linear-gradient(transparent 47%,#536581 48% 54%,transparent 55%)}
+#timeline button{position:absolute;transform:translateX(-50%);background:#88baff;border:0;width:6px;height:12px;min-height:0;padding:0;top:5px;border-radius:3px}
+#timeline button.cast{top:16px;height:5px;background:#c1a2ff}
+#timeline button.leak,#timeline button.later{background:#ff7477;top:0;height:8px}
+#timeline button.boss{background:#ffce77;height:18px;top:1px}#timeline button:hover{outline:2px solid #fff;z-index:1}
+.option{display:block;padding:9px 0}.option input{margin-right:8px}
+.planItem{border-top:1px solid var(--line);padding:8px 0}.planItem strong{margin-right:auto}
+@media(max-width:700px){.fold{width:100%}.trayTitle .fill{display:none}#tip{font-size:11px}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.18.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -182,22 +202,22 @@ body:has(#mapViewer[open]){overflow:hidden}
 </div>
 <div class=funds><div id=fundsUsed></div></div>
 <div id=editBar hidden><strong id=editState></strong><button id=edit title="Stop the simulation and edit the current phase"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 12-12 4 4-12 12-5 1zM14 6l4 4"/></svg>Edit towers</button></div>
-<div id=toolsTray><div class=trayTitle><strong>Towers</strong><span id=planCost></span><span id=phaseCost title="Cost to build the selected phase from an empty map">Current phase cost <strong id=setupCost></strong></span><span class=fill></span><button id=undo>Undo</button><button id=deselect hidden>Done</button></div>
+<div id=toolsTray><div class=trayTitle><strong>Towers</strong><span id=planCost></span><span id=phaseCost title="Cost to build the selected phase from an empty map">Current phase cost <strong id=setupCost></strong></span><span class=fill></span><button id=undo>Undo</button><button id=redo>Redo</button><button id=deselect hidden>Done</button></div>
 <div id=palette></div><div id=hint></div></div>
 </section>
 <section class=scene>
-<div class="row head" style="flex-wrap:wrap"><div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span></div><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select><div class=mapTools aria-label="Map view"><button id=zoomOut aria-label="Zoom out">−</button><button id=zoomReset title="Reset zoom" aria-label="Reset zoom">100%</button><button id=zoomIn aria-label="Zoom in">+</button><button id=wide aria-haspopup=dialog>⤢ Enlarge map</button></div></div>
+<div class="row head" style="flex-wrap:wrap"><div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span><span id=lifeBadge></span></div><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select><button id=overlays>Overlays</button><div class=mapTools aria-label="Map view"><button id=zoomOut aria-label="Zoom out">−</button><button id=zoomReset title="Reset zoom" aria-label="Reset zoom">100%</button><button id=zoomIn aria-label="Zoom in">+</button><button id=wide aria-haspopup=dialog>⤢ Enlarge map</button></div></div>
 
 <dialog id=mapViewer aria-labelledby=viewerTitle><div id=viewerHead><strong id=viewerTitle></strong></div></dialog><div id=mapStage><div class=canvas><canvas id=game aria-label="Tower platform map"></canvas><div id=tip></div></div></div>
 <div class="row hunter"><img width=32 height=32 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAPFBMVEUAAAAEFQQAAAAIJwglgh8RWheFuTH///++vr71wpXgpXG7fEidXzF1Nw88JhLd3d3A6DqwsLCZmZloSSZfIcJzAAAAAXRSTlMAQObYZgAAAzZJREFUSMeV1YFy2yAYA+Bh9P/raqBp9/7vOknEMUm2XaNr3HPq7wQYuz+2l/NjZvv5akwNX6d3cPtmpjzhVp4yxmjM77im1spT043wn04KmRcnnaDsfZvwnw6wQBwBErUTCgjacRwPDMno23okpoQrzYGSiUVGJC7goY6uNKUXytoRE8oF9GN5ugDHyev3I5TIRJQbzOBprQvMipSTencmDC5QOWGhrCVxjrQOwoTZATnWmkBZYA0Ez+uyNh15uF8MIV2vQNxBhNDqeoOg2OGaXb3BDzXGk2v74g4oZ/gh+LGVpdGu0Yk9uwlpJqT8v9tPdw+9saoCObPTeWUGQPcAKYOUW+x0YmffGMige4CSoLQjfMgQ00Cf4dzCAe3MMeIh3mh2j7A6iNGJAORdwJDZAVhgnYnfAzERlsxVC0Mg/gIxgg98hkrrmvMLZOQTHIC7CC/gevQzA1awW+HpoiIvoGxLJgzoE/URIpKkjiF59yS2rplVQC8S3ODXhFnpgq535PpkGBaUMic64Zfg12YHO79fdN/UZTdh0dyqYS0yhnIqnE4Qy5ZrXRCSAK8sV/g5YbBwGHJ2V7fvXpoDQhNNN34Kfm41cYVc10FIZxW3qI4fOobmhHxt6xXWIye00v25bqZillH+AjMqZ5lNsllpUULGGICaF5i4Qf69EzYxXtUaKDtlUIWWh3LCN8IwDK11FK4PnWBjgECztAs/Vp9vgm+GkYZKp1NdYm/v7wB2SjlAFqB5hEEXcii+Lcfm2SlLQCwRJ6xXmEEXAf5uC5yyqDOJyw2KVe1wpDZ70HUuUSIMvX8ki2ewQm+dy6V6yCqU24Hd6pR2K4SgKkPdMSHjwlN2szhhpXClfvMDDEvv2MnO0sw7qErofQOW+n3X7qXp3hGxQlV6sDzMhV0kidG7DlEiFqhktaSr0Okh3abopGma99AreryugrCc0nWmrcc9BMjqIT3cKZtGaynaHyBUyCZLU0GUubZXo6PuyDlHVfJqaUmsMvwqmYbVc+ORELpyXkpySJVLlkCnlamdOTcOofwWIWoZUMKdGAFEV27/jmehpen3YmZn+WLsLLeXmN1BX8gUfwC6VEnPdjG7dAAAAABJRU5ErkJggg==" alt=""><button id=hunterSettings>Stop Right There</button><span id=hunterStatus></span><div class=fill></div><button id=locate>Position Hunter</button><button id=cast>Cast now</button></div>
 <div id=metrics></div>
-<div id=replayBar class="row playbar"><button id=play aria-label="Play or pause">▶</button><button id=restart title="Rewind">↺</button><span id=clock>00:00</span><input type=range id=seek min=0 max=1 value=0 step=.1 aria-label="Time"><select id=speed aria-label="Replay speed"><option>1×</option><option>5×</option><option>20×</option><option selected>60×</option><option>300×</option><option>900×</option></select></div>
+<div id=replayExtra hidden><div class=qrow><button id=nextPhase>Next phase ›</button><button id=autoPause>Auto-pause</button><span id=eta></span><span id=replayNote></span></div><div id=timeline aria-label="Replay events"></div><small style="display:block;color:#bac9da;letter-spacing:0;font-size:11px"><span style="color:#88baff">● Phase</span>　<span style="color:#ffce77">● Boss</span>　<span style="color:#ff7477">● Leak</span>　<span style="color:#c1a2ff">● Root</span></small></div><div id=replayBar class="row playbar"><button id=play aria-label="Play or pause">▶</button><button id=restart title="Rewind">↺</button><span id=clock>00:00</span><input type=range id=seek min=0 max=1 value=0 step=.1 aria-label="Time"><select id=speed aria-label="Replay speed"><option>1×</option><option>5×</option><option>20×</option><option selected>60×</option><option>300×</option><option>900×</option></select></div>
 <div id=simStatus class="row status"><span id=state></span><div class=fill></div><button id=events>Run report</button></div></section>
 
 </div><aside>
 <section id=presetPanel><div class="row"><strong>Presets</strong><div class=fill></div><button id=preset>Tower presets</button></div>
-<div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><input id=planfile hidden type=file accept=".json,application/json"></section>
-<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=fill></div><button id=add>＋ Phase</button></div><div id=phases></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
+<div class=qrow><button id=myPlans>My layouts</button><button id=resetMap>Reset map</button></div><div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><input id=planfile hidden type=file accept=".json,application/json"></section>
+<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=fill></div><button id=add>＋ Phase</button></div><div id=phases></div><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
 <section id=inspector></section>
 
 </aside></div>
@@ -230,7 +250,10 @@ function parseStats(text){
  const checkpoints=records.map((_,i)=>({wave:Math.max(0,Math.floor(+info[1]?.[i]||0)),points:Math.max(0,Math.floor(+info[2]?.[i]||0))}));
  let carbonLevel=null;
  try{const n=read(d.Atoms)?.[5];if(n!=null&&n!==''&&Number.isSafeInteger(+n)&&+n>=0&&+n<1e6)carbonLevel=+n}catch{}
- return {levels,records,roast,start,carbonLevel,lumi:lumi>0,hunters,checkpoints,meal:Math.max(1,+opt[328]||1),salt:1+.05*(+salt[6]||0),vote:+opt[453]===16}
+ // Gaming[12] contains Number2Letter codes 6 and 15 for totem HP.
+ let lives=10;
+ try{const codes=read(d.Gaming)?.[12];if(typeof codes==='string')lives=5+5*Number(codes.includes('耐'))+10*Number(codes.includes('筍'))}catch{}
+ return {levels,records,roast,start,carbonLevel,lives,lumi:lumi>0,hunters,checkpoints,meal:Math.max(1,+opt[328]||1),salt:1+.05*(+salt[6]||0),vote:+opt[453]===16}
 }
 function hunterConfig(id,stats,v={}){
  v=v||{};
@@ -324,7 +347,9 @@ function spawnTicks(n){
  do{ticks++}while((d-=.1)>0);
  return ticks
 }
+function maxLives(s){return Number.isInteger(s.lives)&&s.lives>=1&&s.lives<=20?s.lives:10}
 function simulate(cfg,progress){
+ const lives=maxLives(cfg.stats),breaches=[];
  let {id,first,last,phases,stats,lag}=cfg,{segments,len}=routes[id];
  const queues=[];let cursor=0,queued=0,call=0,tick=0;
  let groups=[],initial=0,initialBoss=0,total=0;
@@ -335,14 +360,14 @@ function simulate(cfg,progress){
  function spawn(){
  // Manual calls are keyed by target wave so an automatic call cannot double-advance.
  while(cursor<queues.length&&(tick>=call||(!queues[cursor-1]?.v.boss&&tick>=cfg.calls?.[queues[cursor].n]))){
- const q=queues[cursor++],n=q.n;q.next=tick;if(n===last&&q.v.boss){bossStart=time;limit=Math.min(time+10000,cfg.duration||Infinity)}
+ const q=queues[cursor++],n=q.n;q.next=tick;if(n===last&&q.v.boss){changed=true;bossStart=time;limit=Math.min(time+10000,cfg.duration||Infinity)}
  call=q.v.boss?Infinity:tick+(cfg.autoWave?10*(1+(n>=200?25+5*Math.floor((n-10)/10):n>=10?25:n>=5?20:15)):10)
  }
  for(const q of queues)if(q.left&&q.next<=tick){
  const {v,n}=q;q.next+=q.gap;q.left--;changed=true;
  groups.push({uid:total-queued--,wave:n,count:1,hp:v.hp,full:v.hp,type:v.type,boss:v.boss,mod:v.mod,skull:v.skull,
  dist:0,baseSpeed:[0,78,56,40,28][v.type],slow:0,root:0,clean:!v.mod,seg:0,x:0,y:0,factor:1,push:0})}}
- const hits=[],damage=[],perPhase=[],leaked={hp:0},healing={hp:0};
+ const hits=[],damage=[],perPhase=[],healing={hp:0};
  const hunter=hunterConfig(id,stats,cfg.hunter),casts=[];let ready=0,manual=new Set(hunter.times);
  let phase=-1,time=0,ts=[],events=[],frames=[],leaks=0,status='',clouds=[],kills=0,bossLeaks=0;
  let step=.1,limit=cfg.duration||10000,bossStart=null;
@@ -366,10 +391,10 @@ function simulate(cfg,progress){
  function snapshot(){
  if(cfg.packed){
  const p=new Float32Array(groups.length*8);let i=0;
- for(const g of groups){p[i++]=g.uid;p[i++]=g.dist;p[i++]=g.hp/g.full;p[i++]=g.clean?0:g.mod;p[i++]=g.type;p[i++]=g.skull;p[i++]=+(g.root>time)+2*(g.slow>time);p[i++]=g.wave}
+ for(const g of groups){p[i++]=g.uid;p[i++]=g.dist;p[i++]=g.hp/g.full;p[i++]=g.clean?0:g.mod;p[i++]=g.type;p[i++]=g.skull;p[i++]=+(g.root>time)+2*(g.slow>time)+4*(g.slow>time?g.chilled:g.baseSpeed);p[i++]=g.wave}
  return p
  }
- return groups.map(g=>[g.x,g.y,1,+g.boss,g.clean?0:g.mod,g.hp/g.full,g.uid,g.type,segments[g.seg].dir,g.dist,g.skull,+(g.root>time),g.wave,+(g.slow>time)])
+ return groups.map(g=>[g.x,g.y,1,+g.boss,g.clean?0:g.mod,g.hp/g.full,g.uid,g.type,segments[g.seg].dir,g.dist,g.skull,+(g.root>time),g.wave,+(g.slow>time),g.slow>time?g.chilled:g.baseSpeed])
  }
  function tally(){
  let hp=0,count=0,boss=0,other=0,max=0,highest=0;
@@ -381,18 +406,18 @@ function simulate(cfg,progress){
  if(t.kind==='clean')return !queued&&groups.every(g=>g.clean);
  if(t.kind==='bossT'||t.kind==='boss60')return !queued&&s.boss>0&&!s.other&&s.max<.6&&(t.kind==='boss60'||s.hp<=t.value*1e12);
  return t.kind==='enemy'?s.highest<t.value/100:t.kind==='finalCount'?cursor===queues.length&&s.count<=t.value:t.kind==='count'?s.count<=t.value:t.kind==='boss'?!queued&&s.boss>0&&!s.other&&s.max*100<=t.value:t.kind==='time'?time>=t.value:s.hp*100<=initial*t.value}
- function capture(s){frames.push({rooted:groups.reduce((n,g)=>n+(g.root>time?g.count:0),0),shots:[...shots.values()],time,phase,queued,bossStart,wave:first+cursor-1,nextCall:cursor<queues.length?call/10:null,hp:s.hp,count:s.count,boss:s.boss,max:s.max,highest:s.highest,kills,leaks,points:snapshot(),fog:clouds.map(c=>[Math.round(c.x),c.y])});shots.clear()}
+ function capture(s){frames.push({stunned:ts.filter(u=>u.stun>time).map(u=>u.i),lives:lives-leaks,rooted:groups.reduce((n,g)=>n+(g.root>time?g.count:0),0),shots:[...shots.values()],time,phase,queued,bossStart,wave:first+cursor-1,nextCall:cursor<queues.length?call/10:null,hp:s.hp,count:s.count,boss:s.boss,max:s.max,highest:s.highest,kills,leaks,points:snapshot(),fog:clouds.map(c=>[Math.round(c.x),c.y])});shots.clear()}
  let shots=new Map();let until=0,prev=-1,changed=false;
  while(true){
- if(queued){
+ if(queued&&leaks<lives){
  if(call===Infinity&&cursor<queues.length&&!groups.length&&queues.slice(0,cursor).every(q=>!q.left))call=(Math.floor(tick/10)+(cfg.autoWave?21:1))*10;
  spawn()
  }
  step=(tick%5||queues.some(q=>q.left&&q.next<Infinity)) ? .1 : .5;
  groups.sort((a,b)=>b.dist-a.dist||a.uid-b.uid);groups.forEach(locate);
  let s=tally();
- while(phase+1<phases.length&&s.count&&trigger(phases[phase+1],s))activate();
- if(!s.count||time>=limit||leaks>=20){status=leaks>=20?'Lives lost':!s.count?(leaks?'Finished with leaks':'Cleared'):bossStart!=null?'Boss timer expired':'Time limit';capture(s);break}
+ while(leaks<lives&&phase+1<phases.length&&s.count&&trigger(phases[phase+1],s))activate();
+ if(!s.count||time>=limit||leaks>=lives){status=leaks>=lives?'Lives lost':!s.count?'Cleared':bossStart!=null?'Boss timer expired':'Time limit';capture(s);break}
  if(time>=ready&&(hunter.mode==='repeat'?time>=hunter.first:hunter.mode==='manual'&&manual.has(time))){
  let caught=0;
  for(let g of groups)if(Math.hypot(g.x-hunter.x,g.y-hunter.y)<hunter.radius){g.root=time+hunter.duration;caught+=g.count}
@@ -460,11 +485,18 @@ function simulate(cfg,progress){
  let speed=g.root>time?0:g.slow>time?g.chilled:g.baseSpeed;
  g.dist=Math.max(segments[g.seg].start,g.dist+step*(speed-g.push));
  if(g.dist>=len||segments[g.seg+1]?.start<=g.dist)changed=true;
- if(g.dist>=len){leaked.hp+=g.hp;leaks+=cnt;if(g.boss)bossLeaks+=cnt;g.count=0}
+ if(g.dist>=len){
+ // The same enemy starts another lap with its remaining HP and effects.
+ if(leaks<lives){
+  leaks++;if(g.boss)bossLeaks++;
+  breaches.push({time:Math.round((time+step)*10)/10,uid:g.uid,wave:g.wave,hp:g.hp});
+ }
+ g.dist=0;g.seg=0;locate(g)
+ }
  }
  groups=groups.filter(g=>g.count);tick+=step===.1?1:5;time=tick/10
  }
- return {hits,damage,perPhase,healed:healing.hp,escaped:leaked.hp,hunter,casts,frames,events,initial,total,status,initialBoss,bossLeaks}
+ return {hits,damage,perPhase,healed:healing.hp,lives,breaches,hunter,casts,frames,events,initial,total,status,initialBoss,bossLeaks}
 }
 function ledger(plans,stats,details=false){
  let previous=new Map(),spent=0,peak=0;
@@ -602,10 +634,11 @@ function effects(id,g,f,next,elapsed,clock,pts,row,label){
  }
  const future=new Map(next?.points.map(p=>[p[6],p])),mobs=[];
  const key='mob'+id,a=atlas[key];
- for(let [x,y,,b,m,hp,uid,t,dir,dist,skull,held,w,chilled] of f.points){
- const q=future.get(uid),moving=q&&dist!==q[9];
+ for(let [x,y,,b,m,hp,uid,t,dir,dist,skull,held,w,chilled,speed] of f.points){
+ const wrap=next&&next.leaks!==f.leaks&&run.breaches.some(hit=>hit.uid===uid&&hit.time>f.time&&hit.time===next.time);
+ const q=wrap?null:future.get(uid),moving=q&&dist!==q[9];
  const pos=onRoute(id,q?dist+(q[9]-dist)*fraction:dist);
- mobs.push({x:pos.x,y:pos.y,b,m,hp,uid,t,dir:pos.dir,moving,skull,held,w,chilled,seg:pos.seg})
+ mobs.push({x:pos.x,y:pos.y,b,m,hp,uid,t,dir:pos.dir,moving,skull,held,w,chilled,speed,seg:pos.seg})
  }
  // Draw each enemy at its interpolated route position, including exact overlaps.
  mobs.sort((a,b)=>(a.uid===pin?2:a.b)-(b.uid===pin?2:b.b));
@@ -624,9 +657,9 @@ function effects(id,g,f,next,elapsed,clock,pts,row,label){
  if(chilled&&iceIcon.naturalWidth)g.drawImage(iceIcon,x+7,h-20,19,19);
  if(held&&rootIcon.naturalWidth)g.drawImage(rootIcon,x-39,h-16,18,20);
  g.fillStyle='#161530';g.fillRect(x-21,h,42,6);g.fillStyle=uid===pin?'#ffda75':b?'#ffa495':'#71f0b4';g.fillRect(x-20,h+1,40*hp,4);
- sprite(g,'skull'+skull,0,x,h-1,.85)
+ sprite(g,'skull'+skull,0,x,h-1,.85);if(b&&hp<.6&&options.bossFlag)label('⚡ <60%',x,h-8,'#ffdc75',12)
  }
- drawRoster(mobs,key,a,clock)
+ visibleMobs=mobs.slice();drawRoster(mobs,key,a,clock)
 }
 const mobSheets=new Map();
 function mobImage(id,m){
@@ -640,13 +673,13 @@ function mobImage(id,m){
 }
 
 </script>
-<script>const simWorker=URL.createObjectURL(new Blob([document.getElementById('tdEngine').textContent,"\n\nfunction optimize(cfg,send){\n const {phases,idx,stats,budget}=cfg,src=phases[idx].layout,keys=src.flatMap((v,i)=>v?[i]:[]);\n if(!keys.length||!phases[0].layout.some(Boolean))return send({issue:'Place towers in the first and selected phases first.'});\n if(keys.some(i=>!stats.levels[src[i].t]))return send({issue:'The selected phase includes a tower locked on this account.'});\n const copy=row=>row.map(v=>v&&{...v});\n const plans=row=>phases.map((p,j)=>j===idx?{...p,layout:row}:p);\n const bill=row=>ledger(plans(row),stats).at(-1).peak;\n const priority=['A','A','B','A','A','B','A','B','B'];\n const set=(v,l)=>{v.lv=l;v.path=v.path.padEnd(Math.floor(l/5),v.path.at(-1)||priority[v.t]).slice(0,Math.floor(l/5))};\n const seen=new Set(),limit=cfg.trials;\n let best,base,tried=0,seed=17417;\n const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);\n const pick=()=>keys[Math.floor(rand()*keys.length)];\n function better(a,b){\n  if(!b)return true;\n  for(const k of ['lost','leaks','hp','time','spent'])if(a[k]!==b[k])return a[k]<b[k];\n  return false\n }\n function test(row,original=false){\n  const spent=bill(row);\n  if(!original&&spent>budget)return;\n  const key=keys.map(i=>row[i].lv+row[i].path).join('/');\n  if(seen.has(key))return;\n  seen.add(key);\n  const r=simulate({...cfg,fast:true,phases:plans(row)});\n  const {time,hp,leaks,kills}=r.frames.at(-1);\n  const result={layout:row,spent,time,hp:hp+r.escaped,leaks,kills,status:r.status,lost:+(r.status==='Lives lost')};\n  if(original)base=result;\n  if(spent<=budget&&better(result,best))best=result;\n  tried++;send({tried,best,base});\n  return r.events.length>idx\n }\n if(!test(src,true))return send({issue:'This phase never activates. Check its trigger or optimize an earlier phase.'});\n const minimal=copy(src),keep=copy(src),future=copy(src);\n for(const i of keys){\n  set(minimal[i],1);\n  for(const [row,j] of [[keep,idx-1],[future,idx+1]]){\n   const v=phases[j]?.layout[i];\n   if(v&&v.t===src[i].t&&v.x===src[i].x)row[i]={...v};\n   else set(row[i],1)\n  }\n }\n // Compare carried-over builds as well as rebuilding at level one.\n const starts=[minimal,keep,future,src].map(row=>({row,cost:bill(row)})).sort((a,b)=>a.cost-b.cost);\n if(starts[0].cost>budget)return send({issue:'No affordable starting build found. Check the budget and other phases.'});\n const floor=starts[0].row;\n function fill(row,mode){\n  const weights=keys.map(i=>mode===0?1:mode===1?[4,4,4,1,6,2,1,6,1][row[i].t]:.1+rand()**3*8);\n  let left=budget-bill(row);\n  // Buy levels in weighted price order. Confirm the full phase ledger before scoring.\n  for(;;){\n   let bestIndex=-1,rank=Infinity,cost;\n   keys.forEach((i,j)=>{\n    const v=row[i],c=price(v.t,v.lv,stats);\n    if(c<=left&&c/weights[j]<rank){rank=c/weights[j];cost=c;bestIndex=i}\n   });\n   if(bestIndex<0)break;\n   const v=row[bestIndex];set(v,v.lv+1);left-=cost\n  }\n  return row\n }\n const even=fill(copy(floor),0),weighted=fill(copy(floor),1);\n const familiar=copy(weighted);\n for(const i of keys){\n  familiar[i].path=src[i].path;\n  set(familiar[i],familiar[i].lv)\n }\n for(const row of [familiar,even,weighted,...starts.map(x=>x.row)])test(row);\n for(let k=0;k<limit*6&&tried<limit;k++){\n  const mode=k%6;\n  const row=copy(mode===0||mode===3?floor:best.layout);\n  if(k%12===8){\n   const v=row[pick()];set(v,Math.max(1,v.lv-1-Math.floor(rand()*5)))\n  }else if(mode===0||mode===3||mode===2){\n   if(mode===2){const v=row[pick()];set(v,Math.max(1,v.lv-1-Math.floor(rand()*5)))}\n   fill(row,2)\n  }\n  if(mode!==2){\n   const candidates=keys.filter(i=>row[i].path.length);\n   if(candidates.length){\n    const count=mode===3?candidates.length:1;\n    for(let j=0;j<count;j++){\n     const v=row[candidates[count===1?Math.floor(rand()*candidates.length):j]];\n     const pos=mode===1?0:Math.floor(rand()*v.path.length);\n     if(mode===3||mode===5)v.path=(rand()<.5?'A':'B').repeat(v.path.length);\n     else v.path=v.path.slice(0,pos)+(v.path[pos]==='A'?'B':'A')+v.path.slice(pos+1)\n    }\n   }\n  }\n  test(row)\n }\n send({done:true,best,base,tried})\n}\n\nonmessage=e=>{\n try{if(e.data.upgrades)return optimize(e.data,m=>postMessage(m));\n let run=simulate({...e.data,packed:true},progress=>postMessage({progress}));postMessage({run},run.frames.map(f=>f.points.buffer))}\n catch(e){postMessage({error:e.message})}\n}\r\n"],{type:"text/javascript"}));</script>
+<script>const simWorker=URL.createObjectURL(new Blob([document.getElementById('tdEngine').textContent,"\n\nfunction optimize(cfg,send){\n const {phases,idx,stats,budget}=cfg,src=phases[idx].layout,keys=src.flatMap((v,i)=>v?[i]:[]);\n if(!keys.length||!phases[0].layout.some(Boolean))return send({issue:'Place towers in the first and selected phases first.'});\n if(keys.some(i=>!stats.levels[src[i].t]))return send({issue:'The selected phase includes a tower locked on this account.'});\n const copy=row=>row.map(v=>v&&{...v});\n const plans=row=>phases.map((p,j)=>j===idx?{...p,layout:row}:p);\n const bill=row=>ledger(plans(row),stats).at(-1).peak;\n const priority=['A','A','B','A','A','B','A','B','B'];\n const set=(v,l)=>{v.lv=l;v.path=v.path.padEnd(Math.floor(l/5),v.path.at(-1)||priority[v.t]).slice(0,Math.floor(l/5))};\n const seen=new Set(),limit=cfg.trials;\n let best,base,tried=0,seed=17417;\n const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);\n const pick=()=>keys[Math.floor(rand()*keys.length)];\n function better(a,b){\n  if(!b)return true;\n  for(const k of ['lost','leaks','hp','time','spent'])if(a[k]!==b[k])return a[k]<b[k];\n  return false\n }\n function test(row,original=false){\n  const spent=bill(row);\n  if(!original&&spent>budget)return;\n  const key=keys.map(i=>row[i].lv+row[i].path).join('/');\n  if(seen.has(key))return;\n  seen.add(key);\n  const r=simulate({...cfg,fast:true,phases:plans(row)});\n  const {time,hp,leaks,kills}=r.frames.at(-1);\n  const result={layout:row,spent,time,hp,leaks,kills,status:r.status,lost:+(r.status==='Lives lost')};\n  if(original)base=result;\n  if(spent<=budget&&better(result,best))best=result;\n  tried++;send({tried,best,base});\n  return r.events.length>idx\n }\n if(!test(src,true))return send({issue:'This phase never activates. Check its trigger or optimize an earlier phase.'});\n const minimal=copy(src),keep=copy(src),future=copy(src);\n for(const i of keys){\n  set(minimal[i],1);\n  for(const [row,j] of [[keep,idx-1],[future,idx+1]]){\n   const v=phases[j]?.layout[i];\n   if(v&&v.t===src[i].t&&v.x===src[i].x)row[i]={...v};\n   else set(row[i],1)\n  }\n }\n // Compare carried-over builds as well as rebuilding at level one.\n const starts=[minimal,keep,future,src].map(row=>({row,cost:bill(row)})).sort((a,b)=>a.cost-b.cost);\n if(starts[0].cost>budget)return send({issue:'No affordable starting build found. Check the budget and other phases.'});\n const floor=starts[0].row;\n function fill(row,mode){\n  const weights=keys.map(i=>mode===0?1:mode===1?[4,4,4,1,6,2,1,6,1][row[i].t]:.1+rand()**3*8);\n  let left=budget-bill(row);\n  // Buy levels in weighted price order. Confirm the full phase ledger before scoring.\n  for(;;){\n   let bestIndex=-1,rank=Infinity,cost;\n   keys.forEach((i,j)=>{\n    const v=row[i],c=price(v.t,v.lv,stats);\n    if(c<=left&&c/weights[j]<rank){rank=c/weights[j];cost=c;bestIndex=i}\n   });\n   if(bestIndex<0)break;\n   const v=row[bestIndex];set(v,v.lv+1);left-=cost\n  }\n  return row\n }\n const even=fill(copy(floor),0),weighted=fill(copy(floor),1);\n const familiar=copy(weighted);\n for(const i of keys){\n  familiar[i].path=src[i].path;\n  set(familiar[i],familiar[i].lv)\n }\n for(const row of [familiar,even,weighted,...starts.map(x=>x.row)])test(row);\n for(let k=0;k<limit*6&&tried<limit;k++){\n  const mode=k%6;\n  const row=copy(mode===0||mode===3?floor:best.layout);\n  if(k%12===8){\n   const v=row[pick()];set(v,Math.max(1,v.lv-1-Math.floor(rand()*5)))\n  }else if(mode===0||mode===3||mode===2){\n   if(mode===2){const v=row[pick()];set(v,Math.max(1,v.lv-1-Math.floor(rand()*5)))}\n   fill(row,2)\n  }\n  if(mode!==2){\n   const candidates=keys.filter(i=>row[i].path.length);\n   if(candidates.length){\n    const count=mode===3?candidates.length:1;\n    for(let j=0;j<count;j++){\n     const v=row[candidates[count===1?Math.floor(rand()*candidates.length):j]];\n     const pos=mode===1?0:Math.floor(rand()*v.path.length);\n     if(mode===3||mode===5)v.path=(rand()<.5?'A':'B').repeat(v.path.length);\n     else v.path=v.path.slice(0,pos)+(v.path[pos]==='A'?'B':'A')+v.path.slice(pos+1)\n    }\n   }\n  }\n  test(row)\n }\n send({done:true,best,base,tried})\n}\n\nonmessage=e=>{\n try{if(e.data.upgrades)return optimize(e.data,m=>postMessage(m));\n let run=simulate({...e.data,packed:true},progress=>postMessage({progress}));postMessage({run},run.frames.map(f=>f.points.buffer))}\n catch(e){postMessage({error:e.message})}\n}\r\n"],{type:"text/javascript"}));</script>
 <script>'use strict';
 const $=s=>document.getElementById(s),canvas=$('game'),ctx=canvas.getContext('2d');
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),clone=structuredClone;
 const safe=(key,other)=>{try{return JSON.parse(localStorage.getItem('tdlab:'+key))??other}catch{return other}};
 const store=(k,v)=>{try{localStorage.setItem('tdlab:'+k,JSON.stringify(v))}catch{notice('Browser storage unavailable. Export the plan to keep your changes.')}};
-const demo={carbonLevel:52,levels:[170,170,200,210,220,220,220,220,120],records:Array(8).fill(0),lumi:true,start:9000,roast:70};
+const demo={lives:20,carbonLevel:52,levels:[170,170,200,210,220,220,220,220,120],records:Array(8).fill(0),lumi:true,start:9000,roast:70};
 let imported=safe('stats',null),customStats=safe('statOverrides',null),stats={...(imported||demo),...customStats},id=safe('map',5),pts,phases,idx=0,selected=-1,tool=-1,template,hover=-1,drag=null,historyStack=[],worker,run,elapsed=0,playing=false,frame,raf,lastTick,noticeTimer;
 const time=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s%60)].map(x=>('0'+x).slice(-2)).join(':')+(Math.floor(s*10)%10?'.'+Math.floor(s*10)%10:'');
 const fmt=n=>{let k=Math.max(0,Math.floor(Math.log10(n||1)/3));return k>5?n.toExponential(2):+(n/1000**k).toFixed(3)+['','K','M','B','T','Q'][k]};
@@ -758,10 +791,11 @@ function loadMap(n){
  $('waveMode').value=plan?.waveMode==='fast'?'fast':'auto';
  $('first').value=plan?.first??(id===5?221:1);$('last').value=plan?.last??(id===5?230:10);
  expandSingleWave();
- idx=0;selected=tool=hover=-1;historyStack=[];template=null;
+ idx=0;selected=tool=hover=-1;historyStack=[];redoStack=[];template=null;
  $('preset').textContent='Tower presets';render()
 }
-function checkpoint(){historyStack.push({phases:clone(phases),idx,waveMode:$('waveMode').value,hunter:clone(hunter),first:$('first').value,last:$('last').value});if(historyStack.length>40)historyStack.shift()}
+function snapshotPlan(){return {phases:clone(phases),idx,waveMode:$('waveMode').value,hunter:clone(hunter),first:$('first').value,last:$('last').value}}
+function checkpoint(){redoStack=[];historyStack.push(snapshotPlan());if(historyStack.length>40)historyStack.shift()}
 function mutate(fn){if(run||worker)stop();checkpoint();fn();save();render()}
 function switchPhase(n){stop();idx=n;selected=tool=-1;render()}
 const descriptions=p=>({start:'At the start',clean:'All spawned · Colors cleared',boss60:'Bosses only · Each < 60%',bossT:'Bosses < 60% · ≤ '+p.value+'T',enemy:'Each enemy HP < '+p.value+'%',boss:'Bosses only · each ≤ '+p.value+'%',finalCount:'Last wave called · Enemies ≤ '+p.value,count:'Enemies left ≤ '+p.value,time:'After '+time(p.value),hp:'Total HP ≤ '+p.value+'%'})[p.kind];
@@ -822,9 +856,9 @@ function phaseUI(){
  $('importPreset').disabled=!!worker;
  $('exportPreset').disabled=!phases.some(p=>p.layout.some(Boolean));
  let live=!!(run||worker),p=phases[idx];
- $('phases').innerHTML=phases.map((v,j)=>'<button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+descriptions(v)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div><em>›</em></button>').join('');
+ $('phases').innerHTML=phases.map((v,j)=>'<button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+phaseTitle(v)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div><em>›</em></button>').join('');
  Array.from($('phases').children).forEach((b,j)=>b.onclick=()=>{if(run&&run.events[j]){pause();seek(run.events[j].time)}else switchPhase(j)});
- $('add').disabled=live||phases.length>=12;$('undo').disabled=live||!historyStack.length;$('del').disabled=live||!idx;$('clear').disabled=live;
+ phaseControls(live);$('add').disabled=live||phases.length>=12;$('undo').disabled=live||!historyStack.length;$('redo').disabled=live||!redoStack.length;$('del').disabled=live||!idx;$('clear').disabled=live;
  $('trigger').innerHTML=run?'<span id=nextSwitch></span>':live?'Calculating switches…':idx===0?'Add a phase to copy this layout and set a trigger.':'Switch from the previous layout when<div class=row><select aria-label="Trigger condition" id=kind><option value=clean>All spawned · colors cleared</option><option value=boss60>Bosses only · each &lt; 60%</option><option value=bossT>Bosses &lt; 60% · total HP (T) ≤</option><option value=enemy>Each enemy HP % &lt;</option><option value=count>Enemies left ≤</option><option value=finalCount>After last call · enemies ≤</option><option value=boss>Each boss HP % ≤</option><option value=hp>Total HP % ≤</option><option value=time>Elapsed seconds ≥</option></select><input id=threshold type=number aria-label="Threshold"></div>'+(p.kind==='enemy'?'Switches automatically when every surviving enemy, including bosses, is below this percentage.':p.kind==='boss'?'After all non-boss enemies are gone.':'');
  if(idx&&!live){
  $('threshold').hidden=['clean','boss60'].includes(p.kind);
@@ -834,7 +868,8 @@ function phaseUI(){
  }
 }
 $('add').onclick=()=>mutate(()=>{phases.splice(idx+1,0,phase('enemy',60,clone(phases[idx].layout)));idx++;selected=tool=-1});
-$('undo').onclick=()=>{let old=historyStack.pop();if(old){phases=old.phases;idx=old.idx;hunter=old.hunter;$('waveMode').value=old.waveMode;$('first').value=old.first;$('last').value=old.last;selected=tool=-1;save();render()}};
+$('undo').onclick=()=>travel(historyStack,redoStack);
+$('redo').onclick=()=>travel(redoStack,historyStack);
 $('clear').textContent='Clear';$('clear').onclick=()=>mutate(()=>{phases[idx].layout.fill(null);selected=-1});
 $('del').onclick=()=>mutate(()=>{phases.splice(idx,1);idx--;selected=-1});
 const pointText=x=>x.toLocaleString('en-US');
@@ -1200,8 +1235,8 @@ function openSearch(){
    if(v.lv!==old.lv||v.path!==old.path)changes.push([names[v.t],position(i,best.layout)+', '+pts[i].y,old.lv+' '+old.path,v.lv+' '+v.path]);
   });
   const summary=r=>[r.status,time(r.time),r.leaks,fmt(r.hp),pointText(r.spent)];
-  box.innerHTML='<div style="overflow:auto">'+grid(['Build','Result','Time','Leaks','HP left¹','Points'],[['Current',...summary(base)],['Best tested',...summary(best)]])+'</div>'+
-  '<p>¹ Includes escaped HP. '+(base.spent>+wallet.value?'Current plan exceeds the budget. ':'')+pointText(+wallet.value-best.spent)+' points left.</p>'+
+  box.innerHTML='<div style="overflow:auto">'+grid(['Build','Result','Time','Leaks','HP left','Points'],[['Current',...summary(base)],['Best tested',...summary(best)]])+'</div>'+
+  '<p>'+(base.spent>+wallet.value?'Current plan exceeds the budget. ':'')+pointText(+wallet.value-best.spent)+' points left.</p>'+
   (changes.length?'<button id=applyBuild class=primary>Apply changes · Phase '+(idx+1)+'</button><p>Undo restores the original build.</p><div style="overflow:auto">'+grid(['Tower','X, Y','Current','Proposed'],changes)+'</div>':'<p>Your current build is the best found so far.</p>');
   if(changes.length)$('applyBuild').onclick=()=>{
    cancelSearch();$('dialog').close();
@@ -1284,7 +1319,7 @@ function fillInspector(){
  '<div class="tools buildFields"><label>Level<input id=level type=number min=1 max='+levelLimit(v.t,stats)+' value='+v.lv+'></label><label>Build preset<select id=build><option value="" disabled>Custom</option><option>All A</option><option>All B</option>'+(v.t===5?'<option>AABBBBB</option>':v.t===4?'<option>BBBBAA</option>':v.t===7?'<option>AAABBB</option>':'')+'</select></label></div>'+
  '<div class=traits>'+[...v.path].map((c,j)=>'<button class='+c.toLowerCase()+' data-j='+j+'>'+c+(stats.lumi&&j===0?'²':'')+'</button>').join('')+'</div><p>A · '+traits[v.t][0]+'<br>B · '+traits[v.t][1]+'</p>'+
  '<div class=attributes><div>Reach<b>'+u.r+' px</b></div><div>Cooldown<b>'+(v.t===5?'Passive':(Math.floor(u.cd*100)/100).toFixed(2)+' s')+'</b></div><div>Effective A / B<b>'+u.A+' / '+u.B+'</b></div><div>'+(v.t===5?'Speed / damage<b>+'+25*u.A+'% / +'+15*u.B+'%':'Crit chance<b>'+Math.round(u.crit*100)+'%')+'</b></div></div>'+
- towerPrices(v)+(selected>=0?'<div class=row><button id=copy>Copy build</button><button id=erase>Remove</button></div>':'<p>Click green sections to place copies. Esc cancels.</p>');
+ towerPrices(v)+(selected>=0?'<div class=row><button id=copy>Copy build</button><button id=forward>Apply to later phases</button><button id=erase>Remove</button></div>':'<p>Click green sections to place copies. Esc cancels.</p>');
  const preset=$('build');
  preset.options[0].textContent=v.path?'Custom':'No traits yet';
  preset.value=/^A+$/.test(v.path)?'All A':/^B+$/.test(v.path)?'All B':Array.from(preset.options).some(o=>o.value===v.path)?v.path:'';
@@ -1293,7 +1328,7 @@ function fillInspector(){
  $('level').onchange=()=>change(()=>{const max=levelLimit(v.t,stats);if(+$('level').value>max)notice('Higher prices exceed the exact point range.');v.lv=number('level',1,max);v.path=v.path.padEnd(Math.floor(v.lv/5),'A').slice(0,Math.floor(v.lv/5))});
  $('build').onchange=e=>change(()=>{let a=e.target.value;if(!a)return;if(a.startsWith('All'))v.path=a.at(-1).repeat(Math.floor(v.lv/5));else{v.path=a;v.lv=v.path.length*5}});
  div.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>change(()=>{let j=+b.dataset.j;v.path=v.path.slice(0,j)+(v.path[j]==='A'?'B':'A')+v.path.slice(j+1)}));
- if(selected>=0){$('copy').onclick=()=>{template=clone(v);delete template.x;tool=v.t;selected=-1;render()};$('erase').onclick=()=>mutate(()=>{p.layout[selected]=null;selected=-1})}
+ if(selected>=0){$('forward').disabled=idx===phases.length-1;$('forward').onclick=forwardBuild;$('copy').parentElement.style.flexWrap='wrap';$('copy').onclick=()=>{clipboard=clone(v);template=clone(v);delete template.x;tool=v.t;selected=-1;render()};$('erase').onclick=()=>mutate(()=>{p.layout[selected]=null;selected=-1})}
 }
 $('waveMode').onchange=()=>{stop();save();render()};
 function expandSingleWave(){
@@ -1305,7 +1340,7 @@ function render(){ghost=null;
  $('more').textContent=customStats?'Tools •':'Tools';
  $('more').title=customStats?'Custom stats active':'Edit stats and tools';
  $('profile').textContent=customStats?(imported?'IT':'Demo')+' · Custom stats':imported?'IT loaded · Slow Roast '+stats.roast+' · '+stats.start.toLocaleString()+'s start':'Demo stats · Import your JSON';
- $('sceneTitle').textContent=titles[id];$('record').textContent=stats.records[id]?'Best '+stats.records[id]:'';
+ $('lifeBadge').textContent='Totem '+maxLives(stats)+' HP';$('lifeBadge').hidden=!!run;$('sceneTitle').textContent=titles[id];$('record').textContent=stats.records[id]?'Best '+stats.records[id]:'';
  renderPalette();
  $('preset').disabled=!!worker;phaseUI();inspector();update();draw()
 }
@@ -1313,7 +1348,7 @@ function renderPalette(){
  const left=$('palette').scrollLeft;
  const count=phases[idx].layout.filter(Boolean).length;
  $('palette').innerHTML=names.map((n,t)=>'<button aria-pressed="'+(tool===t)+'" class="'+(tool===t?'on':'')+'" title="'+n+' · '+(stats.levels[t]?pointText(placement(t,count))+' points to place at Lv 1':'Locked')+'">'+icons(t)+'<span>'+short[t]+'</span><b class=priceTag'+(stats.levels[t]?' data-cost="'+placement(t,count)+'"':'')+'>'+(stats.levels[t]?fmt(placement(t,count))+' pts':'Locked')+'</b></button>').join('');
- Array.from($('palette').children).forEach((b,t)=>{b.disabled=!stats.levels[t];b.onclick=()=>selectTool(t)});$('palette').scrollLeft=left;
+ Array.from($('palette').children).forEach((b,t)=>{b.disabled=!stats.levels[t];b.onclick=()=>selectTool(t);b.draggable=!b.disabled;b.ondragstart=e=>{if(run||worker)return e.preventDefault();e.dataTransfer.setData('text/plain',nDrag+t);paletteDrag=t;e.dataTransfer.effectAllowed='copy'};b.ondragend=endPaletteDrag});$('palette').scrollLeft=left;
 }
 
 let motionTime=0,view={},background,ghost=null,nextFrame=null;
@@ -1467,6 +1502,7 @@ function draw(){
  if(v.i!==focus&&$('ranges').value!=='all')continue;
  g.beginPath();g.arc(v.x,v.y-22,v.r,0,7);g.fillStyle=v.i===focus?'#77edff23':'#7ceace09';g.fill();g.strokeStyle=v.i===focus?'#83ffeb':'#84e3ef46';g.lineWidth=2;g.stroke()
  }
+ paintGuides(g,layout);
  trackShots(frame,nextFrame,elapsed,motionTime,layout);
  pts.forEach(({x,y},i)=>{
  x=position(i,layout);let t=layout[i],sel=i===selected||i===hover;
@@ -1477,8 +1513,8 @@ function draw(){
  });
  if(hunter.mode!=='off'){
  let {x,y,radius}=hunter;
- if(placing||(!run&&$('ranges').value!=='off')){
- g.beginPath();g.arc(x,y-24,radius,0,7);g.strokeStyle='#ffce6e';g.fillStyle='#ffce6e0c';g.fill();g.stroke()
+ if(placing||options.root||(!run&&$('ranges').value!=='off')){
+ g.beginPath();g.arc(x,y-24,radius,0,7);g.strokeStyle=options.root?'#c59afb':'#ffce6e';g.fillStyle=options.root?'#b579ff15':'#ffce6e0c';g.fill();g.stroke()
  }
  if(hunterBody.naturalWidth)g.drawImage(hunterBody,10,10,34,66,x-17,y-66,34,66);
  label('Hunter ▾',x,y-73,'#ffdf95',11)
@@ -1519,7 +1555,7 @@ canvas.onpointermove=e=>{
  ghost=!run&&!worker&&i<0&&(tool>=0||row[drag])?target(e):null;
  hover=i;draw();
  let v=row[i],tip=$('tip');tip.style.display=v||ghost?'block':'none';
- if(v||ghost){tip.textContent=v?names[v.t]+' · Lv '+v.lv+' '+v.path:ghost.ok?'Place at X '+ghost.x:'Blocked position';tip.style.left=clamp(canvas.offsetLeft+e.offsetX+12,viewport.scrollLeft,viewport.scrollLeft+Math.max(0,viewport.clientWidth-tip.offsetWidth))+'px';tip.style.top=Math.max(viewport.scrollTop,canvas.offsetTop+e.offsetY-48)+'px'}
+ if(v||ghost){tip.textContent=v?towerTip(i):ghost.ok?'Place at X '+ghost.x:'Blocked position';tip.style.left=clamp(canvas.offsetLeft+e.offsetX+12,viewport.scrollLeft,viewport.scrollLeft+Math.max(0,viewport.clientWidth-tip.offsetWidth))+'px';tip.style.top=Math.max(viewport.scrollTop,canvas.offsetTop+e.offsetY-48)+'px'}
 };
 canvas.onpointerleave=()=>{hover=-1;ghost=null;$('tip').style.display='none';draw()};
 canvas.onpointercancel=()=>{pan=null;canvas.classList.remove('panning');drag=ghost=null;draw()};
@@ -1530,6 +1566,7 @@ canvas.onpointerup=e=>{
  if(placing&&e.button===0){drag=null;placeHunter(e);return}
  if(drag===null||e.button!==0)return;
  let i=hit(e),a=drag,row=phases[idx].layout,d=target(e);drag=ghost=null;$('tip').style.display='none';
+ if(run&&pickEnemy(e,i))return;
  if(!viewer.open&&i<0&&a<0&&tool<0&&selected<0&&!worker){openMap();return}
  if(run||worker){selected=i;tool=-1;inspector();draw();return}
  if(a!==i&&row[a]&&row[i])mutate(()=>{let x=position(i,row),z=position(a,row);[row[a],row[i]]=[{...row[i],x:z},{...row[a],x}];selected=i;tool=-1});
@@ -1565,10 +1602,10 @@ function switchReport(){
 }
 function update(){
  $('optimize').disabled=!!worker||!phases[idx].layout.some(Boolean);
- $("roster").hidden=!frame;hunterBar();liveStats();
+ $("roster").hidden=!frame;updateReplayTools();hunterBar();liveStats();
  let ws=waveRows(),hp=frame?.hp??ws.reduce((s,w)=>s+w.total,0),count=frame?.count??ws.reduce((s,w)=>s+w.count,0);
  let end=run?.frames.at(-1).time||0,done=run&&elapsed>=end;
- $('metrics').innerHTML=[[frame?.queued?'Active · queued':'Enemies',frame?.queued?(count-frame.queued)+' · '+frame.queued:count],['Remaining HP',fmt(hp)],['DPS · 10s',liveDps()],['Boss HP · highest',frame?.boss?(frame.max*100).toFixed(1)+'%':frame?'—':ws.some(w=>w.boss)?'100%':'—'],['Leaks',frame?.leaks??0]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
+ $('metrics').innerHTML=[[frame?.queued?'Active · queued':'Enemies',frame?.queued?(count-frame.queued)+' · '+frame.queued:count],['Remaining HP',fmt(hp)],['DPS · 10s',liveDps()],['Boss HP · highest',frame?.boss?(frame.max*100).toFixed(1)+'%':frame?'—':ws.some(w=>w.boss)?'100%':'—'],['Totem HP',lifeText()]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
  if(frame&&$('nextSwitch')){
  let next=phases[idx+1],hint='Phase '+(idx+1)+' active';
  if(next){
@@ -1607,10 +1644,13 @@ function seek(t){
 }
 function tick(now){
  if(!playing)return;let dt=Math.min(250,now-lastTick);lastTick=now;
- motionTime+=dt/1000;seek(elapsed+dt*parseInt($('speed').value)/1000);
+ motionTime+=dt/1000;const dest=elapsed+dt*parseInt($('speed').value)/1000;
+ const mark=pauseMarks.find(m=>m.time>elapsed&&m.time<=dest&&options[m.key]);
+ if(mark){pause();seek(mark.time);$('replayNote').textContent='Paused · '+mark.name;return}
+ seek(dest);
  if(elapsed>=run.frames.at(-1).time)pause();else raf=requestAnimationFrame(tick)
 }
-function play(){if(playing)return pause();if(!run)return start();if(elapsed>=run.frames.at(-1).time)seek(0);playing=true;lastTick=performance.now();$('play').textContent='Ⅱ';raf=requestAnimationFrame(tick)}
+function play(){if(playing)return pause();$('replayNote').textContent='';if(!run)return start();if(elapsed>=run.frames.at(-1).time)seek(0);playing=true;lastTick=performance.now();$('play').textContent='Ⅱ';raf=requestAnimationFrame(tick)}
 function start(resume={}){
  placing=false;
  if(worker){stop();render();return}
@@ -1619,7 +1659,7 @@ function start(resume={}){
  stop();idx=0;selected=tool=-1;worker=new Worker(simWorker);$('run').textContent='Cancel';render();
  worker.onmessage=({data})=>{
  if(data.error){stop();render();notice(data.error);return}
- if(data.run){run=data.run;run.calls=resume.calls||{};worker.terminate();worker=null;$('run').textContent='▶  Simulate';seek(resume.at||0);selected=resume.selection??-1;render();if(resume.wasPlaying!==false&&elapsed<run.frames.at(-1).time)play()}
+ if(data.run){run=data.run;registerRun(run,resume);run.calls=resume.calls||{};worker.terminate();worker=null;$('run').textContent='▶  Simulate';seek(resume.at||0);selected=resume.selection??-1;render();if(resume.at==null&&options.boss&&pauseMarks.some(m=>m.key==='boss'&&m.time===0))$('replayNote').textContent='Paused · Boss wave';else if(resume.wasPlaying!==false&&elapsed<run.frames.at(-1).time)play()}
  else $('state').textContent='Simulating · '+Math.round(data.progress*100)+'%'
  };
  worker.onerror=()=>{stop();render();notice('Could not start simulation. Reload and check that your browser allows web workers.')};
@@ -1659,10 +1699,10 @@ function damageReport(){
 }
 $('events').onclick=()=>{
  pause();let f=run.frames.at(-1);
- modal(run.status+' · '+time(f.time),'<p>'+f.kills+' defeated · '+f.leaks+' leaked · '+fmt(f.hp)+' HP left</p>'+
+ modal(run.status+' · '+time(f.time),runSummary()+'<p>'+f.kills+' defeated · '+f.leaks+' leaks · '+fmt(f.hp)+' HP left</p>'+
  (run.hunter.mode==='off'?'':'<p>Stop Right There · '+run.casts.length+' casts · '+run.casts.filter(c=>!c.caught).length+' missed</p>')+
  '<div style="overflow:auto">'+grid(['Phase','Trigger','Activated','HP at start','Damage'],phases.map((p,i)=>{let a=run.events[i];return [i+1,descriptions(p),a?time(a.time):'Unreached',a?fmt(a.hp):'—',a?fmt(run.perPhase[i]):'—']}))+'</div>'+
- switchReport()+damageReport()+'<p>Full simulated run. Phase totals count damage when it lands. Times and damage are estimates.</p>')
+ switchReport()+damageReport()+towerBreakdown()+'<p>Full simulated run. Phase totals count damage when it lands. Times and damage are estimates.</p>')
 };
 $('importBtn').onclick=()=>{
  modal('Import Idleon Toolbox','<p>Paste a full IT export or choose a JSON or TXT file. Only the relevant stats are saved in this browser. Your raw save stays on this device.</p><input type=file accept=".txt,.json" id=file><textarea id=paste placeholder="Paste JSON here" spellcheck=false></textarea><p id=msg class=warn></p><div class=row><button class=primary id=load>Load stats</button><button id=forget>Use demo stats</button></div>');
@@ -1681,7 +1721,7 @@ $('more').onclick=()=>{
  '<div class=statGrid>'+names.map((n,i)=>'<label>'+icons(i)+n+levelInput('construction'+i,stats.levels[i])+'</label>').join('')+'</div>'+
  '<h3>Carbon · Wizard Maximizer</h3><div class="row" id=atomRow><label>Atom level<input type=number id=carbonLevel min=0 max=999999 step=1 placeholder="Unknown" value="'+(stats.carbonLevel??'')+'"></label><div><strong id=carbonCap></strong><div id=carbonDamage></div></div></div>'+
  '<p>Each Atom level raises the Construction cap by 2. Damage depends on actual tower levels, so adjust those above to test higher levels.</p>'+
- '<h3>Wizard bonuses</h3><label><input type=checkbox id=doubleTrait '+(stats.lumi?'checked':'')+'>Menagerie · Double the first trait</label>'+
+ '<h3>Totem health</h3><label>Starting HP <input type=number id=lifeCount min=1 max=20 required step=1 value="'+maxLives(stats)+'"></label><p>Base 5 · Gaming bonuses +5 and +10. Each leak costs 1 HP. The enemy returns with its remaining health.</p><h3>Wizard bonuses</h3><label><input type=checkbox id=doubleTrait '+(stats.lumi?'checked':'')+'>Menagerie · Double the first trait</label>'+
  '<div class=statsPair style="margin-top:10px"><label>Equinox · Slow Roast Wiz (%/s)'+levelInput('roastRate',stats.roast)+'</label><label>Menagerie bonus level'+levelInput('menaLvl',stats.start/600)+'</label></div>'+
  '<p id=roastInfo></p><h3>Starting points · '+titles[id]+' · Wave '+first+'</h3>'+
  '<div class=row><input aria-label="Starting points" type=number min=0 step=1 max=9007199254740991 id=statPoints placeholder="'+pointText(estimate)+' estimated" value="'+(safe(key,null)??'')+'"><button style="flex:none" type=button id=autoPoints>Use estimate</button></div>'+
@@ -1693,7 +1733,7 @@ $('more').onclick=()=>{
  const form=$('statForm'),fields=names.map((_,i)=>$('construction'+i));
  const atom=$('carbonLevel');
  atom.required=base.carbonLevel!=null;
- const readStats=()=>({carbonLevel:atom.value===''?null:atom.valueAsNumber,levels:fields.map(el=>el.valueAsNumber),lumi:$('doubleTrait').checked,roast:$('roastRate').valueAsNumber,start:$('menaLvl').valueAsNumber*600});
+ const readStats=()=>({lives:$('lifeCount').valueAsNumber,carbonLevel:atom.value===''?null:atom.valueAsNumber,levels:fields.map(el=>el.valueAsNumber),lumi:$('doubleTrait').checked,roast:$('roastRate').valueAsNumber,start:$('menaLvl').valueAsNumber*600});
  function refreshStats(){
   const v=readStats();
   atom.classList.toggle('changed',v.carbonLevel!==(base.carbonLevel??null));
@@ -1709,12 +1749,12 @@ $('more').onclick=()=>{
  $('resetStats').onclick=()=>{
   atom.value=base.carbonLevel??'';
   fields.forEach((el,i)=>el.value=base.levels[i]);$('doubleTrait').checked=base.lumi;
-  $('roastRate').value=base.roast;$('menaLvl').value=base.start/600;$('statPoints').value='';refreshStats()
+  $('lifeCount').value=maxLives(base);$('roastRate').value=base.roast;$('menaLvl').value=base.start/600;$('statPoints').value='';refreshStats()
  };
  form.onsubmit=e=>{
   e.preventDefault();
   const v=readStats(),budget=$('statPoints').value===''?null:$('statPoints').valueAsNumber;
-  const different=v.carbonLevel!==(base.carbonLevel??null)||v.levels.some((n,i)=>n!==base.levels[i])||v.lumi!==base.lumi||v.start!==base.start||v.roast!==base.roast;
+  const different=v.lives!==maxLives(base)||v.carbonLevel!==(base.carbonLevel??null)||v.levels.some((n,i)=>n!==base.levels[i])||v.lumi!==base.lumi||v.start!==base.start||v.roast!==base.roast;
   stop();customStats=different?v:null;stats={...base,...customStats};
   store('statOverrides',customStats);store(key,budget);
   placing=false;tool=selected=-1;template=null;$('dialog').close();render();
@@ -1730,7 +1770,7 @@ function presetData(){
  const {level,mode,cd,first,lane,x,times}=hunter;
  return {version:2,id,waveMode:$('waveMode').value,scene:id===2?69:undefined,first:+$('first').value,last:+$('last').value,
  hunter:{level,mode,cd,first,lane,x,times},
- phases:phases.map(({kind,value,layout})=>({kind,value,layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
+ phases:phases.map(({kind,value,layout,name})=>({kind,value,name:phaseName(name),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
 }
 function exportPreset(){
  const data=presetData();
@@ -1749,7 +1789,7 @@ function readPreset(text){
  if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy','finalCount','clean','boss60','bossT'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
  let coords=slots(v.id);if(v.phases.some(p=>p.layout.some((t,i)=>t&&!legal(v.id,coords,p.layout,i,t.x??coords[i].x))))throw Error();
 
- v.phases=v.phases.map(({kind,value,layout})=>({kind,value,layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
+ v.phases=v.phases.map(({kind,value,layout,name})=>({kind,value,name:phaseName(name),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
  v.hunter=hunterConfig(v.id,stats,v.hunter);
  return v
 }
@@ -1772,14 +1812,14 @@ $('planfile').onchange=async e=>{
   }
  }catch{notice('Invalid preset. Choose a Tower Defense Lab preset or layout JSON file.')}
 };
-$('assume').onclick=()=>modal('How the simulator works','<p>Changing From wave selects Automatic through the next boss. Set Through to choose a custom range. Each wave starts with one enemy and has its own 0.1-second spawn timer. Earliest possible calls the next wave each second. Automatic waits for the countdown. Boss waves block further calls until cleared. Time starts with the first spawn. Remaining HP and phase checks include queued enemies. Map platforms, route order, base HP, trait values and cooldowns are based on Idleon game data. Tower centers need 30 px at edges, 80 px at entry and exit, 60 px around portal centers and 61 px between towers on one platform. Snapping uses 62 px. Visual effects sample attacks during fast playback. The budget applies to searches. Manual builds can exceed it.</p><p>Phases run in order and rebuild instantly. Each new phase is an independent copy. Boss HP checks the healthiest remaining boss after other waves die. The final boss timer expires after 10,000 seconds. Enter a starting wave to run through the next boss automatically. Non-boss tests use the same time horizon without additional spawns.</p><p>Combat is an estimate. Enemies have individual HP and positions. Enemies on the same spot overlap. The health bar shows the top enemy. Expand Individual enemies to track one. Speed, Kraken knockback, stun, attack timing, and area damage are approximated. Poison ticks resolve on half-second simulation steps. Crit damage is averaged. Split, shield and forward movement effects are not simulated. Stop Right There uses a fixed Hunter position and individual enemy locations. Other player skills are omitted. Runs assume 20 lives.</p><p>Use the DPS check in Tools to compare a real clip. The simulator never controls the game.</p>');
+$('assume').onclick=()=>modal('How the simulator works','<p>Changing From wave selects Automatic through the next boss. Set Through to choose a custom range. Each wave starts with one enemy and has its own 0.1-second spawn timer. Earliest possible calls the next wave each second. Automatic waits for the countdown. Boss waves block further calls until cleared. Time starts with the first spawn. Remaining HP and phase checks include queued enemies. Map platforms, route order, base HP, trait values and cooldowns are based on Idleon game data. Tower centers need 30 px at edges, 80 px at entry and exit, 60 px around portal centers and 61 px between towers on one platform. Snapping uses 62 px. Visual effects sample attacks during fast playback. The budget applies to searches. Manual builds can exceed it.</p><p>Phases run in order and rebuild instantly. Each new phase is an independent copy. Boss HP checks the healthiest remaining boss after other waves die. The final boss timer expires after 10,000 seconds. Enter a starting wave to run through the next boss automatically. Non-boss tests use the same time horizon without additional spawns.</p><p>Combat is an estimate. Enemies have individual HP and positions. Enemies on the same spot overlap. The health bar shows the top enemy. Expand Individual enemies to track one. Speed, Kraken knockback, stun, attack timing, and area damage are approximated. Poison ticks resolve on half-second simulation steps. Crit damage is averaged. Split, shield and forward movement effects are not simulated. Stop Right There uses a fixed Hunter position and individual enemy locations. Other player skills are omitted. Totem HP uses the two Gaming bonuses. Reimport older saves to read them. If Gaming is missing, the lab assumes 10 HP. Set HP in Tools. Leaks return to the start with remaining health. Shift-click a mob over a tower to inspect it.</p><p>Use the DPS check in Tools to compare a real clip. The simulator never controls the game.</p>');
 let pin=-1,rosterIds=[],cols=1;
 $('metrics').parentElement.insertAdjacentHTML('afterend','<details id="roster" hidden style="background:#111b2e;padding:12px 16px;border-radius:14px;border:1px solid #273850"><summary id="rosterTitle" style="cursor:pointer;color:#84edd6;font-weight:700"></summary><div id="mobInfo" style="margin:10px 0;color:#c8d6e9;font-size:13px"></div><div id="mobScroll" style="max-height:262px;overflow:auto"><canvas id="mobList" style="display:block;cursor:pointer;width:100%" aria-label="Individual enemy health. Click an enemy to highlight it."></canvas></div></details>');
 $('roster').ontoggle=()=>{if(frame)draw()};
 $('mobScroll').onscroll=()=>{if(frame&&!playing)draw()};
 $('mobList').onclick=e=>{
  let c=$('mobList'),i=Math.floor(e.offsetY/64)*cols+Math.floor(e.offsetX*cols/c.clientWidth);
- pin=pin===rosterIds[i]?-1:rosterIds[i]??-1;draw()
+ pause();pin=pin===rosterIds[i]?-1:rosterIds[i]??-1;draw()
 };
 function drawRoster(mobs,key,a,clock){
  let frozen=mobs.filter(m=>m.chilled).length;
@@ -1795,7 +1835,7 @@ function drawRoster(mobs,key,a,clock){
  g.clearRect(0,top-64,w,view.clientHeight+128);g.font='11px Segoe UI';g.textAlign='center';
  mobs.sort((a,b)=>a.uid-b.uid);rosterIds=mobs.map(m=>m.uid);
  let active=mobs.find(m=>m.uid===pin);
- let info=active?'#'+(pin+1)+' · Wave '+active.w+' · '+mods[active.m]+' · '+(active.hp*100).toFixed(2)+'% HP · '+fmt(wave(id,active.w).hp*active.hp)+(active.chilled?' · Freeze (slowed)':'')+(active.held?' · Rooted':''):(pin<0?'Select an enemy to highlight it on the map.':'#'+(pin+1)+' is no longer on the map.');
+ let info=active?'#'+(pin+1)+' · Wave '+active.w+' · '+mods[active.m]+' · '+(active.hp*100).toFixed(2)+'% HP · '+fmt(wave(id,active.w).hp*active.hp)+(active.chilled?' · Freeze (slowed)':'')+(active.held?' · Rooted':'')+' · '+mobSpeed(active):(pin<0?'Select an enemy to highlight it on the map.':'#'+(pin+1)+' is no longer on the map.');
  if($('mobInfo').textContent!==info)$('mobInfo').textContent=info;
  for(let i=lo;i<Math.min(hi,mobs.length);i++){
  let {uid,b,m,hp,held,chilled,moving,dir}=mobs[i],x=(i%cols+.5)*size,y=Math.floor(i/cols)*64;
@@ -1816,11 +1856,218 @@ function unpack(f){
  let p=f.points,points=[];
  for(let i=0;i<p.length;i+=8){
  let d=p[i+1],pos=onRoute(id,d),w=p[i+7];
- points.push([pos.x,pos.y,1,+(w%10===0),p[i+3],p[i+2],p[i],p[i+4],pos.dir,d,p[i+5],p[i+6]&1,w,p[i+6]>>1])
+ points.push([pos.x,pos.y,1,+(w%10===0),p[i+3],p[i+2],p[i],p[i+4],pos.dir,d,p[i+5],p[i+6]&1,w,(p[i+6]>>1)&1,p[i+6]>>2])
  }
  let out={...f,points};
  if(f===run.frames[0])decodedFrames.set(f,out);
  return out
+}
+
+let redoStack=[],clipboard=null,paletteDrag=null,phaseDrag=null,visibleMobs=[],pauseMarks=[],lastSummary=null,priorSummary=null;
+const nDrag='tdlab-tower:',options={bossFlag:true,...safe('viewOptions',{})};
+const phaseName=x=>typeof x==='string'?x.trim().slice(0,40):'';
+const escapedText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const phaseTitle=p=>phaseName(p.name)?escapedText(phaseName(p.name))+'<span>'+descriptions(p)+'</span>':descriptions(p);
+function lifeText(){
+ const total=run?.lives??maxLives(stats),left=frame?.lives??total;
+ return '<span style="color:'+(left<=total*.25?'#ff8585':left<total?'#ffda86':'#72eac6')+'">'+left+'/'+total+'</span>'
+}
+function travel(from,to){
+ if(run||worker||!from.length)return;
+ to.push(snapshotPlan());const p=from.pop();phases=p.phases;idx=p.idx;hunter=p.hunter;
+ for(const k of ['first','last','waveMode'])$(k).value=p[k];
+ selected=tool=-1;placing=false;save();render()
+}
+function otherSlot(from,i,to){
+ return to.findIndex((v,j)=>v&&pts[j].lane===pts[i].lane&&position(j,to)===position(i,from))
+}
+function forwardBuild(){
+ const from=phases[idx].layout,v=from[selected],targets=[];
+ for(const p of phases.slice(idx+1)){
+  const j=otherSlot(from,selected,p.layout);if(p.layout[j]?.t===v.t)targets.push(p.layout[j])
+ }
+ if(!targets.length)return notice('No matching tower in that position in later phases.');
+ mutate(()=>targets.forEach(t=>{t.path=v.path;t.lv=v.lv}));
+ notice('Applied to '+targets.length+' later phases. Undo restores their builds.')
+}
+function diffs(){
+ if(!idx)return [];
+ const old=phases[idx-1].layout,now=phases[idx].layout,out=[];
+ for(const [src,dst,remove] of [[old,now,true],[now,old,false]])src.forEach((v,i)=>{
+  if(!v)return;
+  const t=dst[otherSlot(src,i,dst)];
+  if(!t||t.t!==v.t)out.push({i,v,x:position(i,src),symbol:remove?'−':'+',color:remove?'#ff8282':'#69ebbe'});
+  else if(!remove&&(v.lv!==t.lv||v.path!==t.path))out.push({i,v,x:position(i,src),symbol:'△',color:'#ffda86'})
+ });
+ return out
+}
+function phaseControls(live){
+ $('phaseActions').hidden=live;
+ $('duplicatePhase').disabled=phases.length>=12;
+ $('upPhase').disabled=idx<=1;$('downPhase').disabled=!idx||idx===phases.length-1;
+ for(const k of ['myPlans','resetMap'])$(k).disabled=!!worker;
+ const bill=ledger(phases,stats)[idx],delta=bill.cost-bill.refund;
+ $('changes').innerHTML=idx?'<details><summary>Transition · '+(delta<0?'Refund ':'Cost ')+pointText(Math.abs(delta))+' pts</summary>Buy '+pointText(bill.cost)+' · Sell '+pointText(bill.refund)+'<br>'+ (diffs().map(d=>'<div style="color:'+d.color+'">'+d.symbol+' '+short[d.v.t]+' Lv '+d.v.lv+' '+d.v.path+' · '+d.x+', '+pts[d.i].y+'</div>').join('')||'No tower changes')+'</details>':'';
+ Array.from($('phases').children).forEach((b,j)=>{
+  b.draggable=!!j&&!live;b.ondragstart=e=>{phaseDrag=j;e.dataTransfer.setData('text/plain','phase'+j)};
+  b.ondragover=e=>{if(phaseDrag&&j)e.preventDefault()};
+  b.ondrop=e=>{if(phaseDrag&&j){e.preventDefault();movePhase(phaseDrag,j)}};
+  b.ondragend=()=>phaseDrag=null
+ })
+}
+function movePhase(a,b){
+ phaseDrag=null;if(!a||b<=0||b>=phases.length||a===b||run||worker)return;
+ mutate(()=>{phases.splice(b,0,phases.splice(a,1)[0]);idx=b;selected=tool=-1});
+ notice('Phase moved with its trigger. Check the new trigger order.')
+}
+$('upPhase').onclick=()=>movePhase(idx,idx-1);
+$('downPhase').onclick=()=>movePhase(idx,idx+1);
+$('renamePhase').onclick=()=>{
+ modal('Name phase '+(idx+1),'<form id=phaseNameForm class=qrow><input id=phaseNameEdit maxlength=40 aria-label="Phase name" placeholder="Opening, hold, boss finish…"><button class=primary>Save</button></form>');const el=$('phaseNameEdit');el.value=phaseName(phases[idx].name);el.focus();$('phaseNameForm').onsubmit=e=>{e.preventDefault();const name=phaseName(el.value);$('dialog').close();mutate(()=>phases[idx].name=name)}
+};
+$('duplicatePhase').onclick=()=>mutate(()=>{
+ const copy=clone(phases[idx]);copy.name=phaseName((copy.name||'Phase '+(idx+1))+' copy');
+ if(!idx){copy.kind='enemy';copy.value=60}
+ phases.splice(++idx,0,copy);selected=tool=-1
+});
+$('resetMap').onclick=()=>{
+ if(confirm('Clear all towers and phases on '+titles[id]+'? Saved layouts are kept.'))mutate(()=>{phases=[phase()];idx=0;selected=tool=-1;placing=false})
+};
+$('myPlans').onclick=()=>{
+ pause();const key='plans-'+id,plans=safe(key,[]);
+ function refresh(){
+  modal('My layouts · '+titles[id],'<p>Stored in this browser. Export a preset to move it to another device.</p><div class=qrow><input id=planName maxlength=48 placeholder="Layout name" aria-label="Layout name"><button class=primary id=saveAs>Save current</button></div><div id=planList></div>');
+  $('saveAs').onclick=()=>{
+   const name=$('planName').value.trim();if(!name)return $('planName').focus();
+   const j=plans.findIndex(p=>p.name===name);
+   if(j>=0&&!confirm('Replace '+name+'?'))return;
+   const p={name,data:presetData()};if(j>=0)plans[j]=p;else plans.push(p);
+   store(key,plans);refresh()
+  };
+  plans.forEach(({name,data},i)=>{
+   const el=document.createElement('div');el.className='qrow planItem';
+   el.innerHTML='<strong>'+escapedText(name)+'</strong><span>'+data.first+'–'+data.last+' · '+data.phases.length+' phases</span><button>Load</button><button>Delete</button>';
+   el.children[2].onclick=()=>{
+    let v;try{v=readPreset(JSON.stringify(data));if(v.id!==id)throw Error()}catch{return notice('Layout cannot be loaded with these settings.')}
+    $('dialog').close();mutate(()=>{phases=v.phases;hunter=v.hunter;idx=0;selected=tool=-1;placing=false;
+     for(const k of ['first','last','waveMode'])$(k).value=v[k]})
+   };
+   el.children[3].onclick=()=>{if(confirm('Delete '+name+'?')){plans.splice(i,1);store(key,plans);refresh()}};
+   $('planList').append(el)
+  })
+ }
+ refresh()
+};
+function endPaletteDrag(){canvas.style.outline='';paletteDrag=null;ghost=null;draw()}
+canvas.ondragover=e=>{
+ if(paletteDrag===null||run||worker)return;
+ e.preventDefault();e.dataTransfer.dropEffect='copy';const d=target(e);
+ canvas.style.outline=d?.ok?'2px solid #63ebc3':'2px solid #ff8585';canvas.style.outlineOffset='-3px'
+};
+canvas.ondragleave=()=>canvas.style.outline='';
+canvas.ondrop=e=>{
+ if(paletteDrag===null||run||worker)return;
+ e.preventDefault();const d=target(e),t=paletteDrag;canvas.style.outline='';paletteDrag=null;
+ if(!d?.ok)return notice('Drop on an open platform.');
+ mutate(()=>{phases[idx].layout[d.i]={...make(t,'',1),x:d.x};selected=d.i;tool=-1;placing=false})
+};
+window.addEventListener('keydown',e=>{
+ if(e.target.closest?.('input,textarea,select,dialog,[contenteditable]')||$('dialog').open||viewer.open||worker||run||e.altKey)return;
+ const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
+ if(ctrl&&['z','y'].includes(k)){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click();return}
+ if(ctrl&&k==='v'&&clipboard){e.preventDefault();template=clone(clipboard);tool=template.t;selected=-1;render();return}
+ if(selected<0||!$('level')||$('level').disabled)return;
+ if(ctrl&&['c','d'].includes(k)&&!window.getSelection().toString()){e.preventDefault();$('copy').click()}
+ else if(!ctrl&&k==='delete')$('erase').click();
+ else if(!ctrl&&['+','=','-'].includes(k)){e.preventDefault();const el=$('level');el.value=+el.value+(k==='-'?-1:1);el.onchange()}
+});
+function towerTip(i){
+ const u=configure(id,phases[idx].layout,stats,safe('lag',.3)).find(v=>v.i===i);
+ return names[u.t]+' · Lv '+u.lv+' '+u.path+' · '+(u.t===5?'Passive':fmt(u.hit)+' damage · '+u.cd.toFixed(2)+' s')+' · '+u.r+' px'
+}
+function preferences(title,entries){
+ modal(title,entries.map(([k,t])=>'<label class=option><input type=checkbox id="pref'+k+'" '+(options[k]?'checked':'')+'> '+t+'</label>').join('')+
+ '<p>Editor shortcuts · Ctrl+C / Ctrl+V copy and place · Ctrl+D duplicate · + / − level · Delete sell · Ctrl+Z / Ctrl+Y undo and redo · Esc deselect</p>');
+ for(const [k] of entries)$('pref'+k).onchange=e=>{options[k]=e.target.checked;store('viewOptions',options);draw()}
+}
+$('overlays').onclick=()=>preferences('Map overlays',[['speed','Green · Party speed'],['crit','Gold · Stormcaller crit'],['idle','Red · Stunned or no target in range'],['root','Purple · Stop Right There radius'],['kraken','Blue · Kraken targeting reach'],['changes','Phase changes · + placed / − removed / △ edited'],['bossFlag','Mark bosses below 60%']]);
+$('autoPause').onclick=()=>{pause();preferences('Pause replay automatically',[['phase','When the layout changes'],['leak','At the first leak'],['boss','When the boss wave starts']])};
+function paintGuides(g,row){
+ g.save();
+ if(options.changes)for(const d of diffs()){
+  const x=d.x+(d.symbol==='−'?-21:18),y=pts[d.i].y-74;
+  g.fillStyle='#0a1020';g.beginPath();g.arc(x,y,12,0,7);g.fill();
+  g.fillStyle=d.color;g.font='bold 19px sans-serif';g.textAlign='center';g.fillText(d.symbol,x,y+6)
+ }
+ if(options.speed||options.crit||options.idle||options.kraken){
+ const units=configure(id,row,stats,0);
+ for(const u of units){
+  if(options.kraken&&u.t===6){g.fillStyle='#5ba7ff30';g.fillRect(u.x-390,u.y-7,780,10)}
+  const flags=[];
+  if(options.speed&&u.speed>1)flags.push('#66ffac');
+  if(options.crit&&u.t!==6&&u.crit>0)flags.push('#ffda56');
+  if(options.idle&&frame&&u.t!==5&&(frame.stunned.includes(u.i)||!frame.points.some(p=>u.t===6?p[1]===u.y&&Math.abs(p[0]-u.x)<=390:Math.hypot(p[0]-u.x,p[1]-u.y)<=u.r)))flags.push('#ff645d');
+  flags.forEach((color,i)=>{g.fillStyle=color;g.fillRect(u.x-7*flags.length+14*i,u.y+3,12,6)})
+ }
+ }
+ g.restore()
+}
+function mobSpeed(m){return (m.held?0:m.speed)+' px/s'}
+function pickEnemy(e,i){
+ const [x,y]=cursor(e),mob=visibleMobs.slice().reverse().find(m=>Math.abs(m.x-x)<23&&y<=m.y+2&&y>m.y-64);
+ if(!mob||i>=0&&!e.shiftKey)return false;
+ pause();pin=mob.uid;$('roster').open=true;draw();
+ const r=wave(id,mob.w);
+ notice('Enemy #'+(pin+1)+' · '+fmt(r.hp*mob.hp)+' HP · '+(mob.hp*100).toFixed(1)+'% · '+mobSpeed(mob)+' · '+mods[mob.m]);return true
+}
+function registerRun(r,resume){
+ const f=r.frames.at(-1),marks=[];
+ r.events.slice(1).forEach(e=>marks.push({key:'phase',time:e.time,name:'Phase '+(e.phase+1)}));
+ if(f.bossStart!=null)marks.push({key:'boss',time:f.bossStart,name:'Boss wave'});
+ r.breaches.forEach((b,i)=>marks.push({key:i?'later':'leak',time:b.time,name:'Leak '+(i+1)+' · Enemy #'+(b.uid+1)}));
+ pauseMarks=marks.slice().sort((a,b)=>a.time-b.time);
+ r.casts.forEach(c=>marks.push({key:'cast',time:c.time,name:'Root · '+c.caught+' caught'}));
+ const bar=$('timeline');bar.replaceChildren();
+ const pixels=new Set();
+ for(const m of marks){
+  const pct=m.time/Math.max(.1,f.time)*100;
+  const code=m.key+Math.round(pct*4);if(pixels.has(code))continue;pixels.add(code);
+  const b=document.createElement('button');b.className=m.key;b.title=m.name+' · '+time(m.time);b.setAttribute('aria-label',b.title);
+  b.style.left=pct+'%';b.onclick=()=>{pause();seek(m.time);$('replayNote').textContent=b.title};bar.appendChild(b)
+ }
+ $('replayNote').textContent='';
+ const key=[id,$('first').value,$('last').value].join('/');
+ let sum=0,peak=0;for(let j=0;j<r.hits.length;j++){sum+=(r.hits[j]||0)-(r.hits[j-20]||0);if(j>=19)peak=Math.max(peak,sum/10)}
+ const total=r.damage.reduce((n,v)=>n+v.dealt,0);
+ if(resume.at==null)priorSummary=lastSummary?.key===key?lastSummary:null;
+ lastSummary={key,status:r.status,seconds:f.time,leaks:f.leaks,left:f.lives,hp:f.hp,avg:f.time?total/f.time:0,peak,points:availablePoints,casts:r.casts.length};
+}
+function updateReplayTools(){
+ $('replayExtra').hidden=!run;
+ if(!run||!frame)return;
+ $('nextPhase').disabled=!run.events[idx+1];
+ const end=run.frames.at(-1).time;
+ $('eta').textContent=(run.status==='Cleared'?'Clear in ':'Replay left ')+time(Math.max(0,end-elapsed))+(frame.bossStart!=null?' · Boss timer '+time(Math.max(0,frame.bossStart+10000-elapsed)):'')
+}
+$('nextPhase').onclick=()=>{const e=run?.events[idx+1];if(e){pause();seek(e.time)}};
+function runSummary(){
+ const metrics=[['Outcome','status',String],['Duration','seconds',time],['Totem HP left','left',String],['Leaks','leaks',String],['Enemy HP left','hp',fmt],['Average DPS','avg',fmt],['Peak DPS (10 s)','peak',v=>v?fmt(v):'—'],['Budget left','points',pointText],['Hunter casts','casts',String]];
+ return '<div style="overflow:auto">'+grid(['Metric','This run',...(priorSummary?['Previous']:[])],metrics.map(([name,k,fn])=>[name,fn(lastSummary[k]),...(priorSummary?[fn(priorSummary[k])]:[])]))+'</div>'+(priorSummary?'':'<p>Run the same map and waves again to compare results.</p>')
+}
+function towerBreakdown(){
+ const total=run.damage.reduce((n,v)=>n+v.dealt,0);
+ return '<details><summary>Individual tower damage</summary><div style="overflow:auto">'+grid(['Phase','Tower','X / Y','Damage','Share'],run.damage.slice().sort((a,b)=>b.dealt-a.dealt).map(v=>[v.phase+1,short[v.t]+' '+v.path,v.x+' / '+v.y,fmt(v.dealt),(total?100*v.dealt/total:0).toFixed(2)+'%']))+'</div></details>'
+}
+for(const [key,title] of [['phasePanel','Layout phases'],['presetPanel','Presets'],['inspector','Tower info']]){
+ const panel=$(key),parent=document.createElement('div'),button=document.createElement('button');
+ parent.className='fold';panel.before(parent);parent.append(button,panel);
+ button.className='foldToggle';button.setAttribute('aria-controls',key);
+ function fold(closed){
+  panel.hidden=closed;button.textContent=closed?'▸ '+title:'−';button.title=(closed?'Show ':'Collapse ')+title;
+  button.setAttribute('aria-label',button.title);button.setAttribute('aria-expanded',String(!closed));
+  parent.classList.toggle('closed',closed)
+ }
+ button.onclick=()=>{fold(!panel.hidden);store('closed-'+key,panel.hidden)};fold(safe('closed-'+key,false))
 }
 
 loadMap(id);
