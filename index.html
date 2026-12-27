@@ -381,7 +381,7 @@ aside .fold{width:100%}
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.22.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.22.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -554,7 +554,16 @@ function simulate(cfg,progress){
  function spawn(){
  // Manual calls are keyed by target wave so an automatic call cannot double-advance.
  while(cursor<queues.length&&(tick>=call||(!queues[cursor-1]?.v.boss&&tick>=cfg.calls?.[queues[cursor].n]))){
- const q=queues[cursor++],n=q.n;q.next=tick;if(n===last&&q.v.boss){changed=true;bossStart=time;limit=Math.min(time+10000,cfg.duration||Infinity)}
+ const q=queues[cursor++],n=q.n;q.next=tick;
+ // A manual call joins the tail of pending spawns. Active enemies keep moving.
+ if(cfg.calls?.[n]<=tick){
+  for(let j=0;j<cursor-1;j++){
+   const prev=queues[j];
+   if(prev.left)q.next=Math.max(q.next,prev.next+prev.left*prev.gap)
+  }
+  changed=true
+ }
+ if(n===last&&q.v.boss){changed=true;bossStart=time;limit=Math.min(time+10000,cfg.duration||Infinity)}
  call=q.v.boss?Infinity:tick+(cfg.autoWave?10*(1+(n>=200?25+5*Math.floor((n-10)/10):n>=10?25:n>=5?20:15)):10)
  }
  for(const q of queues)if(q.left&&q.next<=tick){
@@ -610,7 +619,7 @@ function simulate(cfg,progress){
   if(used+4>trail.length){const more=new Int16Array(trail.length*2);more.set(trail);trail=more}
   trail[used++]=u.i;trail[used++]=Math.round(x);trail[used++]=Math.round(end);trail[used++]=contact<0?-1:Math.round(contact)
  }
- function capture(s){frames.push({stunned:ts.filter(u=>u.stun>time).map(u=>u.i),lives:lives-leaks,rooted:groups.reduce((n,g)=>n+(g.root>time?g.count:0),0),shots:[...shots.values()],time,phase,queued,bossStart,wave:first+cursor-1,nextCall:cursor<queues.length?call/10:null,hp:s.hp,count:s.count,boss:s.boss,max:s.max,highest:s.highest,kills,leaks,points:snapshot(),fog:clouds.map(c=>[Math.round(c.x),c.y])});shots.clear()}
+ function capture(s){frames.push({stunned:ts.filter(u=>u.stun>time).map(u=>u.i),lives:lives-leaks,rooted:groups.reduce((n,g)=>n+(g.root>time?g.count:0),0),shots:[...shots.values()],time,phase,queued,waiting:queues.slice(0,cursor).reduce((sum,q)=>sum+q.left,0),bossStart,wave:first+cursor-1,nextCall:cursor<queues.length?call/10:null,hp:s.hp,count:s.count,boss:s.boss,max:s.max,highest:s.highest,kills,leaks,points:snapshot(),fog:clouds.map(c=>[Math.round(c.x),c.y])});shots.clear()}
  let shots=new Map();let until=0,prev=-1,changed=false;
  while(true){
  if(queued&&leaks<lives){
@@ -2517,7 +2526,7 @@ canvas.oncontextmenu=e=>{e.preventDefault();let i=hit(e);if(i>=0&&!run&&!worker)
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(viewer.open){e.preventDefault();closeMap();return}clearGroup();placing=false;selected=tool=-1;render()}});
 window.onresize=draw;$('ranges').onchange=$('route').onchange=draw;
 function pause(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶'}
-function stop(keepCamera=false){pause();if(!keepCamera)restoreCamera();worker?.terminate();worker=null;pin=-1;nextFrame=frame=run=null;elapsed=0;$('run').textContent='▶  Simulate'}
+function stop(keepCamera=false){cancelQueue();pause();if(!keepCamera)restoreCamera();worker?.terminate();worker=null;pin=-1;nextFrame=frame=run=null;elapsed=0;$('run').textContent='▶  Simulate'}
 function dpsDelta(d){
  if(d.delta===null)return '—';
  let pct=Math.round(d.delta*1000)/10;
@@ -2543,7 +2552,8 @@ function update(){
  $("roster").hidden=!frame;updateReplayTools();hunterBar();liveStats();
  let ws=waveRows(),hp=frame?.hp??ws.reduce((s,w)=>s+w.total,0),count=frame?.count??ws.reduce((s,w)=>s+w.count,0);
  let end=run?.frames.at(-1).time||0,done=run&&elapsed>=end;
- $('metrics').innerHTML=[[frame?.queued?'Active · queued':'Enemies',frame?.queued?(count-frame.queued)+' · '+frame.queued:count],['Remaining HP',fmt(hp)],['DPS · 10s',liveDps()],['Boss HP · highest',frame?.boss?(frame.max*100).toFixed(1)+'%':frame?'—':ws.some(w=>w.boss)?'100%':'—'],['Totem HP',lifeText()]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
+ const waiting=(frame?.waiting||0)+(waveRequest?.extra||0);
+ $('metrics').innerHTML=[[frame?'Active · queued':'Enemies',frame?(count-frame.queued)+' · '+waiting:count],['Remaining HP',fmt(hp)],['DPS · 10s',liveDps()],['Boss HP · highest',frame?.boss?(frame.max*100).toFixed(1)+'%':frame?'—':ws.some(w=>w.boss)?'100%':'—'],['Totem HP',lifeText()]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
  if(frame&&$('nextSwitch')){
  let next=phases[idx+1],hint='Phase '+(idx+1)+' active';
  if(next){
@@ -2558,7 +2568,7 @@ function update(){
  }
  $('clock').textContent=time(elapsed,true);$('seek').max=end||1;$('seek').value=elapsed;
  for(let k of ['seek','restart','events'])$(k).disabled=!run;
- const n=frame?.wave??+$('first').value;
+ const n=waveRequest?.last??frame?.wave??+$('first').value;
  const boss=n%10===0;
  const next=$('forceWave'),endWave=+$('last').value;
  next.hidden=!run;
@@ -2566,7 +2576,7 @@ function update(){
  next.textContent=boss?'Boss wave':n>=endWave?'Final wave':'Next wave · '+(n+1);
  let timer='';
  if(run&&!done){
-  if(frame.bossStart!=null)timer='Defeat Boss · '+time(Math.max(0,Math.ceil(frame.bossStart+10000-elapsed)));
+  if(waveRequest)timer='Queued';else if(frame.bossStart!=null)timer='Defeat Boss · '+time(Math.max(0,Math.ceil(frame.bossStart+10000-elapsed)));
   else if(Number.isFinite(frame.nextCall))timer='Next in '+Math.max(0,Math.ceil(frame.nextCall-elapsed))+'s';
   else timer=boss?'Defeat Boss':'Final wave'
  }
@@ -2574,6 +2584,7 @@ function update(){
  $('state').textContent=worker?'Calculating…':run?(done?'Finished':'Replay')+' · '+descriptions(phases[idx]):($('waveMode').value==='auto'?'Automatic countdown':'Early wave calls')+' · Staggered spawns · '+phases.length+' phase'+(phases.length===1?'':'s');
 }
 function seek(t){
+ cancelQueue();
  elapsed=clamp(t,0,run.frames.at(-1).time);let fs=run.frames,lo=0,hi=fs.length;
  while(lo+1<hi){let mid=(lo+hi)>>1;if(fs[mid].time<=elapsed)lo=mid;else hi=mid}
  if(frame?.time!==fs[lo].time){frame=nextFrame?.time===fs[lo].time?nextFrame:unpack(fs[lo]);nextFrame=unpack(fs[lo+1])}if(frame.phase!==idx){let previous=phases[idx].layout;let px=selected>=0?position(selected,previous):null,py=pts[selected]?.y;
@@ -2581,7 +2592,9 @@ function seek(t){
  update();draw()
 }
 function tick(now){
- if(!playing)return;let dt=Math.min(250,now-lastTick);lastTick=now;
+ if(!playing)return;
+ if(waveRequest){lastTick=now;raf=requestAnimationFrame(tick);return}
+ let dt=Math.min(250,now-lastTick);lastTick=now;
  motionTime+=dt/1000;const dest=elapsed+dt*parseInt($('speed').value)/1000;
  const mark=pauseMarks.find(m=>m.time>elapsed&&m.time<=dest&&options[m.key]);
  if(mark){pause();seek(mark.time);$('replayNote').textContent='Paused · '+mark.name;return}
@@ -2609,14 +2622,48 @@ function start(resume={}){
  worker.onerror=()=>{stop();render();notice('Could not start simulation. Reload and check that your browser allows web workers.')};
  worker.postMessage({calls:resume.calls,autoWave:$('waveMode').value==='auto',id,hunter,first:+$('first').value,last:+$('last').value,phases,stats,lag:safe('lag',.3)})
 }
+// Keep the current replay visible until the updated queue is ready.
+let waveRequest=null;
+function cancelQueue(){
+ if(!waveRequest)return;
+ clearTimeout(waveRequest.timer);waveRequest.task?.terminate();waveRequest=null
+}
+function scheduleQueue(req){
+ clearTimeout(req.timer);req.task?.terminate();
+ req.timer=setTimeout(()=>{
+  if(waveRequest!==req)return;
+  const task=req.task=new Worker(simWorker);
+  function fail(){
+   if(waveRequest!==req||task!==req.task)return;
+   cancelQueue();update();notice('Wave could not be queued. The current replay is unchanged.')
+  }
+  task.onerror=fail;
+  task.onmessage=({data})=>{
+   if(waveRequest!==req||task!==req.task)return;
+   if(data.error)return fail();
+   if(!data.run)return;
+   cancelQueue();
+   run=data.run;run.calls=req.calls;
+   registerRun(run,{at:req.at});
+   frame=nextFrame=null;
+   seek(req.at);inspector();lastTick=performance.now();
+   if(playing&&options.boss&&frame.bossStart===req.at){
+    pause();$('replayNote').textContent='Paused · Boss wave'
+   }
+  };
+  task.postMessage({calls:req.calls,autoWave:$('waveMode').value==='auto',id,hunter,first:+$('first').value,last:+$('last').value,phases,stats,lag:safe('lag',.3)})
+ },40)
+}
 $('forceWave').onclick=()=>{
  if(!run||worker||$('forceWave').disabled)return;
- const n=frame.wave;
- // Branch at the playhead when rewinding. Keep earlier calls and drop future ones.
- const calls=Object.fromEntries(Object.entries(run.calls).filter(([wave])=>+wave<=n));
- const at=Math.ceil(elapsed*2)/2;
- calls[n+1]=at*10;
- start({at,calls,wasPlaying:playing,selection:selected})
+ const n=waveRequest?.last??frame.wave;
+ if(n%10===0||n>=+$('last').value)return;
+ // Keep calls through the playhead, discarding only calls after a rewind.
+ const step=frame.waiting?10:2;
+ const req=waveRequest??{last:n,at:Math.ceil(elapsed*step)/step,extra:0,calls:Object.fromEntries(Object.entries(run.calls||{}).filter(([w])=>+w<=n))};
+ req.last=n+1;req.calls[req.last]=Math.round(req.at*10);
+ req.extra+=wave(id,req.last).count;
+ waveRequest=req;scheduleQueue(req);update()
 };
 $('run').onclick=start;$('play').onclick=play;$('seek').oninput=e=>{pause();seek(+e.target.value)};
 $('restart').onclick=()=>{pause();seek(0)};$('edit').onclick=()=>{stop();render()};
@@ -2958,7 +3005,7 @@ $('labHelp').onclick=()=>{
  ['Presets and layout phases','<b>Tower presets</b> loads a guide. Use <b>My layouts</b> for saved plans or export a preset to share it.','<b>+ Phase</b> copies the current layout. Change the towers and choose when to switch. For example, replace a Kraken when six enemies remain. Enemy counts include queued spawns.','Open the chevron beside a phase to read its note. Use <b>Edit towers</b> to change notes or towers after a simulation.'],
  ['Which optimizer should I use?','<b>Optimize upgrades</b> tests levels and traits across all phases together. Positions, tower types and triggers stay fixed. Choose Custom to set a search limit.','<b>Optimize phases</b> tests when to switch layouts and whether to keep or replace support towers. It can add intermediate layouts when they improve the result. To test timing alone, select only the threshold option.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
  ['Map overlays and Wind Walker','<b>Overlays</b> shows buffs, range, idle towers and cooldown clocks. Blue means charging, green means ready or passive, red means stunned and purple means the Kraken summon limit is reached.','Use <b>Position Hunter</b> to set where Wind Walker stands. <b>Stop Right There</b> controls when nearby enemies are held in place.'],
- ['Replay, damage and leaks','Drag the timeline to rewind or skip ahead. <b>Auto-pause</b> can stop at a phase change, the first leak or the boss wave. <b>Next wave</b> calls one wave early.','<b>DPS</b> averages the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss by percentage. Gold bars mark bosses below 60%.','A leak costs one life and sends the enemy back to the start. Click a tower or enemy to inspect it, or open <b>Run report</b> for the results.'],
+ ['Replay, damage and leaks','Drag the timeline to rewind or skip ahead. <b>Auto-pause</b> can stop at a phase change, the first leak or the boss wave. <b>Next wave</b> adds one wave to the spawn queue. Active enemies stay on the map. The queue shows only waves already called.','<b>DPS</b> averages the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss by percentage. Gold bars mark bosses below 60%.','A leak costs one life and sends the enemy back to the start. Click a tower or enemy to inspect it, or open <b>Run report</b> for the results.'],
  ['Editor shortcuts',shortcutGuide()]
  ];
  modal('Simulator help','<div id=helpTopics><div class=helpIntro><b>Quick start</b>Choose a defense and waves, load a tower preset or place towers, then click <b>Simulate</b>.</div>'+
