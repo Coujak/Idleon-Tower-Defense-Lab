@@ -104,6 +104,13 @@ aside section{padding:14px}
 .presetFiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
 #presetPanel .row{flex-wrap:wrap}
 #preset{color:#accfff}
+#guide220{padding:12px;background:#142637;border:1px solid #365e71;border-radius:10px;margin-bottom:14px}
+#guide220 summary{cursor:pointer;color:var(--mint);font-weight:700}
+#guide220 label{display:block;margin:7px 0}
+#guide220 details{margin-bottom:14px}
+#guide220 p:last-child{margin-bottom:0}
+.guideSteps>div{display:grid;grid-template-columns:1.25fr 1.1fr .9fr 1fr;gap:5px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+@media(max-width:610px){.guideSteps>div{grid-template-columns:1fr 1fr}.guideSteps span:nth-child(even){text-align:right}}
 #metrics div:nth-child(2) b{color:#ffce89}
 #metrics div:nth-child(3) b{color:#74e4c3}
 #metrics div:nth-child(4) b{color:#d7b4ff}
@@ -160,7 +167,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){#mapViewer[open]{animation:openMap .16s ease-out}@keyframes openMap{from{opacity:.2;transform:scale(.97)}}}
 @media(max-width:700px){.mapTools{width:100%}#wide{margin-left:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.16.7</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.17</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -370,7 +377,7 @@ function simulate(cfg,progress){
  for(const q of queues)if(q.left){hp+=q.left*q.v.hp;highest=1;if(!q.v.boss)other+=q.left}
  return {hp,count:count+queued,boss,other,max,highest}
  }
- function trigger(t,s){return t.kind==='enemy'?s.highest<t.value/100:t.kind==='count'?s.count<=t.value:t.kind==='boss'?!queued&&s.boss>0&&!s.other&&s.max*100<=t.value:t.kind==='time'?time>=t.value:s.hp*100<=initial*t.value}
+ function trigger(t,s){return t.kind==='enemy'?s.highest<t.value/100:t.kind==='finalCount'?cursor===queues.length&&s.count<=t.value:t.kind==='count'?s.count<=t.value:t.kind==='boss'?!queued&&s.boss>0&&!s.other&&s.max*100<=t.value:t.kind==='time'?time>=t.value:s.hp*100<=initial*t.value}
  function capture(s){frames.push({rooted:groups.reduce((n,g)=>n+(g.root>time?g.count:0),0),shots:[...shots.values()],time,phase,queued,bossStart,wave:first+cursor-1,nextCall:cursor<queues.length?call/10:null,hp:s.hp,count:s.count,boss:s.boss,max:s.max,highest:s.highest,kills,leaks,points:snapshot(),fog:clouds.map(c=>[Math.round(c.x),c.y])});shots.clear()}
  let shots=new Map();let until=0,prev=-1,changed=false;
  while(true){
@@ -844,7 +851,7 @@ function loadMap(n){
 function checkpoint(){historyStack.push({phases:clone(phases),idx,waveMode:$('waveMode').value,hunter:clone(hunter),first:$('first').value,last:$('last').value});if(historyStack.length>40)historyStack.shift()}
 function mutate(fn){if(run||worker)stop();checkpoint();fn();save();render()}
 function switchPhase(n){stop();idx=n;selected=tool=-1;render()}
-const descriptions=p=>({start:'At the start',enemy:'Each enemy HP < '+p.value+'%',boss:'Bosses only · each ≤ '+p.value+'%',count:'Enemies left ≤ '+p.value,time:'After '+time(p.value),hp:'Total HP ≤ '+p.value+'%'})[p.kind];
+const descriptions=p=>({start:'At the start',enemy:'Each enemy HP < '+p.value+'%',boss:'Bosses only · each ≤ '+p.value+'%',finalCount:'Last wave called · Enemies ≤ '+p.value,count:'Enemies left ≤ '+p.value,time:'After '+time(p.value),hp:'Total HP ≤ '+p.value+'%'})[p.kind];
 function budgetKey(){return 'budget'+id+'-'+$('first').value}
 let availablePoints=0;
 function markPrices(){
@@ -905,10 +912,10 @@ function phaseUI(){
  $('phases').innerHTML=phases.map((v,j)=>'<button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+descriptions(v)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div><em>›</em></button>').join('');
  Array.from($('phases').children).forEach((b,j)=>b.onclick=()=>{if(run&&run.events[j]){pause();seek(run.events[j].time)}else switchPhase(j)});
  $('add').disabled=live||phases.length>=12;$('undo').disabled=live||!historyStack.length;$('del').disabled=live||!idx;$('clear').disabled=live;
- $('trigger').innerHTML=run?'<span id=nextSwitch></span>':live?'Calculating switches…':idx===0?'Add a phase to copy this layout and set a trigger.':'Switch from the previous layout when<div class=row><select aria-label="Trigger condition" id=kind><option value=enemy>Each enemy HP % &lt;</option><option value=count>Enemies left ≤</option><option value=boss>Each boss HP % ≤</option><option value=hp>Total HP % ≤</option><option value=time>Elapsed seconds ≥</option></select><input id=threshold type=number aria-label="Threshold"></div>'+(p.kind==='enemy'?'Switches automatically when every surviving enemy, including bosses, is below this percentage.':p.kind==='boss'?'After all non-boss enemies are gone.':'');
+ $('trigger').innerHTML=run?'<span id=nextSwitch></span>':live?'Calculating switches…':idx===0?'Add a phase to copy this layout and set a trigger.':'Switch from the previous layout when<div class=row><select aria-label="Trigger condition" id=kind><option value=enemy>Each enemy HP % &lt;</option><option value=count>Enemies left ≤</option><option value=finalCount>After last call · enemies ≤</option><option value=boss>Each boss HP % ≤</option><option value=hp>Total HP % ≤</option><option value=time>Elapsed seconds ≥</option></select><input id=threshold type=number aria-label="Threshold"></div>'+(p.kind==='enemy'?'Switches automatically when every surviving enemy, including bosses, is below this percentage.':p.kind==='boss'?'After all non-boss enemies are gone.':'');
  if(idx&&!live){
  $('kind').value=p.kind;$('threshold').value=p.value;
- $('kind').onchange=e=>mutate(()=>{p.kind=e.target.value;p.value={count:8,enemy:60,boss:60,hp:50,time:60}[p.kind]});
+ $('kind').onchange=e=>mutate(()=>{p.kind=e.target.value;p.value={finalCount:183,count:8,enemy:60,boss:60,hp:50,time:60}[p.kind]});
  $('threshold').onchange=()=>mutate(()=>p.value=number('threshold',1,['hp','boss','enemy'].includes(p.kind)?100:10000))
  }
 }
@@ -934,6 +941,109 @@ function cancelSearch(){searchTask?.terminate();searchTask=null}
 $('preset').onclick=()=>openSearch(false);
 $('optimize').onclick=()=>openSearch(true);
 function hasLockedTower(){return phases.some(p=>p.layout.some(u=>u&&!stats.levels[u.t]))}
+// W1 reference layouts. Stable slot indices preserve purchases across swaps.
+function goblinGuide(extra,tune){
+ const paths={V:[8,'BBB'],S:[4,'BBBBB'],P:[7,'ABABB'],F:[3,'AAAAA'],K:[6,'BAAA'],H:[5,'AAABB'],B:[5,'BBBBB'],A:[5,'BBBBA']};
+ const slots0=slots(0),rows=[];
+ function build(kind,value,middle,lower){
+  const p=phase(kind,value,Array(slots0.length).fill(null));
+  function row(lane,x,pattern,spacing=61){
+   const indexes=slots0.flatMap((v,i)=>v.lane===lane?[i]:[]);
+   [...pattern].forEach((letter,j)=>{
+    if(letter==='-')return;
+    const i=indexes[j],[t,path]=paths[letter];
+    p.layout[i]={t,lv:path.length*5,path,x:x+spacing*j};
+   })
+  }
+  row(4,314,'V');
+  row(3,663,'SPPPP',62);
+  row(5,357,middle);
+  if(middle.startsWith('AAA'))p.layout.forEach((v,i)=>{if(v&&slots0[i].lane===5&&v.t===5)v.x-=32});
+  row(6,245,lower,61);
+  rows.push(p);
+ }
+ build('start',0,'KKFKKKFKKK','HHHHH');
+ build('finalCount',183,'--KKKKFKKK','HHHHHB---P');
+ if(extra)build('count',43,'AAA--KKKKF','HHHHHB--PP');
+ build('count',28,'AAA--PKKKF','HHHHHB--PP');
+ build('count',7,'AAA--PPPKF','HHHHHB---P');
+ const speed=p=>configure(0,p.layout,stats,0).filter(v=>v.t===6).map(v=>v.cd);
+ if(tune){
+  // Keep the five speed supports in place throughout. Minimize distance
+  // from the guide's cooldown window, then changes to the original paths.
+  const supports=rows[0].layout.flatMap((v,i)=>v?.t===5?[i]:[]);
+  function set(n){
+   supports.forEach((i,j)=>{
+    const count=Math.floor((n+4-j)/5);
+    for(const p of rows)p.layout[i].path='A'.repeat(count)+'B'.repeat(5-count)
+   })
+  }
+  let best=15,error=Infinity;
+  for(let n=0;n<=25;n++){
+   set(n);
+   const loss=Math.max(...rows.flatMap(speed).map(cd=>Math.max(0,.30-cd,cd-.35)))+Math.abs(n-15)*1e-8;
+   if(loss<error){error=loss;best=n}
+  }
+  set(best)
+  // The three later Parties add speed too. Prefer BBBBB if extra
+  // speed would already put the Kraken below the target interval.
+  const late=rows.slice(2);
+  let distance=Infinity,keep=3;
+  function adjust(n){
+   for(const p of late){
+    let j=0;
+    p.layout.forEach((v,i)=>{if(v?.t===5&&slots0[i].lane===5)v.path=j++<n?'BBBBA':'BBBBB'})
+   }
+  }
+  for(let n=3;n>=0;n--){
+   adjust(n);
+   const loss=Math.max(...late.flatMap(speed).map(cd=>Math.max(0,.30-cd,cd-.35)));
+   if(loss<distance){distance=loss;keep=n}
+  }
+  adjust(keep)
+ }
+ return {rows,speed}
+}
+function mountGoblinGuide(){
+ const holder=$('guide220');
+ if(!holder)return;
+ holder.innerHTML='<summary>W1 guide · Goblin Gorefest · Waves 211–220</summary>'+
+ '<p>Four base layouts · Earliest wave calls · Pre-Menagerie guide. The hold starts once wave 220 is called and at most 183 enemies remain, including queued spawns.</p>'+
+ '<label><input type=checkbox id=extra43> Add a four-Kraken phase at 43 enemies</label>'+
+ '<label><input type=checkbox id=tune220> Adjust the five speed Parties for my Kraken cooldown</label>'+
+ '<div id=preview220></div>'+
+ '<details><summary>Guide notes and original stats</summary>'+
+ '<p>Finish 210 first to save points. Rush 211–220. Hold the crowd, then trade Krakens for damage. Keep Stormcaller on BBBBB for the seven bosses. The optional single-target swap below 60% is left to you.</p>'+
+ '<p>Construction levels and traits from the guide<br>Party 123 · AAABB ×5, then BBBBB ×1 and BBBBA ×3<br>Stormcaller 131 · BBBBB · Poisonic 125 · ABABB<br>Frozone 121 · AAAAA · Kraken 121 · BAAA · Void 64 · BBB<br>Atom 1,124% · Cannoli 90 (140% effect)</p>'+
+ '<p>Positions are fitted to legal slots. Crowded towers in the hold are estimated. Battle levels use five levels per trait. Your account stats, Menagerie and Hunter settings stay in effect.</p></details>'+
+ '<button class=primary id=apply220>Load waves 211–220</button><p>Replaces all phases on this map. Undo restores your previous plan.</p>';
+ const refresh=()=>{
+  const {rows,speed}=goblinGuide($('extra43').checked,$('tune220').checked);
+  const cost=ledger(rows,stats).at(-1).peak,cap=safe('budget0-211',null)??budgetFor(0,211,stats).total;
+  const blocked=[...new Set(rows.flatMap(p=>p.layout.filter(v=>v&&!stats.levels[v.t]).map(v=>names[v.t])))];
+  const summary=rows.map((p,i)=>{
+   const cds=speed(p),lo=Math.min(...cds),hi=Math.max(...cds);
+   return '<div><b>'+['Opening','220 hold', 'Four Krakens','Damage swap','Boss finish'][i>1&&rows.length===4?i+1:i]+'</b><span>'+(i?'≤ '+p.value+' enemies':'Start')+'</span><span>'+p.layout.filter(Boolean).length+' towers</span><span>'+lo.toFixed(3)+(hi-lo>.0001?'–'+hi.toFixed(3):'')+' s</span></div>'
+  }).join('');
+  const describe=layout=>{
+   const paths=layout.filter(v=>v?.t===5).map(v=>v.path);
+   return [...new Set(paths)].map(k=>k+' ×'+paths.filter(p=>p===k).length).join(' · ')
+  };
+  $('preview220').innerHTML='<div class=guideSteps>'+summary+'</div>'+
+   '<p>Kraken cooldown before cast lag · Target 0.30–0.35 s<br>Opening · '+describe(rows[0].layout)+'<br>Final · '+describe(rows.at(-1).layout)+'</p>'+
+   '<p>Peak cost <b style="color:'+(cost>cap?'#ff9898':'var(--mint)')+'">'+pointText(cost)+'</b> / '+pointText(cap)+' pts'+(cost>cap?' · Short '+pointText(cost-cap):'')+'</p>'+
+   (blocked.length?'<p style="color:#ff9898">Locked · '+blocked.join(', ')+'</p>':'');
+  $('apply220').disabled=!!blocked.length;
+  $('apply220').onclick=()=>{
+   cancelSearch();$('dialog').close();
+   mutate(()=>{phases=rows;idx=0;placing=false;selected=tool=hover=-1;template=null;$('first').value=211;$('last').value=220;$('waveMode').value='fast'});
+   notice('Goblin Gorefest · '+rows.length+' phases loaded. Undo restores your previous plan.')
+  }
+ };
+ $('extra43').onchange=$('tune220').onchange=refresh;
+ refresh()
+}
+
 function openSearch(upgrades){
  if(upgrades&&hasLockedTower())return notice('Raise locked tower levels in Tools or remove those towers first.');
  const action=upgrades?'Optimize upgrades':'Compare presets';
@@ -945,6 +1055,7 @@ function openSearch(upgrades){
  let old=safe('budget'+id+'-'+first,null);
  const current=ledger(phases,stats);
  modal((upgrades?'Optimize upgrades':'Tower presets')+' · '+titles[id],'<p>Waves '+first+'–'+last+' · Phase '+(idx+1)+' · '+(customStats?'Custom stats':imported?'Imported account':'Demo stats')+'</p>'+
+ (!upgrades&&id===0?'<details id=guide220></details>':'')+
  (!stats.checkpoints?'<p>Import a fresh Toolbox JSON for checkpoint points, tower unlocks and upgrade discounts.</p>':'')+
  '<div class="row tools"><label>Point budget<select id=source>'+
  (cp?.points?'<option value=save>Checkpoint · wave '+cp.wave+'</option>':'')+
@@ -954,6 +1065,7 @@ function openSearch(upgrades){
  (upgrades?'<p>Keep tower types and positions in phase '+(idx+1)+'. Reallocate levels and A/B traits, including downgrades. Test all phases and favor survival, fewer leaks, less HP left, then faster clears and lower cost.</p><label>Search size <select id=trials><option value=12>Quick · up to 12 builds</option><option value=36 selected>Standard · up to 36 builds</option><option value=100>Extended · up to 100 builds</option></select></label>':'')+
  '<div class="row tools"><button class=primary id=compare>'+action+'</button><span id=workStatus></span></div><div id=choices></div>'+
  '<details style="margin-top:14px"><summary style="cursor:pointer;color:#83efcf">Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Probabilities use averages. See Model & limits for combat approximations.</p></details>');
+ mountGoblinGuide();
  const source=$('source'),wallet=$('wallet'),msg=$('workStatus'),box=$('choices'),button=$('compare');
  function reset(){cancelSearch();box.replaceChildren();msg.textContent='';button.textContent=action}
  source.value=old!=null?'manual':same?'save':'estimate';
@@ -1527,7 +1639,7 @@ function readPreset(text){
  const v=JSON.parse(text);
  if(!Number.isInteger(v.id)||!maps[v.id]||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some(p=>!Array.isArray(p.layout)))throw Error();
  if(v.id===2&&v.scene!==69)remapAcorn(v);else if(v.version!==2)migrate(v.id,v.phases);
- if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
+ if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy','finalCount'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
  let coords=slots(v.id);if(v.phases.some(p=>p.layout.some((t,i)=>t&&!legal(v.id,coords,p.layout,i,t.x??coords[i].x))))throw Error();
 
  v.phases=v.phases.map(({kind,value,layout})=>({kind,value,layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
