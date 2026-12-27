@@ -153,7 +153,7 @@ aside section{padding:14px}
 .mapTools #zoomReset{min-width:60px;font-variant-numeric:tabular-nums}
 .mapTools #zoomIn,.mapTools #zoomOut{font-size:18px;padding:2px;width:33px}
 #wide{margin-left:4px}
-.canvas.zoomed{overflow:auto;scrollbar-width:thin;scrollbar-color:#506988 #101b2b}
+.canvas.goblinCrop.zoomed{scrollbar-width:none}.canvas.zoomed{overflow:auto;scrollbar-width:thin;scrollbar-color:#506988 #101b2b}
 .zoomed #game{max-width:none;cursor:grab}
 .zoomed #game.panning{cursor:grabbing}
 #mapViewer{width:min(94vw,max(260px,calc((90dvh - 58px)*var(--ratio))));max-width:96vw;max-height:94dvh;padding:0;overflow:hidden;background:#101a2b;box-shadow:0 18px 65px #0009;border:1px solid #41536b}
@@ -167,6 +167,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){#mapViewer[open]{animation:openMap .16s ease-out}@keyframes openMap{from{opacity:.2;transform:scale(.97)}}}
 @media(max-width:700px){.mapTools{width:100%}#wide{margin-left:auto}}
 </style><style>
+#fitBattle[hidden]{display:none}#fitBattle{font-size:12px;color:var(--mint);padding:6px 9px}
 .qrow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:7px 0}.qrow button,#undo,#redo,#overlays{font-size:12px;padding:6px 9px}
 .trayTitle{flex-wrap:wrap;height:auto}#builder #undo{position:static}#builder #hint{padding-right:10px}.qrow[hidden],#replayExtra[hidden],.fold section[hidden],#builder:has(#toolsTray[hidden]) #redo{display:none}
 #lifeBadge,#changes summary,#replayNote{color:#80eed2;font-size:13px}
@@ -187,7 +188,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 .planItem{border-top:1px solid var(--line);padding:8px 0}.planItem strong{margin-right:auto}
 @media(max-width:700px){.fold{width:100%}.trayTitle .fill{display:none}#tip{font-size:11px}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -206,7 +207,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 <div id=palette></div><div id=hint></div></div>
 </section>
 <section class=scene>
-<div class="row head" style="flex-wrap:wrap"><div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span><span id=lifeBadge></span></div><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select><button id=overlays>Overlays</button><div class=mapTools aria-label="Map view"><button id=zoomOut aria-label="Zoom out">−</button><button id=zoomReset title="Reset zoom" aria-label="Reset zoom">100%</button><button id=zoomIn aria-label="Zoom in">+</button><button id=wide aria-haspopup=dialog>⤢ Enlarge map</button></div></div>
+<div class="row head" style="flex-wrap:wrap"><div style="display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap"><strong id=sceneTitle></strong><b id=waveClock style="color:#ffda86;font-size:13px;font-variant-numeric:tabular-nums"></b><span id=record></span><span id=lifeBadge></span></div><button id=forceWave hidden style="background:#234a49;color:#96ffe2;border-color:#409988;padding:7px 12px" title="Call one wave early and keep current enemies on the map">Next wave</button><div class=fill></div><label class=row><input type=checkbox id=route checked>Path</label><select id=ranges aria-label="Tower ranges"><option value=one>Selected range</option><option value=all>All ranges</option><option value=off>Hide ranges</option></select><button id=fitBattle hidden title="Frame enemy spawn and towers for each phase">Fit battle</button><button id=overlays>Overlays</button><div class=mapTools aria-label="Map view"><button id=zoomOut aria-label="Zoom out">−</button><button id=zoomReset title="Reset zoom" aria-label="Reset zoom">100%</button><button id=zoomIn aria-label="Zoom in">+</button><button id=wide aria-haspopup=dialog>⤢ Enlarge map</button></div></div>
 
 <dialog id=mapViewer aria-labelledby=viewerTitle><div id=viewerHead><strong id=viewerTitle></strong></div></dialog><div id=mapStage><div class=canvas><canvas id=game aria-label="Tower platform map"></canvas><div id=tip></div></div></div>
 <div class="row hunter"><img width=32 height=32 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAPFBMVEUAAAAEFQQAAAAIJwglgh8RWheFuTH///++vr71wpXgpXG7fEidXzF1Nw88JhLd3d3A6DqwsLCZmZloSSZfIcJzAAAAAXRSTlMAQObYZgAAAzZJREFUSMeV1YFy2yAYA+Bh9P/raqBp9/7vOknEMUm2XaNr3HPq7wQYuz+2l/NjZvv5akwNX6d3cPtmpjzhVp4yxmjM77im1spT043wn04KmRcnnaDsfZvwnw6wQBwBErUTCgjacRwPDMno23okpoQrzYGSiUVGJC7goY6uNKUXytoRE8oF9GN5ugDHyev3I5TIRJQbzOBprQvMipSTencmDC5QOWGhrCVxjrQOwoTZATnWmkBZYA0Ez+uyNh15uF8MIV2vQNxBhNDqeoOg2OGaXb3BDzXGk2v74g4oZ/gh+LGVpdGu0Yk9uwlpJqT8v9tPdw+9saoCObPTeWUGQPcAKYOUW+x0YmffGMige4CSoLQjfMgQ00Cf4dzCAe3MMeIh3mh2j7A6iNGJAORdwJDZAVhgnYnfAzERlsxVC0Mg/gIxgg98hkrrmvMLZOQTHIC7CC/gevQzA1awW+HpoiIvoGxLJgzoE/URIpKkjiF59yS2rplVQC8S3ODXhFnpgq535PpkGBaUMic64Zfg12YHO79fdN/UZTdh0dyqYS0yhnIqnE4Qy5ZrXRCSAK8sV/g5YbBwGHJ2V7fvXpoDQhNNN34Kfm41cYVc10FIZxW3qI4fOobmhHxt6xXWIye00v25bqZillH+AjMqZ5lNsllpUULGGICaF5i4Qf69EzYxXtUaKDtlUIWWh3LCN8IwDK11FK4PnWBjgECztAs/Vp9vgm+GkYZKp1NdYm/v7wB2SjlAFqB5hEEXcii+Lcfm2SlLQCwRJ6xXmEEXAf5uC5yyqDOJyw2KVe1wpDZ70HUuUSIMvX8ki2ewQm+dy6V6yCqU24Hd6pR2K4SgKkPdMSHjwlN2szhhpXClfvMDDEvv2MnO0sw7qErofQOW+n3X7qXp3hGxQlV6sDzMhV0kidG7DlEiFqhktaSr0Okh3abopGma99AreryugrCc0nWmrcc9BMjqIT3cKZtGaynaHyBUyCZLU0GUubZXo6PuyDlHVfJqaUmsMvwqmYbVc+ORELpyXkpySJVLlkCnlamdOTcOofwWIWoZUMKdGAFEV27/jmehpen3YmZn+WLsLLeXmN1BX8gUfwC6VEnPdjG7dAAAAABJRU5ErkJggg==" alt=""><button id=hunterSettings>Stop Right There</button><span id=hunterStatus></span><div class=fill></div><button id=locate>Position Hunter</button><button id=cast>Cast now</button></div>
@@ -773,8 +774,7 @@ function placeHunter(e){
  hunter=hunterConfig(id,stats,{...hunter,x,lane:lane.i});placing=false;save();render()
 }
 function loadMap(n){
- mapZoom=1;pan=null;
- stop();id=n;pts=slots(id);store('map',id);$('map').value=id;
+ stop();mapZoom=1;pan=null;id=n;pts=slots(id);store('map',id);$('map').value=id;
  let plan=safe(workspaceKey(id),null);
  if(id===2&&!plan){
   const old=safe('workspace2',null);
@@ -848,7 +848,7 @@ function phaseUI(){
  $('toolsTray').hidden=!!(worker||run);
  $('editBar').hidden=!(run||worker);
  $('editState').textContent=(worker?'Simulating':'Replay')+' · Phase '+(idx+1);
- $('replayBar').hidden=!run;
+ $('fitBattle').hidden=!run;$('replayBar').hidden=!run;
  $('simStatus').hidden=!run&&!worker;
  $('metrics').hidden=!run;
  $('deselect').hidden=tool<0&&selected<0;
@@ -1377,6 +1377,7 @@ let mapZoom=1,pan=null;
 const viewport=canvas.parentElement,simMain=$('mapStage'),mapTools=$('wide').parentElement,toolsHome=mapTools.parentElement;
 const viewer=$('mapViewer');let priorView;
 function sizeMap(w,h){
+ viewport.classList.remove('goblinCrop');$('zoomReset').title='Reset zoom';
  viewport.classList.toggle('zoomed',mapZoom>1);
  viewport.style.height=mapZoom>1?Math.ceil(h)+'px':'';
  canvas.style.width=w*mapZoom+'px';canvas.style.height=h*mapZoom+'px';
@@ -1385,7 +1386,57 @@ function sizeMap(w,h){
  canvas.title=mapZoom>1?'Drag empty space to pan. Click the zoom percentage to reset.':'';
  if(mapZoom===1)viewport.scrollLeft=viewport.scrollTop=0
 }
+let editorCamera=null,autoFrame=false,framedPhase=-1;
+function fitBattle(){
+ const [x,,y]=maps[id].path[0], [kind,px,py]=sceneActors[id],portal=atlas['portal'+kind];
+ let left=Math.min(x-46,px-12),right=Math.max(x+46,px+portal.w+12);
+ let top=Math.min(y-110,py-16),bottom=Math.max(y+28,py+portal.h+12);
+ const layout=phases[idx].layout;
+ layout.forEach((t,i)=>{
+  if(!t)return;
+  const cx=position(i,layout),cy=pts[i].y;
+  left=Math.min(left,cx-52);right=Math.max(right,cx+52);
+  top=Math.min(top,cy-124);bottom=Math.max(bottom,cy+32)
+ });
+ const {scale,w,h}=view;
+ if(id===0){
+  // Keep the whole lower Goblin arena in frame across all phase changes.
+  // Expand above the portal only when the player placed towers up there.
+  let ceiling=534;
+  for(const p of phases)p.layout.forEach((tower,i)=>{if(tower)ceiling=Math.min(ceiling,Math.max(0,pts[i].y-124))});
+  const span=sceneSize[0][1]-ceiling;
+  mapZoom=clamp(viewport.offsetWidth/w,1,3);
+  sizeMap(w,h);
+  viewport.classList.add('zoomed','goblinCrop');
+  viewport.style.height=Math.ceil(span*scale*mapZoom)+'px';
+  viewport.scrollLeft=0;viewport.scrollTop=viewport.scrollHeight-viewport.clientHeight;
+  $('zoomOut').disabled=ceiling===0&&mapZoom===1;
+  $('zoomReset').title='Show full map';
+  framedPhase=idx;
+  $('tip').style.display='none';ghost=null;hover=-1;
+  return
+ }
+ left=Math.max(left,0);right=Math.min(right,w/scale);
+ top=Math.max(top,0);bottom=Math.min(bottom,h/scale);
+ // Reserve space for native scrollbars. Never crop a tower to force a closer view.
+ const factor=Math.min((viewport.offsetWidth-16)/(right-left),(h-16)/(bottom-top))/scale;
+ mapZoom=clamp(Math.floor(factor*100)/100,1,3);
+ sizeMap(w,h);
+ viewport.scrollLeft=(left+right)*scale*mapZoom/2-viewport.clientWidth/2;
+ viewport.scrollTop=(top+bottom)*scale*mapZoom/2-viewport.clientHeight/2;
+ framedPhase=idx;
+ $('tip').style.display='none';ghost=null;hover=-1
+}
+function restoreCamera(){
+ autoFrame=false;framedPhase=-1;
+ if(!editorCamera)return;
+ const [zoom,x,y]=editorCamera;editorCamera=null;
+ mapZoom=zoom;sizeMap(view.w,view.h);
+ viewport.scrollLeft=x;viewport.scrollTop=y
+}
+$('fitBattle').onclick=()=>{autoFrame=true;framedPhase=-1;draw()};
 function zoomMap(z){
+ autoFrame=false;
  const r=canvas.getBoundingClientRect(),v=viewport.getBoundingClientRect();
  const cx=(v.left+viewport.clientWidth/2-r.left)/r.width,cy=(v.top+viewport.clientHeight/2-r.top)/r.height;
  mapZoom=clamp(z,1,3);sizeMap(view.w,view.h);
@@ -1398,7 +1449,7 @@ $('zoomOut').onclick=()=>zoomMap(mapZoom-.25);
 $('zoomReset').onclick=()=>zoomMap(1);
 function openMap(){
  if(viewer.open)return;
- priorView=[mapZoom,viewport.scrollLeft,viewport.scrollTop];
+ priorView=[mapZoom,viewport.scrollLeft,viewport.scrollTop,autoFrame];
  simMain.style.height=viewport.offsetHeight+'px';
  const [w,h]=sceneSize[id];
  viewer.style.setProperty('--ratio',w/(hasLowSlot()?1014:h));
@@ -1414,8 +1465,8 @@ function closeMap(){
  viewer.close();simMain.append(viewport);toolsHome.append(mapTools);
  simMain.style.height='';$('wide').textContent='⤢ Enlarge map';$('wide').removeAttribute('aria-label');
  $('tip').style.display='none';pan=drag=ghost=null;hover=-1;
- canvas.classList.remove('panning');mapZoom=priorView[0];background=null;draw();
- viewport.scrollLeft=priorView[1];viewport.scrollTop=priorView[2]
+ canvas.classList.remove('panning');mapZoom=priorView[0];autoFrame=priorView[3]&&!!run;background=null;draw();
+ if(!autoFrame){viewport.scrollLeft=priorView[1];viewport.scrollTop=priorView[2]}
 }
 $('wide').onclick=()=>viewer.open?closeMap():openMap();
 viewer.oncancel=e=>{e.preventDefault();closeMap()};
@@ -1478,7 +1529,8 @@ hunterBody.onload=()=>draw();
 // Wind Walker · CharFam28. The opaque frame occupies (10,10) through (43,75).
 hunterBody.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEoAAAB0BAMAAADQjrmfAAAAHlBMVEUAAAAAAAAWgycdSx00vSf3//cwKy6YYjN/OyqW6Zq/kXJOAAAAAXRSTlMAQObYZgAAAQNJREFUWMPt1cGtg0AQA9DfgltwC26BFmiBFmghLWy332OReyRfImUNDByetCPYEX873xGgVxEOj6m1stAhSkalChtIAa2CZDaHXaXCON3bGXUK4KxFwKxTUN7oifMEGxU2661zAqFUIt/KqFOUohbYqCSvc60FGLVKQEKgUkHeNIlXLhUOPQxGjQIpPuNhV6hhUsYjAyIUCtAMxxAfRoXKxsF07hMkKiXOJ0rzoAo1KCM2zRN+KpRZFGfRWiFq0qsLgPJbIIBSmbn3ufxcK0rzpdWr/BXm5iVbdaXx1F5lI6Y2Kgx46caValSoca/7NkjtlQFcWxXmPPUztbOzs7Pzm/kH3xWma7SUGIgAAAAASUVORK5CYII=';
 function draw(){
- if(!background||view.screenHeight!==(viewer.open?window.innerHeight*.90-58:0)||view.map!==id||view.low!==hasLowSlot()||(canvas.parentElement.offsetWidth||900)!==view.available){setupCanvas();view.map=id}
+ if(!background||view.screenHeight!==(viewer.open?window.innerHeight*.90-58:0)||view.map!==id||view.low!==hasLowSlot()||(canvas.parentElement.offsetWidth||900)!==view.available){setupCanvas();view.map=id;framedPhase=-1}
+ if(autoFrame&&run&&framedPhase!==idx)fitBattle();
  let g=ctx,{w,h,ox,oy,scale}=view;
  g.setTransform(1,0,0,1,0,0);g.drawImage(background,0,0);
  g.setTransform(2*scale,0,0,2*scale,2*ox,2*oy);g.imageSmoothingEnabled=false;
@@ -1547,7 +1599,7 @@ canvas.onpointermove=e=>{
  if(pan&&pan.id===e.pointerId){
   let dx=e.clientX-pan.x,dy=e.clientY-pan.y;
   if(pan.active||Math.hypot(dx,dy)>5){
-   pan.active=true;canvas.classList.add('panning');viewport.scrollLeft=pan.left-dx;viewport.scrollTop=pan.top-dy;
+   autoFrame=false;pan.active=true;canvas.classList.add('panning');viewport.scrollLeft=pan.left-dx;viewport.scrollTop=pan.top-dy;
    $('tip').style.display='none';ghost=null;hover=-1;draw();return
   }
  }
@@ -1559,7 +1611,7 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerleave=()=>{hover=-1;ghost=null;$('tip').style.display='none';draw()};
 canvas.onpointercancel=()=>{pan=null;canvas.classList.remove('panning');drag=ghost=null;draw()};
-canvas.onpointerdown=e=>{if(e.button===0){drag=hit(e);pan=mapZoom>1&&(drag<0||run||placing)?{id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop}:null;canvas.setPointerCapture(e.pointerId)}};
+canvas.onpointerdown=e=>{if(e.button===0){drag=hit(e);pan=(mapZoom>1||viewport.classList.contains('goblinCrop'))&&(drag<0||run||placing)?{id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop}:null;canvas.setPointerCapture(e.pointerId)}};
 canvas.onpointerup=e=>{
  const moved=pan?.active;pan=null;canvas.classList.remove('panning');
  if(moved){drag=ghost=null;return}
@@ -1579,7 +1631,7 @@ canvas.oncontextmenu=e=>{e.preventDefault();let i=hit(e);if(i>=0&&!run&&!worker)
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(viewer.open){e.preventDefault();closeMap();return}placing=false;selected=tool=-1;render()}});
 window.onresize=draw;$('ranges').onchange=$('route').onchange=draw;
 function pause(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶'}
-function stop(){pause();worker?.terminate();worker=null;pin=-1;nextFrame=frame=run=null;elapsed=0;$('run').textContent='▶  Simulate'}
+function stop(keepCamera=false){pause();if(!keepCamera)restoreCamera();worker?.terminate();worker=null;pin=-1;nextFrame=frame=run=null;elapsed=0;$('run').textContent='▶  Simulate'}
 function dpsDelta(d){
  if(d.delta===null)return '—';
  let pct=Math.round(d.delta*1000)/10;
@@ -1656,7 +1708,13 @@ function start(resume={}){
  if(worker){stop();render();return}
  if(hasLockedTower())return notice('A placed tower is locked. Raise its Construction level in Tools or remove it from the layout.');
  if(!phases[0].layout.some(Boolean))return notice('Place a tower in the first phase or apply a tower preset.');
- stop();idx=0;selected=tool=-1;worker=new Worker(simWorker);$('run').textContent='Cancel';render();
+ const resumeCamera=resume.at!=null&&editorCamera;
+ stop(!!resumeCamera);
+ if(!resumeCamera){
+  editorCamera=[mapZoom,viewport.scrollLeft,viewport.scrollTop];
+  autoFrame=true;framedPhase=-1
+ }
+ idx=0;selected=tool=-1;worker=new Worker(simWorker);$('run').textContent='Cancel';render();
  worker.onmessage=({data})=>{
  if(data.error){stop();render();notice(data.error);return}
  if(data.run){run=data.run;registerRun(run,resume);run.calls=resume.calls||{};worker.terminate();worker=null;$('run').textContent='▶  Simulate';seek(resume.at||0);selected=resume.selection??-1;render();if(resume.at==null&&options.boss&&pauseMarks.some(m=>m.key==='boss'&&m.time===0))$('replayNote').textContent='Paused · Boss wave';else if(resume.wasPlaying!==false&&elapsed<run.frames.at(-1).time)play()}
