@@ -200,7 +200,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 .phaseNote textarea{display:block;margin:6px 0 4px;padding:8px;min-height:76px;height:auto;font-size:13px;line-height:1.45;font-weight:400}
 .noteHint{font-size:11px;color:var(--dim)}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.6</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.7</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -387,7 +387,7 @@ function simulate(cfg,progress){
  function activate(){
  phase++;perPhase.push(0);let next=configure(id,phases[phase].layout,stats,lag);
  for(let v of next){let old=ts.find(w=>w.i===v.i&&w.t===v.t&&w.path===v.path&&w.lv===v.lv);v.log=damage.length;damage.push({phase,i:v.i,t:v.t,lv:v.lv,path:v.path,x:v.x,y:v.y,dealt:0,boss:0,kills:0});v.next=old?.next??time;v.stun=old?.stun||0;v.pets=old?.pets||[];v.fired=old?.fired??time;
- if(!cfg.fast&&v.t!==5)cooldowns[v.log]=[]
+ if(!cfg.fast)cooldowns[v.log]=[]
  }
  ts=next;events.push({time,phase,hp:tally().hp})
  }
@@ -523,7 +523,7 @@ function simulate(cfg,progress){
  }
  // Log only changes to the actual attack / summon timer, including Void reductions.
  if(!cfg.fast)for(const u of ts){
-  if(u.t===5)continue;
+  // Passive Party Starters stay ready and only need stun updates.
   const full=u.t===6&&u.pets.length>=4+u.A;
   if(u.savedNext===u.next&&u.savedFull===full&&u.savedStun===u.stun)continue;
   cooldowns[u.log].push(tick,Math.round(u.fired*1000),Math.round(u.next*1000),Math.round(u.stun*1000),+full);
@@ -2166,7 +2166,7 @@ function timerTip(i){
  if(!run||!frame||!options.clocks)return '';
  const j=run.damage.findIndex(v=>v.phase===idx&&v.i===i);
  const state=clockState(run.cooldowns[j],elapsed);
- return !state?'':' · '+(state.stunned?'Stunned':state.seconds>0?state.seconds.toFixed(2)+' s left':state.full?'Summon limit':'Ready')
+ return !state?'':' · '+(state.stunned?'Stunned':run.damage[j].t===5?'Active':state.seconds>0?state.seconds.toFixed(2)+' s left':state.full?'Summon limit':'Ready')
 }
 function towerTip(i){
  const u=configure(id,phases[idx].layout,stats,safe('lag',.3)).find(v=>v.i===i);
@@ -2177,7 +2177,7 @@ function preferences(title,entries){
  '<p>Editor shortcuts · Ctrl+C / Ctrl+V copy and place · Ctrl+D duplicate · + / − level · Delete sell · Ctrl+Z / Ctrl+Y undo and redo · Esc deselect</p>');
  for(const [k] of entries)$('pref'+k).onchange=e=>{options[k]=e.target.checked;store('viewOptions',options);draw()}
 }
-$('overlays').onclick=()=>preferences('Map overlays',[['clocks','Tower cooldowns · Clockwise recharge, green when ready'],['speed','Green · Party speed'],['crit','Gold · Stormcaller crit'],['idle','Red · Stunned or no target in range'],['root','Purple · Stop Right There radius'],['kraken','Blue · Kraken targeting reach'],['changes','Phase changes · + placed / − removed / △ edited'],['bossFlag','Boss HP bars · Gold below the 60% marker']]);
+$('overlays').onclick=()=>preferences('Map overlays',[['clocks','Tower cooldowns · Green when ready or giving passive support'],['speed','Green · Party speed'],['crit','Gold · Stormcaller crit'],['idle','Red · Stunned or no target in range'],['root','Purple · Stop Right There radius'],['kraken','Blue · Kraken targeting reach'],['changes','Phase changes · + placed / − removed / △ edited'],['bossFlag','Boss HP bars · Gold below the 60% marker']]);
 $('autoPause').onclick=()=>{pause();preferences('Pause replay automatically',[['phase','When the layout changes'],['leak','At the first leak'],['boss','When the boss wave starts']])};
 function clockState(events,t){
  if(!events?.length)return null;
@@ -2188,10 +2188,10 @@ function clockState(events,t){
   seconds:Math.max(0,end-now)/1000,stunned:events[i+3]>now,full:!!events[i+4]}
 }
 function drawCooldowns(g,phase,t){
- const tau=Math.PI*2,top=-Math.PI/2,r=clamp(7/view.scale,6,12);
+ const tau=Math.PI*2,top=-Math.PI/2,r=clamp(5/view.scale,4.5,8.5);
  g.save();g.lineCap='round';
  run.damage.forEach((tower,j)=>{
-  if(tower.phase!==phase||tower.t===5)return;
+  if(tower.phase!==phase)return;
   const state=clockState(run.cooldowns[j],t);if(!state)return;
   const {progress,stunned,full}=state,angle=top+progress*tau;
   const x=tower.x,y=Math.max(r+3,tower.y-65-r*1.2);
@@ -2200,8 +2200,8 @@ function drawCooldowns(g,phase,t){
   g.beginPath();g.arc(x,y,r,0,tau);g.fill();g.stroke();
   g.lineWidth=r*.22;g.strokeStyle='#465773';g.stroke();
   g.strokeStyle=color;g.beginPath();g.arc(x,y,r,top,angle);g.stroke();
-  g.lineWidth=r*.14;g.beginPath();
-  for(let k=0;k<4;k++){const a=k*tau/4;g.moveTo(x+r*.68*Math.cos(a),y+r*.68*Math.sin(a));g.lineTo(x+r*.78*Math.cos(a),y+r*.78*Math.sin(a))}
+  g.lineWidth=r*.2;g.beginPath();
+  if(r*view.scale>=7)for(let k=0;k<4;k++){const a=k*tau/4;g.moveTo(x+r*.68*Math.cos(a),y+r*.68*Math.sin(a));g.lineTo(x+r*.78*Math.cos(a),y+r*.78*Math.sin(a))}
   g.stroke();g.beginPath();g.strokeStyle=progress<1&&!stunned?'#fff':color;
   if(stunned){for(const d of [-1,1]){g.moveTo(x+d*r*.22,y-r*.38);g.lineTo(x+d*r*.22,y+r*.38)}}
   else if(progress<1){g.moveTo(x,y);g.lineTo(x+r*.68*Math.cos(angle),y+r*.68*Math.sin(angle))}
