@@ -88,6 +88,11 @@ header .wrap{height:60px}
 #palette .on{box-shadow:inset 0 0 0 1px #68e3c3;background:#163c40;border-color:#68e3c3}
 #palette .on:after{content:'✓';position:absolute;right:3px;top:1px;color:#8efde0}
 #toolsTray:has(.on) #hint{color:var(--mint)}
+#editBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#202e44}
+#editState{font-size:14px;color:#dfebff}
+#edit{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;background:#ffda86;color:#21190c;border:1px solid #ffe8b6;border-radius:8px;font-size:14px;font-weight:700;padding:9px 16px;min-height:40px}
+#edit:hover{background:#ffe8b6;color:#21190c}#edit:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:520px){#editBar{padding:6px 9px}#editState{font-size:12px}#edit{padding:8px 10px}}
 #builder [hidden],#metrics[hidden],#replayBar[hidden],#simStatus[hidden]{display:none}
 aside section{padding:14px}
 #inspector{border-top:2px solid #759ce0}
@@ -155,7 +160,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){#mapViewer[open]{animation:openMap .16s ease-out}@keyframes openMap{from{opacity:.2;transform:scale(.97)}}}
 @media(max-width:700px){.mapTools{width:100%}#wide{margin-left:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.16.5</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.16.6</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -169,6 +174,7 @@ body:has(#mapViewer[open]){overflow:hidden}
  <div id=balance aria-live=polite><span id=balanceLabel></span><strong id=balanceValue></strong></div>
 </div>
 <div class=funds><div id=fundsUsed></div></div>
+<div id=editBar hidden><strong id=editState></strong><button id=edit title="Stop the simulation and edit the current phase"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 12-12 4 4-12 12-5 1zM14 6l4 4"/></svg>Edit towers</button></div>
 <div id=toolsTray><div class=trayTitle><strong>Towers</strong><span id=planCost></span><span id=phaseCost title="Cost to build the selected phase from an empty map">Current phase cost <strong id=setupCost></strong></span><span class=fill></span><button id=undo>Undo</button><button id=deselect hidden>Done</button></div>
 <div id=palette></div><div id=hint></div></div>
 </section>
@@ -178,7 +184,7 @@ body:has(#mapViewer[open]){overflow:hidden}
 <dialog id=mapViewer aria-labelledby=viewerTitle><div id=viewerHead><strong id=viewerTitle></strong></div></dialog><div id=mapStage><div class=canvas><canvas id=game aria-label="Tower platform map"></canvas><div id=tip></div></div></div>
 <div class="row hunter"><img width=32 height=32 src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CAMAAACfWMssAAAAPFBMVEUAAAAEFQQAAAAIJwglgh8RWheFuTH///++vr71wpXgpXG7fEidXzF1Nw88JhLd3d3A6DqwsLCZmZloSSZfIcJzAAAAAXRSTlMAQObYZgAAAzZJREFUSMeV1YFy2yAYA+Bh9P/raqBp9/7vOknEMUm2XaNr3HPq7wQYuz+2l/NjZvv5akwNX6d3cPtmpjzhVp4yxmjM77im1spT043wn04KmRcnnaDsfZvwnw6wQBwBErUTCgjacRwPDMno23okpoQrzYGSiUVGJC7goY6uNKUXytoRE8oF9GN5ugDHyev3I5TIRJQbzOBprQvMipSTencmDC5QOWGhrCVxjrQOwoTZATnWmkBZYA0Ez+uyNh15uF8MIV2vQNxBhNDqeoOg2OGaXb3BDzXGk2v74g4oZ/gh+LGVpdGu0Yk9uwlpJqT8v9tPdw+9saoCObPTeWUGQPcAKYOUW+x0YmffGMige4CSoLQjfMgQ00Cf4dzCAe3MMeIh3mh2j7A6iNGJAORdwJDZAVhgnYnfAzERlsxVC0Mg/gIxgg98hkrrmvMLZOQTHIC7CC/gevQzA1awW+HpoiIvoGxLJgzoE/URIpKkjiF59yS2rplVQC8S3ODXhFnpgq535PpkGBaUMic64Zfg12YHO79fdN/UZTdh0dyqYS0yhnIqnE4Qy5ZrXRCSAK8sV/g5YbBwGHJ2V7fvXpoDQhNNN34Kfm41cYVc10FIZxW3qI4fOobmhHxt6xXWIye00v25bqZillH+AjMqZ5lNsllpUULGGICaF5i4Qf69EzYxXtUaKDtlUIWWh3LCN8IwDK11FK4PnWBjgECztAs/Vp9vgm+GkYZKp1NdYm/v7wB2SjlAFqB5hEEXcii+Lcfm2SlLQCwRJ6xXmEEXAf5uC5yyqDOJyw2KVe1wpDZ70HUuUSIMvX8ki2ewQm+dy6V6yCqU24Hd6pR2K4SgKkPdMSHjwlN2szhhpXClfvMDDEvv2MnO0sw7qErofQOW+n3X7qXp3hGxQlV6sDzMhV0kidG7DlEiFqhktaSr0Okh3abopGma99AreryugrCc0nWmrcc9BMjqIT3cKZtGaynaHyBUyCZLU0GUubZXo6PuyDlHVfJqaUmsMvwqmYbVc+ORELpyXkpySJVLlkCnlamdOTcOofwWIWoZUMKdGAFEV27/jmehpen3YmZn+WLsLLeXmN1BX8gUfwC6VEnPdjG7dAAAAABJRU5ErkJggg==" alt=""><button id=hunterSettings>Stop Right There</button><span id=hunterStatus></span><div class=fill></div><button id=locate>Position Hunter</button><button id=cast>Cast now</button></div>
 <div id=metrics></div>
-<div id=replayBar class="row playbar"><button id=play aria-label="Play or pause">▶</button><button id=restart title="Rewind">↺</button><span id=clock>00:00</span><input type=range id=seek min=0 max=1 value=0 step=.1 aria-label="Time"><select id=speed aria-label="Replay speed"><option>1×</option><option>5×</option><option>20×</option><option selected>60×</option><option>300×</option><option>900×</option></select><button id=edit>Edit</button></div>
+<div id=replayBar class="row playbar"><button id=play aria-label="Play or pause">▶</button><button id=restart title="Rewind">↺</button><span id=clock>00:00</span><input type=range id=seek min=0 max=1 value=0 step=.1 aria-label="Time"><select id=speed aria-label="Replay speed"><option>1×</option><option>5×</option><option>20×</option><option selected>60×</option><option>300×</option><option>900×</option></select></div>
 <div id=simStatus class="row status"><span id=state></span><div class=fill></div><button id=events>Run report</button></div></section>
 
 </div><aside>
@@ -886,6 +892,8 @@ $('deselect').onclick=()=>{tool=selected=-1;placing=false;render()};
 function phaseUI(){
  displayFunds();
  $('toolsTray').hidden=!!(worker||run);
+ $('editBar').hidden=!(run||worker);
+ $('editState').textContent=(worker?'Simulating':'Replay')+' · Phase '+(idx+1);
  $('replayBar').hidden=!run;
  $('simStatus').hidden=!run&&!worker;
  $('metrics').hidden=!run;
@@ -1355,7 +1363,7 @@ function update(){
  $('nextSwitch').textContent=hint
  }
  $('clock').textContent=time(elapsed);$('seek').max=end||1;$('seek').value=elapsed;
- for(let k of ['seek','restart','events','edit'])$(k).disabled=!run;
+ for(let k of ['seek','restart','events'])$(k).disabled=!run;
  const n=frame?.wave??+$('first').value;
  const boss=n%10===0;
  const next=$('forceWave'),endWave=+$('last').value;
