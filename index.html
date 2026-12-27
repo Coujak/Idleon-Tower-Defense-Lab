@@ -317,8 +317,21 @@ aside .fold{width:100%}
  .fold:not(.closed) :is(#presetPanel,#phasePanel)>.row:first-child{grid-template-columns:minmax(0,1fr) 134px}
  #phasePanel>.row:first-child strong{font-size:14px}
 }
+
+#phaseSearch{width:100%;margin-top:8px;color:var(--mint);font-size:12px;padding:7px}
+#batchJump{color:var(--mint)}#multi,#batchJump{font-size:12px;padding:6px 9px}
+#batch{display:grid;grid-template-columns:1fr 1.45fr auto;align-items:end;gap:6px}
+#batch input{display:block;width:100%;margin-top:4px}
+#batch label{min-width:0}
+#batch button{padding:8px;font-size:13px;height:37px}
+#groupSell{color:#ffabab}
+.phaseCompare{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.phaseCompare>*{background:#101b2d;overflow-wrap:anywhere;padding:7px}
+.phaseCompare b:nth-child(3n){color:var(--mint)}
+#phaseResults ul{padding-left:18px}
+#phaseResults li{margin:5px 0}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.19.11</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.20.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button id=optimize disabled>Optimize upgrades</button><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -333,7 +346,7 @@ aside .fold{width:100%}
 </div>
 <div class=funds><div id=fundsUsed></div></div>
 <div id=editBar hidden><strong id=editState></strong><button id=edit title="Stop the simulation and edit the current phase"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m4 16 12-12 4 4-12 12-5 1zM14 6l4 4"/></svg>Edit towers</button></div>
-<div id=toolsTray><div class=trayTitle><strong>Towers</strong><span id=planCost></span><span id=phaseCost title="Cost to build the selected phase from an empty map">Current phase cost <strong id=setupCost></strong></span><span class=fill></span><button id=undo>Undo</button><button id=redo>Redo</button><button id=deselect hidden>Done</button></div>
+<div id=toolsTray><div class=trayTitle><strong>Towers</strong><span id=planCost></span><span id=phaseCost title="Cost to build the selected phase from an empty map">Current phase cost <strong id=setupCost></strong></span><span class=fill></span><button id=batchJump hidden>Edit selection</button><button id=multi aria-pressed=false title="Ctrl-click to toggle towers, Shift-drag a box or double-click a tower type">Select multiple</button><button id=undo>Undo</button><button id=redo>Redo</button><button id=deselect hidden>Done</button></div>
 <div id=palette></div><div id=hint></div></div>
 </section>
 <section class=scene>
@@ -348,7 +361,7 @@ aside .fold{width:100%}
 </div><aside>
 <section id=presetPanel><div class="row"><strong>Presets</strong><div class=panelActions><button id=preset>Tower presets</button></div></div>
 <div class=qrow><button id=myPlans>My layouts</button><button id=resetMap>Reset map</button></div><div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><input id=planfile hidden type=file accept=".json,application/json"></section>
-<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
+<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><button id=phaseSearch>Optimize phases</button><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
 <section id=inspector></section>
 
 </aside></div>
@@ -1034,7 +1047,7 @@ $('editBudget').onclick=()=>{
  $('useEstimate').onclick=()=>apply(null);
  $('setFunds').onclick=()=>{const n=$('budgetInput').valueAsNumber;if(Number.isSafeInteger(n)&&n>=0)apply(n);else $('budgetError').textContent='Enter a whole number of points.'}
 };
-$('deselect').onclick=()=>{tool=selected=-1;placing=false;render()};
+$('deselect').onclick=()=>{clearGroup();tool=selected=-1;placing=false;render()};
 const expandedNotes=new WeakSet();
 const phaseNote=value=>typeof value==='string'?value.slice(0,2000):'';
 function bindPhaseNotes(){
@@ -1083,8 +1096,8 @@ function phaseUI(){
  $('fitBattle').hidden=!!worker;$('fitBattle').textContent=run?'Fit battle':'Fit width';$('fitBattle').title=run?'Frame enemy spawn and towers for each phase':'Fill the editor width';$('replayBar').hidden=!run;
  $('simStatus').hidden=!run&&!worker;
  $('metrics').hidden=!run;
- $('deselect').hidden=tool<0&&selected<0;
- $('hint').textContent=tool>=0?'Placing '+names[tool]+' · Click green sections to place · Esc to finish':selected>=0?'Drag to move · Right-click to remove':'Choose a tower, then click a green section on the map.';
+ $('deselect').hidden=tool<0&&selected<0&&!groupPaste&&!multi;
+ $('hint').textContent=groupPaste?'Click a free spot to place the group · Esc to cancel':group.size>1?group.size+' selected · Edit together in Tower upgrades · Esc to clear':multi?'Click towers to toggle them · Double-click for all of one type':tool>=0?'Placing '+names[tool]+' · Click green sections to place · Esc to finish':selected>=0?'Drag to move · Right-click to remove':'Pick a tower to place · Ctrl + click to select multiple · Shift + drag a box';
  $('importPreset').disabled=!!worker;
  $('exportPreset').disabled=!phases.some(p=>p.layout.some(Boolean));
  let live=!!(run||worker),p=phases[idx];
@@ -1563,6 +1576,215 @@ function openSearch(){
  }
 };
 
+let group=new Set(),groupRow=null,boxDrag=null,groupPaste=null,multi=false;
+function clearGroup(){
+ group.clear();groupRow=boxDrag=groupPaste=null;multi=false
+}
+function pickGroup(ids,mode=false){
+ const row=phases[idx].layout;
+ group=new Set(ids.filter(i=>row[i]));groupRow=row;multi=mode;
+ selected=[...group].at(-1)??-1;tool=-1;placing=false;groupPaste=null;
+ render()
+}
+$('batchJump').onclick=()=>{
+ const panel=$('inspector');if(panel.hidden)panel.parentElement.querySelector('.foldToggle').click();
+ panel.scrollIntoView({block:'nearest'});$('batchLv')?.focus({preventScroll:true})
+};
+$('multi').onclick=()=>multi?(clearGroup(),selected=-1,render()):pickGroup(selected>=0?[selected]:[],true);
+function groupChange(fn){
+ const list=[...group],row=phases[idx].layout;
+ if(run||worker||groupRow!==row||!list.length)return;
+ mutate(()=>{for(const i of list)fn(row[i],i)})
+}
+function sellGroup(){
+ groupChange((v,i)=>{phases[idx].layout[i]=null;selected=-1})
+}
+function groupCopy(){
+ const row=phases[idx].layout,ids=[...group].sort((a,b)=>pts[a].y-pts[b].y||position(a,row)-position(b,row));
+ const origin=ids[0];
+ clipboard=ids.map(i=>({v:clone(row[i]),dx:position(i,row)-position(origin,row),dy:pts[i].y-pts[origin].y}));
+ beginPaste()
+}
+function beginPaste(){
+ clearGroup();selected=tool=-1;placing=false;groupPaste=clipboard;groupRow=phases[idx].layout;render()
+}
+function pasteAt(d){
+ if(!d?.ok)return notice('Choose an open spot for the first tower.');
+ const row=phases[idx].layout.slice(),placed=[];
+ for(const {v,dx,dy} of groupPaste){
+  const x=d.x+dx,i=pts.findIndex((p,j)=>p.y===d.y+dy&&!row[j]&&legal(id,pts,row,j,x));
+  if(i<0)return notice('The whole group needs to fit. Try another spot.');
+  row[i]={...v,x};placed.push(i)
+ }
+ mutate(()=>{phases[idx].layout=groupRow=row;group=new Set(placed);selected=placed.at(-1);groupPaste=null})
+}
+function groupInspector(div){
+ const units=[...group].map(i=>groupRow[i]),max=Math.min(...units.map(v=>levelLimit(v.t,stats)));
+ div.innerHTML='<strong>'+units.length+' towers selected</strong><p>'+[...new Set(units.map(v=>v.t))].map(t=>units.filter(v=>v.t===t).length+' × '+names[t]).join(' · ')+'</p>'+
+ '<form id=batch><label>Level<input type=number id=batchLv min=1 max='+max+' placeholder="Keep"></label><label>Traits<input id=batchPath placeholder="Keep or AABBB" pattern="[aAbB]+" maxlength='+Math.floor(max/5)+'></label><button class=primary>Apply</button></form>'+
+ '<p>Traits apply from the first slot. Unspecified slots keep their traits. New slots default to A.</p><div class=qrow><button id=groupCopy>Copy group</button><button id=groupSell>Sell selected</button><button id=groupDone>Done</button></div>';
+ $('batch').onsubmit=e=>{
+  e.preventDefault();const level=$('batchLv').valueAsNumber,path=$('batchPath').value.toUpperCase();
+  if(!level&&!path)return;
+  if(units.some(v=>path.length>Math.floor((level||v.lv)/5)))return notice('Each tower needs five levels per trait. Shorten the path or raise the level.');
+  groupChange(v=>{v.lv=level||v.lv;v.path=(path+v.path.slice(path.length)).padEnd(Math.floor(v.lv/5),'A').slice(0,Math.floor(v.lv/5))})
+ };
+ $('groupCopy').onclick=groupCopy;$('groupSell').onclick=sellGroup;$('groupDone').onclick=()=>$('deselect').click()
+}
+function syncGroup(){
+ if(run||worker||tool>=0||placing||(groupRow&&groupRow!==phases[idx].layout)||(group.size&&(!group.has(selected)||!groupRow[selected])))clearGroup();
+ $('batchJump').hidden=group.size<2;
+ $('multi').setAttribute('aria-pressed',String(multi));
+ $('multi').classList.toggle('on',multi);
+ $('phaseSearch').disabled=!!(run||worker)||!phases[0].layout.some(Boolean);
+}
+
+function comparePhases(cfg){
+ const {phases,budget,goal,stats,id}=cfg,grid=slots(id),seen=new Set();
+ let base,best,tried=0,over=0;
+ function rank(v){
+  const result=v.status==='Cleared'?0:v.status==='Lives lost'?2:1;
+  const cost=v.peak,seconds=v.time,lives=v.leaks;
+  return [result,...(result?[v.hp,-v.kills,lives]:[]),...(goal==='fast'?[seconds,lives,cost]:goal==='cost'?[cost,lives,seconds]:goal==='safe'?[lives,seconds,cost]:[seconds+60*lives+60*cost/Math.max(1,budget),lives,cost]),v.spent]
+ }
+ function better(a,b){
+  if(!b)return true;
+  const x=rank(a),y=rank(b);
+  for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]<y[i];
+  return false
+ }
+ function test(rows,initial=false){
+  const key=JSON.stringify(rows);
+  if(seen.has(key))return;
+  seen.add(key);
+  const {peak,spent}=ledger(rows,stats).at(-1);
+  if(!initial&&(!Number.isSafeInteger(peak)||peak>budget)){over++;return}
+  const r=simulate({...cfg,phases:rows,fast:true}),f=r.frames.at(-1);
+  const result={rows,peak,spent,time:f.time,hp:f.hp,kills:f.kills,leaks:f.leaks,status:r.status,reached:r.events.length};
+  if(initial)base=result;
+  if(peak<=budget&&Number.isSafeInteger(peak)&&better(result,best))best=result;
+  tried++;postMessage({tried,over})
+ }
+ test(phases,true);
+ function choices(rows){
+  const timings=[],builds=[],support=[];
+  rows.forEach((p,j)=>{
+   const change=(data)=>rows.map((q,k)=>k===j?{...q,...data}:q);
+   if(j&&cfg.timing){
+    const k=p.kind,n=p.value,count=['count','finalCount'].includes(k);
+    const values=k==='boss60'?[55,50,45,40]:k==='clean'?[]:k==='boss'?[60,100,80,55,45,70,50,90]:
+      [1.25,.75,1.5,.5,1.1,.9,2,.25].map(m=>Math.max(1,Math.round(n*m)));
+    for(const value of new Set(values)){
+     if(value===n||value>10000||(['enemy','hp'].includes(k)&&value>100))continue;
+     if(count&&((['count','finalCount'].includes(rows[j-1]?.kind)&&value>=rows[j-1].value)||(rows[j+1]?.kind==='count'&&value<=rows[j+1].value)))continue;
+     timings.push(change({kind:k==='boss60'?'boss':k,value}))
+    }
+   }
+   if(!cfg.swaps)return;
+   p.layout.forEach((v,i)=>{
+    const prev=rows[j-1]?.layout[i],prior=prev?.t===8;
+    if(v?.t!==8&&v?.t!==5&&!prior)return;
+    const x=v?.x??prev?.x??grid[i].x;
+    if(!v&&!legal(id,grid,p.layout,i,x))return;
+    const options=[];
+    if(prior&&(!v||x===(prev.x??grid[i].x)))options.push(prev);
+    const build=(t,lv,path='B'.repeat(lv/5))=>{if(stats.levels[t])options.push({t,lv,path,x})};
+    if(v?.t===8){const lv=5*(1+Math.floor(v.lv/5));if(lv<=35)build(8,lv,v.path+'B')}
+    build(8,30);build(5,35);build(8,25);build(8,35);build(5,30);
+    if(j){build(4,25,'AAAAA');build(7,25,'ABABB')}
+    if(v?.t===8&&j)options.push(null);
+    if(prior||v?.t===8||v?.t===5&&!v.path.includes('A')){
+     for(const [t,lv] of [[8,30],[5,35]]){
+      if(!stats.levels[t])continue;
+      const u={t,lv,path:'B'.repeat(lv/5),x};
+      const variant=rows.slice();
+      for(let k=j;k<rows.length;k++){
+       const w=rows[k].layout[i];
+       if(k>j&&(!w||![5,8].includes(w.t)||(w.x??grid[i].x)!==x))break;
+       variant[k]={...rows[k],layout:rows[k].layout.map((z,h)=>h===i?u:z)}
+      }
+      support.push(()=>variant)
+     }
+    }
+    builds.push(options.map(u=>()=>change({layout:p.layout.map((t,k)=>k===i?u:t)})))
+   })
+  });
+  const queue=[],local=[];
+  for(let i=0;i<Math.max(0,...builds.map(a=>a.length));i++)for(const a of builds)if(a[i])local.push(a[i]);
+  for(let i=0;i<Math.max(timings.length,local.length,support.length);i++){
+   if(timings[i])queue.push(()=>timings[i]);
+   if(support[i])queue.push(support[i]);
+   if(local[i])queue.push(local[i])
+  }
+  return queue
+ }
+ for(let round=0;round<4&&tried<=cfg.limit;round++){
+  const seed=best?.rows||phases,queue=choices(seed);
+  for(const candidate of queue){
+   if(tried>cfg.limit)break;
+   test(candidate());
+   if(best?.rows!==seed&&tried>=Math.ceil((round+1)*cfg.limit/3))break
+  }
+  if(!best||seed===best.rows)break
+ }
+ postMessage({done:true,base,best:best===base?null:best,tried,over})
+}
+$('phaseSearch').onclick=()=>{
+ if(worker||run||hasLockedTower())return notice('Return to editing and unlock all placed towers first.');
+ const first=+$('first').value,last=+$('last').value;
+ if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>300||last<first||last-first>9)return notice('Choose 1–10 waves between 1 and 300.');
+ const budget=safe(budgetKey(),null)??budgetFor(id,first,stats).total;
+ modal('Optimize phases','<p>Waves '+first+'–'+last+' · Budget '+pointText(budget)+' pts including refunds</p>'+
+ '<div class="row tools"><label>Goal<select id=phaseGoal><option value=safe>Fewest leaks</option><option value=fast>Fastest clear</option><option value=cost>Lowest peak cost</option><option value=balance>Balanced</option></select></label>'+
+ '<label>Search limit<select id=phaseLimit><option value=16>Quick · 16 trials</option><option value=64 selected>Standard · 64 trials</option><option value=200>Thorough · 200 trials</option><option value=0>Custom</option></select></label><input type=number id=customLimit min=1 max=1000 value=100 aria-label="Custom trials" hidden></div>'+
+ '<label class=option><input type=checkbox id=tryTiming '+(phases.length>1?'checked':'disabled')+'> Adjust existing phase thresholds</label>'+
+ '<label class=option><input type=checkbox id=trySwaps checked> Compare Voidinator and Party Starter builds</label>'+
+ '<p>Tests support slots, including keeping a previous Voidinator. Later phases can also try Stormcaller, Poisonic Elder or selling Voidinator. Positions stay fixed.</p>'+
+ '<p id=goalHint></p><button class=primary id=beginPhase>Compare plans</button><p id=phaseMsg role=status></p><div id=phaseResults></div>');
+ const go=$('beginPhase'),out=$('phaseResults'),msg=$('phaseMsg');
+ function reset(){cancelSearch();out.replaceChildren();msg.textContent='';go.textContent='Compare plans';
+  $('customLimit').hidden=+$('phaseLimit').value!==0;
+  $('goalHint').textContent='Clearing comes first. '+({safe:'Fewer leaks wins, then faster clears.',fast:'Faster clears win, even with leaks.',cost:'Lower peak spending wins, then fewer leaks.',balance:'Each leak adds 60 seconds to the score. Spending the full budget adds another 60 seconds, scaled by usage.'})[$('phaseGoal').value]
+ }
+ for(const key of ['tryTiming','trySwaps','phaseGoal','phaseLimit','customLimit'])$(key).oninput=reset;
+ reset();
+ go.onclick=()=>{
+  if(searchTask){reset();msg.textContent='Search stopped. Your plan is unchanged.';return}
+  reset();const limit=+$('phaseLimit').value||+$('customLimit').value;
+  if(!Number.isInteger(limit)||limit<1||limit>1000){msg.textContent='Choose 1–1,000 trials.';return}
+  if(!$('tryTiming').checked&&!$('trySwaps').checked){msg.textContent='Select at least one comparison.';return}
+  go.textContent='Stop search';msg.textContent='Simulating current plan…';
+  const url=URL.createObjectURL(new Blob([$('tdEngine').textContent,'\n',comparePhases.toString(),'\nonmessage=e=>comparePhases(e.data)'],{type:'text/javascript'}));
+  const task=searchTask=new Worker(url);URL.revokeObjectURL(url);
+  task.onerror=()=>{if(task===searchTask){reset();msg.textContent='Could not simulate these plans.'}};
+  task.onmessage=({data:d})=>{
+   if(task!==searchTask)return;
+   msg.textContent=(d.tried-1)+' trials · '+d.over+' over budget';
+   if(!d.done)return;
+   cancelSearch();go.textContent='Compare again';
+   const {base,best}=d;
+   if(!best&&d.tried===1&&!d.over)msg.textContent+=' · Add a numeric phase trigger, a Party Starter or a Voidinator to compare.';
+   else if(!best)msg.textContent+=base.peak>budget?' · No affordable plan found.':' · No improvement found.';
+   const metrics=[['Result',v=>v.status],['Elapsed',v=>time(v.time)],['Leaks',v=>v.leaks],['HP left',v=>fmt(v.hp)],['Peak points',v=>pointText(v.peak)],['Net spent',v=>pointText(v.spent)],['Phases reached',v=>v.reached+' / '+phases.length]];
+   out.innerHTML='<div class=phaseCompare><b>Metric</b><b>Current</b><b>Candidate</b>'+metrics.map(([label,f])=>'<span>'+label+'</span><span>'+f(base)+'</span><b>'+(best?f(best):'—')+'</b>').join('')+'</div>';
+   if(!best)return;
+   const describe=v=>v?names[v.t]+' Lv '+v.lv+' '+v.path:'Empty';
+   const changes=[];
+   best.rows.forEach((p,j)=>{
+    const old=phases[j],prefix='Phase '+(j+1)+' · ';
+    if(p.value!==old.value||p.kind!==old.kind)changes.push(prefix+descriptions(old)+' → '+descriptions(p));
+    p.layout.forEach((v,i)=>{const a=old.layout[i];if(describe(a)!==describe(v))changes.push(prefix+'X '+(v?.x??a?.x??pts[i].x)+', Y '+pts[i].y+' · '+describe(a)+' → '+describe(v))})
+   });
+   const list=document.createElement('ul');for(const text of changes){const li=document.createElement('li');li.textContent=text;list.append(li)}out.append(list);
+   if(base.peak>budget)msg.textContent+=' · Current plan exceeds budget. Compare results before applying.';
+   out.insertAdjacentHTML('beforeend','<p>Original notes stay unchanged. Review them after applying.</p><button class=primary id=applyPhases>Apply plan</button> <button id=discardPhases>Discard</button>');
+   $('discardPhases').onclick=()=>$('dialog').close();
+   $('applyPhases').onclick=()=>{$('dialog').close();mutate(()=>{clearGroup();tool=selected=-1;phases=best.rows});notice('Plan applied. Undo restores the previous phases.')}
+  };
+  task.postMessage({id,phases,first,last,stats,hunter,lag:safe('lag',.3),autoWave:$('waveMode').value==='auto',budget,limit,goal:$('phaseGoal').value,timing:$('tryTiming').checked,swaps:$('trySwaps').checked})
+ }
+};
+
 function selectTool(t){if(run||worker)stop();selected=-1;tool=t;template=make(t,'',1);render()}
 let tracking=null,lastStat=-1;
 function liveStats(){
@@ -1595,6 +1817,7 @@ function towerPrices(v){
 function fillInspector(){
  let p=phases[idx],v=selected>=0?p.layout[selected]:tool>=0?template:null;
  let div=$('inspector');
+ if(group.size>1&&!run&&!worker)return groupInspector(div);
  if(!v&&run){div.innerHTML='<strong>Live tower details</strong><p>Click any tower to inspect its damage, cooldown and upgrades during replay.</p>';return}
  if(!v){div.innerHTML='<strong>Tower upgrades</strong><p>Pick a tower to set its level and traits. Click a placed tower to inspect or change it.</p><p class=footnote>'+ (stats.lumi?'Menagerie doubles the first trait.':'First trait doubling is off.')+'</p>';return}
  let i=selected>=0?selected:hover>=0?hover:0,layout=p.layout.slice();layout[i]=v;
@@ -1635,7 +1858,7 @@ function expandSingleWave(){
  if(n%10&&n===+$('last').value){$('last').value=Math.ceil(n/10)*10;$('waveMode').value='auto'}
 }
 function waveRows(){return Array.from({length:+$('last').value-$('first').value+1},(_,j)=>wave(id,+$('first').value+j))}
-function render(){ghost=null;
+function render(){ghost=null;syncGroup();
  $('more').textContent=customStats?'Tools •':'Tools';
  $('more').title=customStats?'Custom stats active':'Edit stats and tools';
  $('profile').textContent=customStats?(imported?'IT':'Demo')+' · Custom stats':imported?'IT loaded · Slow Roast '+stats.roast+' · '+stats.start.toLocaleString()+'s start':'Demo stats · Import your JSON';
@@ -1855,7 +2078,7 @@ function draw(){
  for(let [a,b,y] of path)label(b>a?'➜':'←',(a+b)/2,y+21,'#ffda91',14);
  }
  drawSceneActors(g);
- const building=!run&&(tool>=0||!!layout[drag]);
+ const building=!run&&(groupPaste||tool>=0||!!layout[drag]);
  if(building)maps[id].lanes.forEach(([a,b,y],lane)=>{
  if(id===1&&y===952)return;
  g.fillStyle='#ff7467';g.fillRect(a,y,b-a,4);
@@ -1871,12 +2094,13 @@ function draw(){
  paintGuides(g,layout);
  trackShots(frame,nextFrame,elapsed,motionTime,layout);
  pts.forEach(({x,y},i)=>{
- x=position(i,layout);let t=layout[i],sel=i===selected||i===hover;
+ x=position(i,layout);let t=layout[i],sel=group.has(i)||i===selected||i===hover;
  if(sel){g.fillStyle='#7bfdea40';g.fillRect(x-28,y-57,56,57);g.strokeStyle='#7bfdea';g.lineWidth=2;g.strokeRect(x-28,y-57,56,57)}
  if(!t){if(building&&legal(id,pts,layout,i,x)){g.fillStyle='#091429a0';g.fillRect(x-16,y-38,32,32);label('+',x,y-15,sel?'#7dffca':'#dadff5',16)}return}
  drawTower(g,t,x,y,i,motionTime,!!frame);
  if(scale>.48)label(t.lv,x+16,y-2,'#fff',10)
  });
+ if(boxDrag){const [x,y,a,b]=boxDrag;g.fillStyle='#64e3c429';g.fillRect(x,y,a-x,b-y);g.strokeStyle='#64e3c4';g.lineWidth=2/scale;g.strokeRect(x,y,a-x,b-y)}
  if(hunter.mode!=='off'){
  let {x,y,radius}=hunter;
  if(placing||options.root||(!run&&$('ranges').value!=='off')){
@@ -1910,7 +2134,9 @@ function target(e){
  x=clamp(x,a+30,b-30);
  return {i,x,y,ok:i>=0&&legal(id,pts,copy,i,x)}
 }
+canvas.ondblclick=e=>{const i=hit(e),row=phases[idx].layout;if(i>=0&&!run&&!worker&&!placing&&!groupPaste)pickGroup(row.flatMap((v,j)=>v?.t===row[i].t?[j]:[]),multi)};
 canvas.onpointermove=e=>{
+ if(boxDrag){boxDrag.splice(2,2,...cursor(e));draw();return}
  if(pan&&pan.id===e.pointerId){
   let dx=e.clientX-pan.x,dy=e.clientY-pan.y;
   if(pan.active||Math.hypot(dx,dy)>5){
@@ -1925,15 +2151,30 @@ canvas.onpointermove=e=>{
  if(v||ghost){tip.textContent=v?towerTip(i):ghost.ok?'Place at X '+ghost.x:'Blocked position';tip.style.left=clamp(canvas.offsetLeft+e.offsetX+12,viewport.scrollLeft,viewport.scrollLeft+Math.max(0,viewport.clientWidth-tip.offsetWidth))+'px';tip.style.top=Math.max(viewport.scrollTop,canvas.offsetTop+e.offsetY-48)+'px'}
 };
 canvas.onpointerleave=()=>{hover=-1;ghost=null;$('tip').style.display='none';draw()};
-canvas.onpointercancel=()=>{pan=null;canvas.classList.remove('panning');drag=ghost=null;draw()};
-canvas.onpointerdown=e=>{if(e.button===0){drag=hit(e);pan=(mapZoom>1||viewport.classList.contains('goblinCrop'))&&(drag<0||run||placing)?{id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop}:null;canvas.setPointerCapture(e.pointerId)}};
+canvas.onpointercancel=()=>{boxDrag=null;pan=null;canvas.classList.remove('panning');drag=ghost=null;draw()};
+canvas.onpointerdown=e=>{if(e.button===0){
+ if(e.shiftKey&&!run&&!worker&&!placing){boxDrag=[...cursor(e),...cursor(e)];drag=pan=null;canvas.setPointerCapture(e.pointerId);return}
+ drag=hit(e);pan=(mapZoom>1||viewport.classList.contains('goblinCrop'))&&(drag<0||run||placing)?{id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop}:null;canvas.setPointerCapture(e.pointerId)}};
 canvas.onpointerup=e=>{
+ if(boxDrag){
+  const [x,y]=boxDrag,[a,b]=cursor(e),row=phases[idx].layout;boxDrag=null;
+  if(run||worker)return;
+  pickGroup(row.flatMap((v,i)=>v&&(position(i,row)-x)*(position(i,row)-a)<=0&&(pts[i].y-25-y)*(pts[i].y-25-b)<=0?[i]:[]),multi);return
+ }
  const moved=pan?.active;pan=null;canvas.classList.remove('panning');
  if(moved){drag=ghost=null;return}
  if(placing&&e.button===0){drag=null;placeHunter(e);return}
  if(drag===null||e.button!==0)return;
  let i=hit(e),a=drag,row=phases[idx].layout,d=target(e);drag=ghost=null;$('tip').style.display='none';
  if(run&&pickEnemy(e,i))return;
+ if(!run&&!worker){
+  if(groupPaste){if(i<0&&a<0)pasteAt(d);else notice('Choose an empty spot.');return}
+  if(i>=0&&(e.ctrlKey||e.metaKey||multi)){
+   const ids=new Set(group.size?group:selected>=0?[selected]:[]);
+   if(!ids.delete(i))ids.add(i);pickGroup([...ids],multi);return
+  }
+  clearGroup()
+ }
  if(!viewer.open&&i<0&&a<0&&tool<0&&selected<0&&!worker){openMap();return}
  if(run||worker){selected=i;tool=-1;inspector();draw();return}
  if(a!==i&&row[a]&&row[i])mutate(()=>{let x=position(i,row),z=position(a,row);[row[a],row[i]]=[{...row[i],x:z},{...row[a],x}];selected=i;tool=-1});
@@ -1943,7 +2184,7 @@ canvas.onpointerup=e=>{
  }else{tool=-1;selected=i;render()}
 };
 canvas.oncontextmenu=e=>{e.preventDefault();let i=hit(e);if(i>=0&&!run&&!worker)mutate(()=>{phases[idx].layout[i]=null;selected=-1})};
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(viewer.open){e.preventDefault();closeMap();return}placing=false;selected=tool=-1;render()}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(viewer.open){e.preventDefault();closeMap();return}clearGroup();placing=false;selected=tool=-1;render()}});
 window.onresize=draw;$('ranges').onchange=$('route').onchange=draw;
 function pause(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶'}
 function stop(keepCamera=false){pause();if(!keepCamera)restoreCamera();worker?.terminate();worker=null;pin=-1;nextFrame=frame=run=null;elapsed=0;$('run').textContent='▶  Simulate'}
@@ -2348,7 +2589,13 @@ window.addEventListener('keydown',e=>{
  if(e.target.closest?.('input,textarea,select,dialog,[contenteditable]')||$('dialog').open||viewer.open||worker||run||e.altKey)return;
  const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
  if(ctrl&&['z','y'].includes(k)){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click();return}
- if(ctrl&&k==='v'&&clipboard){e.preventDefault();template=clone(clipboard);tool=template.t;selected=-1;render();return}
+ if(ctrl&&k==='v'&&clipboard){e.preventDefault();if(Array.isArray(clipboard))return beginPaste();template=clone(clipboard);tool=template.t;selected=-1;render();return}
+ if(group.size>1){
+  if(ctrl&&['c','d'].includes(k)&&!window.getSelection().toString()){e.preventDefault();groupCopy()}
+  else if(!ctrl&&k==='delete')sellGroup();
+  else if(!ctrl&&['+','=','-'].includes(k)){e.preventDefault();groupChange(v=>{v.lv=clamp(v.lv+(k==='-'?-1:1),1,levelLimit(v.t,stats));const n=Math.floor(v.lv/5);v.path=v.path.padEnd(n,'A').slice(0,n)})}
+  return
+ }
  if(selected<0||!$('level')||$('level').disabled)return;
  if(ctrl&&['c','d'].includes(k)&&!window.getSelection().toString()){e.preventDefault();$('copy').click()}
  else if(!ctrl&&k==='delete')$('erase').click();
