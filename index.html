@@ -420,7 +420,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.25.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.25.3</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -2881,66 +2881,20 @@ function openSearch(){
     if(!stats.levels[6]||!stats.levels[8])out.insertAdjacentHTML('beforeend','<p class=warn>Locked towers were skipped. Unlock '+[6,8].filter(t=>!stats.levels[t]).map(t=>names[t]).join(' and ')+' for full opening protection.</p>')
    }
    if(!best)return;
-   const describe=v=>v?names[v.t]+' Lv '+v.lv+' '+v.path:'Empty';
-   const changes=[],previous=[];
    let original=0,nextIndex=d.guided?0:idx;
    best.rows.forEach((p,j)=>{
-    const added=d.guided?j>0:p._added,old=added?best.rows[j-1]:phases[original],prefix='Phase '+(j+1)+' · ';
-    previous.push(old);
-    if(added)changes.push('New phase '+(j+1)+' · '+setupName(best.rows,j)+' · '+descriptions(p));
-    else{
+    if(!d.guided&&!p._added){
      if(original===idx)nextIndex=j;
-     original++;
-     if(p.value!==old.value||p.kind!==old.kind||!!p.waitClean!==!!old.waitClean)changes.push(prefix+descriptions(old)+' → '+descriptions(p))
+     original++
     }
-    
-    p.layout.forEach((v,i)=>{const a=old.layout[i];if(describe(a)!==describe(v)||a&&v&&a.x!==v.x){
-     const step=(v&&a&&v.x!==a.x?'Move from X '+(a.x??pts[i].x)+' to ':'')+'X '+(v?.x??a?.x??pts[i].x)+', Y '+pts[i].y+' · '+describe(a)+' → '+describe(v);
-     changes.push(prefix+step)
-    }});
-    p.setupGuide=true;delete p._added
+    p.setupGuide=true;
+    delete p._added
    });
-   function supportInfo(row){
-   const units=configure(id,row,stats,safe('lag',.3));
-   const parties=units.filter(v=>v.t===5),krakens=units.filter(v=>v.t===6);
-   const periods=krakens.map(v=>v.period),low=Math.min(...periods),high=Math.max(...periods);
-   return {show:parties.length||units.some(v=>v.t===8),speed:parties.reduce((n,v)=>n+v.A,0),damage:Math.round(((units[0]?.buff??1)-1)*100)+'%',cd:periods.length?low.toFixed(2)+(high>low?'–'+high.toFixed(2):'')+'s':'—'}
-  }
-  const supportRows=best.rows.map(p=>p.layout).flatMap((row,j)=>{
-   const a=supportInfo(previous[j].layout),b=supportInfo(row);
-   return a.show||b.show?[[j+1,a.speed+' → '+b.speed,a.cd+' → '+b.cd,a.damage+' → '+b.damage]]:[]
-  });
-  const coverage=d.guided?best.rows.map((p,j)=>{
-   if(!j)return '';
-   const units=configure(id,p.layout,stats,0),damage=units.filter(u=>[0,1,2,7].includes(u.t)||u.t===4&&!u.B);
-   if(!damage.length)return '';
-   const capped=damage.filter(v=>v.crit>=1).length;
-   return '<p>Phase '+(j+1)+' · '+capped+'/'+damage.length+' damage towers at 100% crit</p>'
-  }).join(''):best.finish.map(j=>{
-   const towers=configure(id,best.rows.map(p=>p.layout)[j],stats,0).filter(v=>v.t===4);
-   const center=towers.find(v=>v.B);
-   if(!center)return '';
-   const outside=towers.filter(v=>Math.hypot(v.x-center.x,v.y-center.y)>=center.r+10);
-   return '<p'+(outside.length||center.B<5?' class=warn':'')+'>Phase '+(j+1)+' · Stormcaller at ('+center.x+', '+center.y+') · '+center.path+' · '+Math.min(100,20*center.B)+'% crit · '+(towers.length-outside.length)+'/'+towers.length+' in range.'+(outside.length?' Outside range '+outside.map(v=>'('+v.x+', '+v.y+')').join(', ')+'.':'')+'</p>'
-  }).join('');
-  const pct=(h,key)=>h?.samples?Math.round(100*h[key]/h.samples)+'%':'—';
-  const holds=best.holds.map(h=>{
-   const prev=base.holds.find(x=>base.rows[x.phase]===previous[h.phase]);
-   return [h.phase+1,pct(prev,'range')+' → '+pct(h,'range'),pct(prev,'active')+' → '+pct(h,'active'),h.shots]
-  });
-  out.insertAdjacentHTML('beforeend',(supportRows.length?'<details open><summary>Support balance · Previous → Proposed</summary><div style="overflow:auto">'+grid(['Phase','Effective Party A','Kraken interval','Global damage bonus'],supportRows)+'</div><p>Net DPS after healing · '+fmt(base.netDps)+' → '+fmt(best.netDps)+'</p><p>Kraken intervals include cast lag. Speed affects nearby towers. Damage bonuses from Party Starters and Voidinators apply across the map.</p></details>':'')+coverage+(best.holds.some(h=>h.samples&&h.range<h.samples*.5)?'<p class=warn>Less than 50% range coverage in at least one phase. Try moving damage towers closer to where the Krakens hold enemies.</p>':'')+(holds.length?'<details open><summary>Kraken hold · Previous → Proposed</summary><div style="overflow:auto">'+grid(['Phase','In range','Dealing damage','Best casts'],holds)+'</div><p>Poisonic Elders and Stormcallers are sampled twice a second after first contact. In range means a target is within reach. Damage counts hits in the last attack cycle, including poison ticks. A dash means no samples.</p></details>':'')+(best.reached<best.rows.length?'<p class=warn>Later phases were not reached. Their upgrades are budgeted but untested in combat.</p>':''));
    if(d.guided){
-    const support=best.plan.crit;
-    if(best.rows[0].layout.some(u=>u?.t===8))out.insertAdjacentHTML('beforeend','<p>After colors clear · '+(support?'Switch Voidinator to crit support':'Keep Voidinator')+'</p>');
     if(base.status==='Cleared'&&(best.status!=='Cleared'||best.time>base.time||best.leaks>base.leaks))out.insertAdjacentHTML('beforeend','<p class=warn>Review the trade-off. The current plan clears faster or with fewer leaks.</p>')
    }
    const addedCount=best.rows.length-phases.length;
    if(d.guided)msg.textContent+=' · '+best.rows.length+' stages proposed';else if(addedCount)msg.textContent+=' · '+addedCount+' new phase'+(addedCount>1?'s':'')+' proposed';
-   const preview=document.createElement('details');
-   preview.innerHTML='<summary>Phase instructions</summary>';
-   best.rows.forEach((p,j)=>{const line=document.createElement('p');line.style.whiteSpace='pre-line';line.textContent='Phase '+(j+1)+' · '+setupName(best.rows,j)+'\n'+setupInstructions(best.rows,j);preview.append(line)});
-   out.append(preview);
-   const list=document.createElement('ul');for(const text of changes){const li=document.createElement('li');li.textContent=text;list.append(li)}out.append(list);
    if(base.peak>budget)msg.textContent+=' · Current plan exceeds budget. Compare results before applying.';
    out.insertAdjacentHTML('beforeend','<p>'+(d.guided?'Applying replaces later phases and their notes. Undo restores the previous setup.':'Each phase includes instructions. Your existing notes stay separate.')+'</p><button class=primary id=applyPhases>Apply plan</button> <button id=discardPhases>Discard</button>');
    $('discardPhases').onclick=()=>$('dialog').close();
