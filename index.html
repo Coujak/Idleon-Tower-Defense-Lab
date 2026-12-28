@@ -420,7 +420,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.28.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.28.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -519,12 +519,14 @@ function bands(id,lane,previous=false){
  // Idleon checks the left totem buffer against the 960 px screen cursor.
  // On Wakawaka and Citric the whole allowed interval starts off-screen.
  const [from,end,h]=path.at(-1);
- if(!previous&&from===b&&end===a&&h===y&&end+80>960)return [];
+ if(previous!==true&&from===b&&end===a&&h===y&&end+80>960)return [];
  let lo=a+30,hi=b-30;
  for(let [x,h] of [[path[0][0],path[0][2]],[path.at(-1)[1],path.at(-1)[2]]]){
  if(h===y&&a===x)lo=a+80;
  if(h===y&&b===x)hi=b-80
  }
+ // Scene 91, actor 4: reserve half a tower beyond Loominadi's 67 px sprite.
+ if(!previous&&id===1&&lane===0)lo=698+67+30;
  let seg=[[lo,hi]];
  for(let [i,c] of portals)if(i===lane)seg=seg.flatMap(([l,r])=>[[l,Math.min(r,c-60)],[Math.max(l,c+60),r]]);
  return seg.filter(([l,r])=>l<=r)
@@ -1041,22 +1043,35 @@ function example(){
 }
 // Older v2 plans index towers by the original slot order. Remove just the
 // blocked entries, preserving custom positions and every later platform.
+function oldGrid(id,length){
+ if(id!==1&&id!==5)return null;
+ if(length===slots(id).length)return null;
+ for(const mode of [true,'beforeNPC']){
+  const grid=slots(id,mode);
+  if(length===grid.length)return grid
+ }
+ return null
+}
 function updateTotemSlots(id,plans){
  if(id!==1&&id!==5)return 0;
- const old=slots(id,true),current=slots(id);
- if(old.length===current.length)return 0;
- const keep=old.map(p=>bands(id,p.lane).length>0);
+ const current=slots(id);
  let omitted=0;
  for(const p of plans){
-  if(p.layout.length!==old.length)continue;
-  p.layout=p.layout.filter((v,i)=>{
-   if(!keep[i]&&v)omitted++;
-   return keep[i]
-  })
+  const old=oldGrid(id,p.layout.length);
+  if(!old)continue;
+  const row=current.map(()=>null);
+  p.layout.forEach((v,i)=>{
+   if(!v)return;
+   const {lane,x}=old[i],pos=v.x??x;
+   const dest=current.findIndex((pt,j)=>pt.lane===lane&&!row[j]&&legal(id,current,row,j,pos));
+   if(dest<0)omitted++;
+   else row[dest]={...v,x:pos}
+  });
+  p.layout=row
  }
  return omitted
 }
-const totemNotice=n=>n+' tower placement'+(n===1?' was':'s were')+' removed from the blocked totem platform.';
+const totemNotice=n=>n+' tower placement'+(n===1?' was':'s were')+' removed from blocked spots.';
 function migrate(id,plans){
  const old=legacySlots(id),pt=slots(id);let lost=0;
  for(let p of plans){
@@ -1142,8 +1157,8 @@ function loadMap(n){
  }
  hunter=hunterConfig(id,stats,plan?.hunter);placing=false;
  if(plan&&plan.version!==2){store('backup-v1-'+id,plan);migrate(id,plan.phases);plan.version=2;store(workspaceKey(id),plan)}
- if(plan&&(id===1||id===5)&&plan.phases.some(p=>p.layout.length===slots(id,true).length)){
-  store('backup-before-totem-fix-'+id,plan);
+ if(plan&&(id===1||id===5)&&plan.phases.some(p=>oldGrid(id,p.layout.length))){
+  store((id===1?'backup-before-loominadi-':'backup-before-totem-fix-')+id,plan);
   const omitted=updateTotemSlots(id,plan.phases);
   store(workspaceKey(id),plan);
   if(omitted)notice(totemNotice(omitted))
