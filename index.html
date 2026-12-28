@@ -381,7 +381,7 @@ aside .fold{width:100%}
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.23.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.23.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1354,7 +1354,7 @@ function phaseUI(){
  $('importPreset').disabled=!!worker;
  $('exportPreset').disabled=!phases.some(p=>p.layout.some(Boolean));
  let live=!!(run||worker),p=phases[idx];
- $('phases').innerHTML=phases.map((v,j)=>'<div class=phaseCard><div class=phaseLine><button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+phaseTitle(v)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div></button><button type=button class=noteToggle aria-controls="phaseNote'+j+'"><span aria-hidden=true><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg></span></button></div><div class=phaseNote id="phaseNote'+j+'" hidden><label>Phase note<textarea rows=3 maxlength=2000 placeholder="Add a reminder for this phase…"></textarea></label><div class=noteHint>Saved automatically</div></div></div>').join('');
+ $('phases').innerHTML=phases.map((v,j)=>'<div class=phaseCard><div class=phaseLine><button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+phaseTitle(v,j)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div></button><button type=button class=noteToggle aria-controls="phaseNote'+j+'"><span aria-hidden=true><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg></span></button></div><div class=phaseNote id="phaseNote'+j+'" hidden><label>Phase note<textarea rows=3 maxlength=2000 placeholder="Add a reminder for this phase…"></textarea></label><div class=noteHint>Saved automatically</div></div></div>').join('');
  bindPhaseNotes();
  Array.from($('phases').querySelectorAll('.phase')).forEach((b,j)=>b.onclick=()=>{if(run&&run.events[j]){pause();seek(run.events[j].time)}else switchPhase(j)});
  phaseControls(live);$('add').disabled=live||phases.length>=12;$('undo').disabled=live||!historyStack.length;$('redo').disabled=live||!redoStack.length;$('del').disabled=live||!idx;$('clear').disabled=live;
@@ -1737,7 +1737,7 @@ if(m===7)for(const r of rows.slice(3)){
   const locked=[...new Set(rows.flatMap(p=>p.layout.filter(v=>v&&!stats.levels[v.t]).map(v=>names[v.t])))];
   const list=rows.map((p,i)=>{
    const cds=speed(p),lo=Math.min(...cds),hi=Math.max(...cds);
-   return '<div><b>'+(i+1)+'. '+descriptions(p)+'</b><span>'+p.layout.filter(Boolean).length+' towers</span><span>'+cds.length+' Kraken</span><span>'+lo.toFixed(3)+(hi-lo>.0001?'–'+hi.toFixed(3):'')+' s</span></div>'
+   return '<div><b>'+(i+1)+'. '+escapedText(setupName(rows,i))+' · '+descriptions(p)+'</b><span>'+p.layout.filter(Boolean).length+' towers</span><span>'+cds.length+' Kraken</span><span>'+lo.toFixed(3)+(hi-lo>.0001?'–'+hi.toFixed(3):'')+' s</span></div>'
   }).join('');
   $('planSummary').innerHTML='<div class=guideSteps>'+list+'</div><p>Kraken cooldown before cast lag · '+rows[0].layout.filter(v=>v?.t===5).map(v=>v.path).join(' · ')+'</p>'+
    '<p>Peak cost <b style="color:'+(cost>cap?'#ff9898':'var(--mint)')+'">'+pointText(cost)+'</b> / '+pointText(cap)+' pts'+(cost>cap?' · Short '+pointText(cost-cap):'')+'</p>'+
@@ -2418,7 +2418,7 @@ function openSearch(){
    best.rows.forEach((p,j)=>{
     const added=p._added,old=added?best.rows[j-1]:phases[original],prefix='Phase '+(j+1)+' · ';
     previous.push(old);
-    if(added)changes.push('New phase '+(j+1)+' · '+descriptions(p));
+    if(added)changes.push('New phase '+(j+1)+' · '+setupName(best.rows,j)+' · '+descriptions(p));
     else{
      if(original===idx)nextIndex=j;
      original++;
@@ -2458,7 +2458,7 @@ function openSearch(){
    if(addedCount)msg.textContent+=' · '+addedCount+' new phase'+(addedCount>1?'s':'')+' proposed';
    const preview=document.createElement('details');
    preview.innerHTML='<summary>Phase instructions</summary>';
-   best.rows.forEach((p,j)=>{const line=document.createElement('p');line.style.whiteSpace='pre-line';line.textContent='Phase '+(j+1)+' · '+setupInstructions(best.rows,j);preview.append(line)});
+   best.rows.forEach((p,j)=>{const line=document.createElement('p');line.style.whiteSpace='pre-line';line.textContent='Phase '+(j+1)+' · '+setupName(best.rows,j)+'\n'+setupInstructions(best.rows,j);preview.append(line)});
    out.append(preview);
    const list=document.createElement('ul');for(const text of changes){const li=document.createElement('li');li.textContent=text;list.append(li)}out.append(list);
    if(base.peak>budget)msg.textContent+=' · Current plan exceeds budget. Compare results before applying.';
@@ -2901,9 +2901,9 @@ function update(){
  const waiting=frame?.waiting||0;
  $('metrics').innerHTML=[[frame?'Active · queued':'Enemies',frame?(count-frame.queued)+' · '+waiting:count],[frame?'Wave HP left':'Remaining HP',fmt(frame?.calledHp??hp)],['DPS · 10s',liveDps()],['Boss HP · highest',frame?.boss?(frame.max*100).toFixed(1)+'%':frame?'—':ws.some(w=>w.boss)?'100%':'—'],['Totem HP',lifeText()]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
  if(frame&&$('nextSwitch')){
- let next=phases[idx+1],hint='Phase '+(idx+1)+' active';
+ let next=phases[idx+1],hint='Phase '+(idx+1)+' · '+setupName(phases,idx);
  if(next){
- hint+=' · Next: '+descriptions(next);
+ hint+=' · Next: '+setupName(phases,idx+1)+' · '+descriptions(next);
  if(next.kind==='enemy'&&frame.count)hint+=' · Highest enemy HP '+(100*frame.highest).toFixed(2)+'%';
  if(next.kind==='hp')hint+=' · Remaining '+(frame.hp/run.initial*100).toFixed(2)+'%';
  if(next.kind==='clean')hint+=frame.queued?' · Waiting for spawns':' · Waiting for Void';
@@ -3041,7 +3041,7 @@ $('events').onclick=()=>{
  pause();let f=run.frames.at(-1);
  modal(run.status+' · '+time(f.time),runSummary()+'<p>'+f.kills+' defeated · '+f.leaks+' leaks · '+fmt(f.hp)+' HP left</p>'+
  (run.hunter.mode==='off'?'':'<p>Stop Right There · '+run.casts.length+' casts · '+run.casts.filter(c=>!c.caught).length+' missed</p>')+
- '<div style="overflow:auto">'+grid(['Phase','Trigger','Activated','HP at start','Damage'],phases.map((p,i)=>{let a=run.events[i];return [i+1,descriptions(p),a?time(a.time):'Unreached',a?fmt(a.hp):'—',a?fmt(run.perPhase[i]):'—']}))+'</div>'+
+ '<div style="overflow:auto">'+grid(['Phase','Trigger','Activated','HP at start','Damage'],phases.map((p,i)=>{let a=run.events[i];return [(i+1)+' · '+escapedText(setupName(phases,i)),descriptions(p),a?time(a.time):'Unreached',a?fmt(a.hp):'—',a?fmt(run.perPhase[i]):'—']}))+'</div>'+
  switchReport()+damageReport()+towerBreakdown()+'<p>Full simulated run. Phase totals count damage when it lands. Times and damage are estimates.</p>')
 };
 $('importBtn').onclick=()=>{
@@ -3207,7 +3207,32 @@ let redoStack=[],clipboard=null,paletteDrag=null,phaseDrag=null,visibleMobs=[],p
 const nDrag='tdlab-tower:',options={bossFlag:true,...safe('viewOptions',{})};
 const phaseName=x=>typeof x==='string'?x.trim().slice(0,40):'';
 const escapedText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const phaseTitle=p=>phaseName(p.name)?escapedText(phaseName(p.name))+'<span>'+descriptions(p)+'</span>':descriptions(p);
+function setupName(rows,j){
+ const p=rows[j],custom=phaseName(p.name);
+ if(custom)return custom;
+ if(!j)return 'Opening Setup';
+ const before=rows[j-1].layout;
+ const counts=row=>row.reduce((a,u)=>{if(u)a[u.t]++;return a},Array(9).fill(0));
+ const old=counts(before),now=counts(p.layout);
+ if(['boss60','bossT'].includes(p.kind)||p.kind==='boss'&&p.value<=60)return 'Finish the Bosses';
+ if(now[4]>old[4]&&now[7]<old[7])return 'Switch to Stormcallers';
+ if(now[7]>old[7]&&now[4]<old[4])return 'Switch to Poison';
+ if(now[6]>old[6])return 'Add Krakens';
+ if(now[6]<old[6])return now[6]===1?'Keep One Kraken':now[6]?'Keep '+now[6]+' Krakens':'Remove the Krakens';
+ if(now[3]>old[3])return 'Add Frozone';
+ if(now[8]<old[8])return 'Remove Voidinator';
+ if(now[8]>old[8])return 'Add Voidinator';
+ if(now[7]>old[7])return 'Add Poison Damage';
+ if(now[4]>old[4])return 'Add Stormcallers';
+ if(now[5]>old[5])return 'Add Party Starters';
+ if(p.kind==='boss')return 'Hold the Bosses';
+ if(p.kind==='clean')return 'After Colors Clear';
+ if(p.layout.some((u,i)=>u&&u.lv>(before[i]?.lv??0)))return 'Upgrade Towers';
+ if(p.kind==='count'||p.kind==='finalCount')return 'Hold the Last '+p.value;
+ if(p.kind==='enemy'||p.kind==='hp')return 'At '+p.value+'% Health';
+ return 'Adjust Defenses'
+}
+const phaseTitle=(p,j)=>escapedText(setupName(phases,j))+'<span>'+descriptions(p)+'</span>';
 function lifeText(){
  const total=run?.lives??maxLives(stats),left=frame?.lives??total;
  return '<span style="color:'+(left<=total*.25?'#ff8585':left<total?'#ffda86':'#72eac6')+'">'+left+'/'+total+'</span>'
@@ -3263,10 +3288,10 @@ function movePhase(a,b){
 $('upPhase').onclick=()=>movePhase(idx,idx-1);
 $('downPhase').onclick=()=>movePhase(idx,idx+1);
 $('renamePhase').onclick=()=>{
- modal('Name phase '+(idx+1),'<form id=phaseNameForm class=qrow><input id=phaseNameEdit maxlength=40 aria-label="Phase name" placeholder="Opening, hold, boss finish…"><button class=primary>Save</button></form>');const el=$('phaseNameEdit');el.value=phaseName(phases[idx].name);el.focus();$('phaseNameForm').onsubmit=e=>{e.preventDefault();const name=phaseName(el.value);$('dialog').close();mutate(()=>phases[idx].name=name)}
+ modal('Name phase '+(idx+1),'<p>Leave blank to use the automatic name.</p><form id=phaseNameForm class=qrow><input id=phaseNameEdit maxlength=40 aria-label="Phase name" placeholder="Opening, hold, boss finish…"><button class=primary>Save</button></form>');const el=$('phaseNameEdit');el.placeholder=setupName(phases,idx);el.value=phaseName(phases[idx].name);el.focus();$('phaseNameForm').onsubmit=e=>{e.preventDefault();const name=phaseName(el.value);$('dialog').close();mutate(()=>phases[idx].name=name)}
 };
 $('duplicatePhase').onclick=()=>mutate(()=>{
- const copy=clone(phases[idx]);copy.name=phaseName((copy.name||'Phase '+(idx+1))+' copy');
+ const copy=clone(phases[idx]);copy.name=copy.name?phaseName(copy.name+' copy'):'';
  if(!idx){copy.kind='enemy';copy.value=60}
  phases.splice(++idx,0,copy);selected=tool=-1
 });
