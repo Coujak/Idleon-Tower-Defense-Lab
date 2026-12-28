@@ -420,7 +420,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.27.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.27.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -514,8 +514,12 @@ function legacySlots(id){
  for(let x=lo;x<=hi;x+=62)out.push({x,y})}
  return out
 }
-function bands(id,lane){
+function bands(id,lane,previous=false){
  const {lanes,path,portals}=maps[id], [a,b,y]=lanes[lane];
+ // Idleon checks the left totem buffer against the 960 px screen cursor.
+ // On Wakawaka and Citric the whole allowed interval starts off-screen.
+ const [from,end,h]=path.at(-1);
+ if(!previous&&from===b&&end===a&&h===y&&end+80>960)return [];
  let lo=a+30,hi=b-30;
  for(let [x,h] of [[path[0][0],path[0][2]],[path.at(-1)[1],path.at(-1)[2]]]){
  if(h===y&&a===x)lo=a+80;
@@ -525,11 +529,11 @@ function bands(id,lane){
  for(let [i,c] of portals)if(i===lane)seg=seg.flatMap(([l,r])=>[[l,Math.min(r,c-60)],[Math.max(l,c+60),r]]);
  return seg.filter(([l,r])=>l<=r)
 }
-function slots(id){
+function slots(id,previous=false){
  let out=[];
  maps[id].lanes.forEach(([a,b,y],lane)=>{
  let prev=-Infinity;
- for(let [l,r] of bands(id,lane)){
+ for(let [l,r] of bands(id,lane,previous)){
  for(let x=Math.max(l,prev+61);x<=r;x+=61){out.push({x,y,lane});prev=x}
  }
  });return out
@@ -1035,6 +1039,24 @@ function example(){
  let p=phase(['start','count','boss'][i],[0,8,60][i]);
  pts.forEach(({x,y},j)=>{if(y===220&&x<=1110)p.layout[j]={...byKey('A'),x:862+62*((x-862)/61)};if(y===436){let k=(x-241)/61;p.layout[j]={...byKey(line[k]),x:241+62*k}}});return p})
 }
+// Older v2 plans index towers by the original slot order. Remove just the
+// blocked entries, preserving custom positions and every later platform.
+function updateTotemSlots(id,plans){
+ if(id!==1&&id!==5)return 0;
+ const old=slots(id,true),current=slots(id);
+ if(old.length===current.length)return 0;
+ const keep=old.map(p=>bands(id,p.lane).length>0);
+ let omitted=0;
+ for(const p of plans){
+  if(p.layout.length!==old.length)continue;
+  p.layout=p.layout.filter((v,i)=>{
+   if(!keep[i]&&v)omitted++;
+   return keep[i]
+  })
+ }
+ return omitted
+}
+const totemNotice=n=>n+' tower placement'+(n===1?' was':'s were')+' removed from the blocked totem platform.';
 function migrate(id,plans){
  const old=legacySlots(id),pt=slots(id);let lost=0;
  for(let p of plans){
@@ -1120,6 +1142,12 @@ function loadMap(n){
  }
  hunter=hunterConfig(id,stats,plan?.hunter);placing=false;
  if(plan&&plan.version!==2){store('backup-v1-'+id,plan);migrate(id,plan.phases);plan.version=2;store(workspaceKey(id),plan)}
+ if(plan&&(id===1||id===5)&&plan.phases.some(p=>p.layout.length===slots(id,true).length)){
+  store('backup-before-totem-fix-'+id,plan);
+  const omitted=updateTotemSlots(id,plan.phases);
+  store(workspaceKey(id),plan);
+  if(omitted)notice(totemNotice(omitted))
+ }
  phases=plan?.phases??[phase()];
  if(id===5&&plan&&!plan.userPhases){
  let base=example(),alt=clone(base);
@@ -3659,6 +3687,7 @@ function readPreset(text){
  const v=JSON.parse(text);
  if(!Number.isInteger(v.id)||!maps[v.id]||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some(p=>!Array.isArray(p.layout)))throw Error();
  if(v.id===2&&v.scene!==69)remapAcorn(v);else if(v.version!==2)migrate(v.id,v.phases);
+ v.omitted=updateTotemSlots(v.id,v.phases);
  if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy','finalCount','clean','boss60','bossT'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
  let coords=slots(v.id);if(v.phases.some(p=>p.layout.some((t,i)=>t&&!legal(v.id,coords,p.layout,i,t.x??coords[i].x))))throw Error();
 
@@ -3674,6 +3703,7 @@ $('planfile').onchange=async e=>{
   pause();
   const locked=names.filter((_,t)=>!stats.levels[t]&&v.phases.some(p=>p.layout.some(u=>u?.t===t)));
   modal('Import preset','<h3>'+titles[v.id]+' · Waves '+v.first+'–'+v.last+'</h3><p>'+v.phases.length+' phase(s) · '+v.phases[0].layout.filter(Boolean).length+' starting towers</p><p>Total points required <b>'+pointText(ledger(v.phases,stats).at(-1).peak)+' pts</b> with your current stats.</p>'+
+   (v.omitted?'<p class=warn>'+totemNotice(v.omitted)+'</p>':'')+
    (locked.length?'<p class=warn>Locked on your account · '+locked.join(', ')+'</p>':'')+
    '<p>Replaces the plan and Hunter settings for this map. Your account data stays unchanged. Undo restores the previous plan.</p><div class="row tools"><button class=primary id=confirmPreset>Import preset</button><button id=cancelPreset>Cancel</button></div>');
   $('cancelPreset').onclick=()=>$('dialog').close();
@@ -3854,7 +3884,8 @@ $('myPlans').onclick=()=>{
    el.children[2].onclick=()=>{
     let v;try{v=readPreset(JSON.stringify(data));if(v.id!==id)throw Error()}catch{return notice('Layout cannot be loaded with these settings.')}
     $('dialog').close();mutate(()=>{phases=v.phases;hunter=v.hunter;idx=0;selected=tool=-1;placing=false;
-     for(const k of ['first','last','waveMode'])$(k).value=v[k]})
+     for(const k of ['first','last','waveMode'])$(k).value=v[k]});
+    if(v.omitted)notice(totemNotice(v.omitted))
    };
    el.children[3].onclick=()=>{if(confirm('Delete '+name+'?')){plans.splice(i,1);store(key,plans);refresh()}};
    $('planList').append(el)
