@@ -318,7 +318,11 @@ aside .fold{width:100%}
  #phasePanel>.row:first-child strong{font-size:14px}
 }
 
-#optimize{width:100%;margin-top:8px;color:var(--mint);font-size:12px;padding:7px}
+.setupPaused{position:relative;margin-top:8px;cursor:not-allowed}
+.setupPaused #optimize{pointer-events:none}
+#setupHint{position:absolute;bottom:calc(100% + 5px);left:0;right:0;z-index:10;padding:9px 12px;border:1px solid #44536a;border-radius:8px;background:#101b2c;color:#edf4ff;font-size:13px;line-height:1.4;text-align:center;box-shadow:0 4px 12px #0005;visibility:hidden}
+.setupPaused:is(:hover,:focus-visible) #setupHint{visibility:visible}
+#optimize{width:100%;color:var(--mint);font-size:12px;padding:7px}
 #batchJump{color:var(--mint)}#multi,#batchJump{font-size:12px;padding:6px 9px}
 #batch{display:grid;grid-template-columns:1fr 1.45fr auto;align-items:end;gap:6px}
 #batch input{display:block;width:100%;margin-top:4px}
@@ -420,7 +424,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.28.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.28.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -450,7 +454,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 </div><aside>
 <section id=presetPanel><div class="row"><strong>Presets</strong><div class=panelActions><button id=preset>Tower presets</button></div></div>
 <div class=qrow><button id=myPlans>My layouts</button><button id=resetMap>Reset map</button></div><div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><div id=goblinTool hidden><button id=goblinSearch>Goblin Tome optimizer</button><p id=goblinStatus hidden></p></div><input id=planfile hidden type=file accept=".json,application/json"></section>
-<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><button id=optimize disabled>Optimize Setup</button><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
+<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><div class=setupPaused tabindex="0" role="group" aria-label="Optimize Setup" aria-describedby="setupHint"><button id=optimize disabled aria-describedby="setupHint">Optimize Setup</button><span id=setupHint role=tooltip>Temporarily unavailable while we improve the optimizer.</span></div><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
 <section id=inspector></section>
 
 </aside></div>
@@ -1646,7 +1650,7 @@ $('preset').onclick=()=>{
  if(id===0)mountGoblinGuide();else mountArchive();
  $('body').scrollTop=0
 };
-$('optimize').onclick=()=>openSearch();
+$('optimize').onclick=()=>{if(!$('optimize').disabled)openSearch()};
 function hasLockedTower(){return phases.some(p=>p.layout.some(u=>u&&!stats.levels[u.t]))}
 // W1 reference layouts. Stable slot indices preserve purchases across swaps.
 // Pancake's October 2025 guides. Match by trigger so optional phases can be skipped.
@@ -3631,7 +3635,7 @@ function switchReport(){
  return '<h3>DPS at layout changes</h3><div style="overflow:auto">'+grid(['Phase','Switch','Before','After','Change'],rows)+'</div><p>10 s before and after each switch. A dash means less than 10 s of data. Red marks a drop of 30% or more. Includes lingering poison, excludes overkill.</p>'
 }
 function update(){
- $('optimize').disabled=!!(run||worker)||!phases[0].layout.some(Boolean);
+ // Optimize Setup is temporarily disabled in the phase panel.
  $("roster").hidden=!frame;updateReplayTools();hunterBar();liveStats();
  let ws=waveRows(),hp=frame?.hp??ws.reduce((s,w)=>s+w.total,0),count=frame?.count??ws.reduce((s,w)=>s+w.count,0);
  let end=run?.frames.at(-1).time||0,done=run&&elapsed>=end;
