@@ -381,7 +381,7 @@ aside .fold{width:100%}
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.24.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.25.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1848,6 +1848,12 @@ function setupInstructions(rows,j){
   }
  });
  const lines=[when];
+ if(p.stageName==='Damage Phase'&&p.kind==='clean'){
+  if(swappedSupport())lines.push('Replace the entrance Voidinator with a Stormcaller for nearby crit.');
+  else if(p.layout.some(u=>u?.t===8))lines.push('Keep Voidinator for its damage bonus.');
+ }
+ function swappedSupport(){return p.layout.some((v,i)=>v?.t===4&&v.path.includes('B')&&old[i]?.t!==4)&&old.some((v,i)=>v?.t===8&&p.layout[i]?.t!==8)}
+ if(p.stageName==='Boss Phase')lines.push('Use all A traits on damage Stormcallers. Keep any dedicated crit support in place.');
  if(!j&&p.layout.some(v=>v?.t===8)&&p.layout.some(v=>v?.t===6))lines.push('Use Voidinator to remove colors and Krakens to hold enemies in range.');
  if(p.waitClean)lines.push('Wait for all enemies to spawn and lose their colors before switching.');
  const swaps=(from,to)=>p.layout.filter((u,i)=>u?.t===to&&old[i]?.t===from).length;
@@ -1896,7 +1902,7 @@ function tuneLayout(cfg,testPlan,better,send){
  const defaults=['ABBBB','AAAAA','BBBBB','AAAAA','BBBBB','AABBBBB','BAAAA','ABBBB','BBBBB'];
  const copy=src=>src.map(row=>row.map(v=>v&&{...v}));
  const plans=layouts=>phases.map((p,j)=>({...p,layout:layouts[j]}));
- const cost=layouts=>ledger(plans(layouts),stats).at(-1).peak;
+ const cost=layouts=>ledger(cfg.stageCost?cfg.stageCost(plans(layouts)[0]):plans(layouts),stats).at(-1).peak;
  // Shared upgrades stay on the same physical tower until it is sold or moved.
  rows.forEach((row,j)=>row.forEach((v,i)=>{
   if(!v){active[i]=null;return}
@@ -2205,13 +2211,185 @@ function optimizeSetup(cfg){
  const opening=seedOpening();
  if(opening&&needK&&!defenders(opening))addKraken(opening,5);
  const seedRows=opening?[{...phases[0],layout:opening},...phases.slice(1)]:phases;
+ // Build combat stages in order. The opening and surviving towers retain their
+ // positions, levels and trait paths unless the specific trial changes them.
+ const guided=cfg.grow&&!tome,hasBoss=Array.from({length:cfg.last-cfg.first+1},(_,i)=>wave(id,cfg.first+i)).some(w=>w.boss);
+ const primary=v=>v&&[0,1,2,4,7].includes(v.t);
+ const initialStrategy={crit:false,keep:.75,steps:[[40,.5],[10,.2]],power:25,reverse:false};
+ let strategy=initialStrategy;
+ function buildStages(first,plan){
+  const rows=[{...first,stageName:'Starting Phase'}];
+  let row=first.layout.slice();
+  const units=configure(id,row,stats,cfg.lag);
+  const entrance=units.find(u=>u.t===8&&distance(u.i,u.x)<u.r);
+  let provider=plan.crit&&cfg.swaps&&stats.levels[4]&&entrance?entrance.i:-1;
+  const line=units.filter(u=>u.t===6);
+  // Keep the Kraken nearest the center of the damage towers' coverage.
+  const weight=u=>units.reduce((n,v)=>n+(primary(v)&&Math.hypot(v.x-u.x,v.y-u.y)<v.r?1:0),0);
+  line.sort((a,b)=>weight(b)-weight(a)||(plan.reverse?b.x-a.x:a.x-b.x));
+  if(plan.anchor!=null)line.sort((a,b)=>Number(b.i===plan.anchor)-Number(a.i===plan.anchor));
+  let left=line.length;
+  function reduce(target){
+   if(!stats.levels[7])return;
+   while(left>Math.max(1,target)){
+    const i=line[--left].i;
+    row[i]={...row[i],t:7,lv:plan.power,path:'AB'.padEnd(plan.power/5,'B').slice(0,plan.power/5)}
+   }
+  }
+  function phase(kind,value,stageName){
+   rows.push({kind,value,stageName,layout:row.slice()})
+  }
+  reduce(Math.ceil(line.length*plan.keep));
+  if(provider>=0){
+   const n=stats.lumi?4:5;
+   const support={...row[provider],t:4,lv:n*5,path:'B'.repeat(n)};
+   row[provider]=null;
+   const r=configure(id,row.map((v,i)=>i===provider?support:v),stats,0).find(u=>u.i===provider).r;
+   const targets=units.filter(v=>primary(v)||v.t===6);
+   const options=grid.flatMap(({x,y},i)=>{
+    if(i===provider)x=entrance.x;
+    const freed=row[i]?.t===7&&first.layout[i]?.t===6;
+    if(freed)x=row[i].x??x;
+    if(row[i]&&!freed||!legal(id,grid,row,i,x))return [];
+    const distances=targets.map(v=>Math.hypot(v.x-x,v.y-y));
+    return [{i,x,freed,covered:distances.filter(d=>d<r+10).length,far:Math.max(0,...distances)}]
+   });
+   options.sort((a,b)=>b.covered-a.covered||Number(a.freed)-Number(b.freed)||a.far-b.far);
+   const choice=options[0]||{i:provider,x:entrance.x};
+   provider=choice.i;row[provider]={...support,x:choice.x};
+   // Extend the same four/five effective crit picks with A only when range improves.
+   if(plan.extend&&cfg.upgrades){
+    const intended=grid.flatMap((p,i)=>i!==provider&&(primary(row[i])||row[i]?.t===6&&line.slice(1).some(v=>v.i===i))?[Math.hypot((row[i].x??p.x)-choice.x,p.y-grid[provider].y)]:[]);
+    let covered=intended.filter(d=>d<r+10).length;
+    for(let lv=n*5+5;lv<=45&&covered<intended.length;lv+=5){
+     const trial={...row[provider],lv,path:support.path.padEnd(lv/5,'A')};
+     const reach=configure(id,row.map((v,i)=>i===provider?trial:v),stats,0).find(u=>u.i===provider).r;
+     const hits=intended.filter(d=>d<reach+10).length;
+     if(hits>covered){row[provider]=trial;covered=hits}
+    }
+   }
+  }
+  phase('clean',0,'Damage Phase');
+  for(const [count,ratio] of plan.steps){
+   const old=left;
+   reduce(Math.ceil(line.length*ratio));
+   if(left<old){
+    if(plan.lower)for(let k=0;k<left;k++){
+     const i=line[k].i,v=row[i],lv=Math.min(v.lv,plan.lower+(plan.mixed&&k%2?5:0));
+     if(lv<v.lv)row[i]={...v,lv,path:v.path.slice(0,lv/5)}
+    }
+    phase('count',count,'Damage Phase')
+   }
+  }
+  if(hasBoss&&stats.levels[4]){
+   let changed=false;
+   row=row.map((v,i)=>{
+    if(!primary(v)||i===provider)return v;
+    const lv=v.t===4?v.lv:Math.max(v.lv,plan.power);
+    const path='A'.repeat(Math.floor(lv/5));
+    if(v.t!==4||v.path!==path)changed=true;
+    return {...v,t:4,lv,path}
+   });
+   if(changed)phase('boss',60,'Boss Phase')
+  }
+  return rows
+ }
+ function stageTest(first,plan,speedTrial=false){
+  if(tried>ceiling)return;
+  const result=test(buildStages(first,plan),false,speedTrial,plan);
+  return result
+ }
+ function searchStages(){
+  best=undefined;
+  const start=seedRows[0],max=cfg.limit;
+  // Re-evaluate the final opening under each support choice with identical thresholds.
+  const canSwap=cfg.swaps&&stats.levels[4]&&start.layout.some(v=>v?.t===8);
+  function pair(p,first=start){
+   const keep=stageTest(first,{...p,crit:false});
+   const crit=canSwap&&tried<=ceiling?stageTest(first,{...p,crit:true}):null;
+   return crit&&better(crit,keep)?crit:keep
+  }
+  stage='Opening and color removal';
+  pair(strategy);
+  if(canSwap&&tried<max&&!best)pair({...strategy,keep:.5,steps:[]});
+  if(!best)pair({...strategy,steps:[]});
+  if(!best)for(const power of [20,15,10,5]){
+   pair({...strategy,power,steps:[]});
+   if(best)break
+  }
+  if(!best&&cfg.upgrades){
+   for(const lv of [30,25,20,15,10,5]){
+    const layout=start.layout.map(v=>v&&({...v,lv:Math.min(lv,v.lv),path:v.path.slice(0,lv/5)}));
+    pair({...strategy,steps:[],power:Math.min(25,lv)},{...start,layout});
+    if(best)break
+   }
+  }
+  if(!best)return postMessage({done:true,base,best:null,tried,over,issue:'No staged plan fit these settings. Check the point budget or increase the trial limit.'});
+  if(needK){
+   const source=best.rows[0],count=defenders(source.layout);
+   for(const n of new Set([Math.max(1,count-1),count+1,Math.ceil(count/2),4,6,8,2,1,10])){
+    if(tried>max*.14)break;
+    const layout=source.layout.slice();
+    for(let i=0;i<layout.length&&defenders(layout)>n;i++)if(layout[i]?.t===6)layout[i]=null;
+    while(defenders(layout)<n&&addKraken(layout,15)){}
+    if(defenders(layout)===n)stageTest({...source,layout},best.plan)
+   }
+  }
+  // The same upgrade search (including whole-line, mixed Kraken levels and
+  // Party speed trials) scores every change against the entire staged run.
+  function refine(limit,seed){
+   if(!cfg.upgrades||tried>limit)return;
+   stage='Kraken hold and upgrades';ceiling=limit;
+   const plan=best.plan;
+   tuneLayout({...cfg,phases:[best.rows[0]],trials:limit-tried+2,seed,stageCost:first=>buildStages(first,plan),compareSupport:cfg.swaps},(rows,initial,speed)=>stageTest(rows[0],plan,speed),better,()=>{});
+   ceiling=max
+  }
+  refine(Math.floor(max*.48),17417);
+  stage='Damage and boss phases';
+  for(const keep of [.25,.5,1,.75,.1]){
+   if(tried>max*.64)break;
+   const high=best.windows[1]?.high||80;
+   const steps=[[Math.max(8,Math.round(high*.55)),.25],[Math.max(3,Math.round(high*.2)),0]];
+   stageTest(best.rows[0],{...best.plan,keep,steps,reverse:false});
+   stageTest(best.rows[0],{...best.plan,keep,steps:[[20,0]],reverse:true})
+  }
+  for(const keep of [.5,1,.75,.25]){
+   for(const steps of [[[40,.5],[10,.2]],[[80,.5],[25,.25],[6,0]],[[20,0]],[],[[120,.75],[50,.5],[15,.25],[5,0]]]){
+    if(tried>max*.72)break;
+    const p={...best.plan,keep,steps};
+    stageTest(best.rows[0],p);
+    if(tried<=max*.72)stageTest(best.rows[0],{...p,reverse:true})
+   }
+  }
+  if(cfg.upgrades)for(const lower of [15,10,20,5,25]){
+   if(tried>max*.82)break;
+   stageTest(best.rows[0],{...best.plan,lower,mixed:false});
+   stageTest(best.rows[0],{...best.plan,lower,mixed:true})
+  }
+  for(const power of [30,20,35,15,25,40]){
+   if(tried>max*.89)break;
+   stageTest(best.rows[0],{...best.plan,power})
+  }
+  refine(Math.max(1,max-(canSwap?3:0)-Math.floor(max*.08)),59381);
+  stage='Checking Kraken positions';
+  const positions=best.rows[0].layout.flatMap((v,i)=>v?.t===6?[i]:[]);
+  for(const i of [...positions].reverse()){
+   if(tried>max-(canSwap?3:0))break;
+   stageTest(best.rows[0],{...best.plan,anchor:i})
+  }
+  stage='Comparing support';
+  pair(best.plan,best.rows[0]);
+  if(canSwap&&cfg.upgrades&&tried<=max)stageTest(best.rows[0],{...best.plan,crit:true,extend:true});
+  postMessage({done:true,base,best,tried,over,guided:true})
+ }
  const mixed=cfg.upgrades&&(cfg.timing||cfg.swaps||cfg.grow);
  const phaseLimit=mixed?Math.max(1,Math.floor(cfg.limit*.7)):cfg.limit;
  let ceiling=cfg.limit;
  function rank(v){
   const result=v.status==='Cleared'?0:v.status==='Lives lost'?2:1;
   const cost=v.peak,seconds=v.time,lives=v.leaks;
-  return [result,...(protect?[v.defense.leaks,v.probe,needV?v.defense.missed:0]:[]),...(result?[v.hp,-v.kills,lives]:[]),...(goal==='fast'?[seconds,lives,cost]:goal==='cost'?[cost,lives,seconds]:goal==='safe'?[lives,seconds,cost]:[seconds*(1+.03*(1-v.uptime))+60*lives+60*cost/Math.max(1,budget),lives,cost]),v.spent,-v.netDps,-v.uptime,needV?v.defense.killedColored:0,-v.bonus]
+  const damageDelay=v.plan&&v.bossAt!=null?v.bossAt*.25:0;
+  return [result,...(protect?[v.defense.leaks,v.probe,needV?v.defense.missed:0]:[]),...(result?[v.hp,-v.kills,lives]:[]),...(goal==='fast'?[seconds,lives,cost]:goal==='cost'?[cost,lives,seconds]:goal==='safe'?[lives,seconds,cost]:[seconds*(1+.03*(1-v.uptime))+damageDelay+60*lives+60*cost/Math.max(1,budget),lives,cost]),v.spent,-v.netDps,-v.uptime,needV?v.defense.killedColored:0,-v.bonus]
  }
  function better(a,b,speedTrial=false){
   if(!b)return true;
@@ -2220,7 +2398,7 @@ function optimizeSetup(cfg){
   for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]<y[i];
   return false
  }
- function test(rows,initial=false,speedTrial=false){
+ function test(rows,initial=false,speedTrial=false,plan=null){
   if(tried>ceiling)return;
   const {finish,specialize}=layoutTraits(cfg,rows);
   if(cfg.upgrades&&!initial){
@@ -2229,7 +2407,7 @@ function optimizeSetup(cfg){
     const n=Math.max(1,Math.floor(v.lv/5));
     return {...v,lv:n*5,path:v.path.padEnd(n,v.path.at(-1)||'A').slice(0,n)}
    }));
-   specialize(layouts);rows=rows.map((p,j)=>({...p,layout:layouts[j]}))
+   if(!plan)specialize(layouts);rows=rows.map((p,j)=>({...p,layout:layouts[j]}))
   }
   if(!initial&&protect){
    if(!valid(rows[0].layout))return;
@@ -2263,11 +2441,19 @@ function optimizeSetup(cfg){
   const samples=r.holds.reduce((n,h)=>n+h.samples,0);
   const uptime=samples?r.holds.reduce((n,h)=>n+h.range+h.active,0)/(2*samples):r.holds.length?0:1;
   const bonus=rows.slice(0,r.events.length).reduce((sum,p)=>sum+p.layout.reduce((n,v)=>n+(!v||v.t!==5&&v.t!==8?0:(v.t===5?15:20)*([...v.path].filter(c=>c==='B').length+(stats.lumi&&v.path[0]==='B'?1:0))),0),0);
-  const result={rows,windows,probe:probe(rows),defense:r.defense,bonus,finish,holds:r.holds,uptime,netDps:Math.max(0,r.initial-f.hp)/Math.max(.1,f.time),peak,spent,time:f.time,hp:f.hp,kills:f.kills,leaks:f.leaks,status:r.status,reached:r.events.length};
-  if(rows.length>phases.length){
+  const bossAt=windows.find(w=>w?.boss!=null)?.boss;
+  const result={rows,windows,plan,bossAt,probe:probe(rows),defense:r.defense,bonus,finish,holds:r.holds,uptime,netDps:Math.max(0,r.initial-f.hp)/Math.max(.1,f.time),peak,spent,time:f.time,hp:f.hp,kills:f.kills,leaks:f.leaks,status:r.status,reached:r.events.length};
+  if(!plan&&rows.length>phases.length){
    const originalReached=v=>v.rows.slice(0,v.reached).filter(p=>!p._added).length;
    const skipped=rows.some((p,i)=>p._added&&(!windows[i]||!windows[i-1]||windows[i].end<=windows[i].start));
    if(skipped||originalReached(result)<originalReached(best)){tried++;postMessage({tried,over});return}
+  }
+  if(plan){
+   // Count thresholds crossed before color removal would create instant rebuilds.
+   // Skip those variants, except for the clean-to-boss handoff.
+   for(let j=2;j<rows.length;j++)if(rows[j].kind==='count'&&((!windows[j]&&windows[j+1])||windows[j]&&(!windows[j-1]||windows[j].start-windows[j-1].start<5))){
+    tried++;postMessage({tried,over,stage});return
+   }
   }
   if(initial)base=result;
   if(peak<=budget&&Number.isSafeInteger(peak)&&valid(rows[0].layout)&&!(initial&&needV&&rows.some((p,j)=>j&&!['clean','boss','boss60','bossT'].includes(p.kind)&&!p.waitClean&&!covers(p.layout)&&!rows.slice(0,j).some(prev=>['clean','boss','boss60','bossT'].includes(prev.kind)||prev.waitClean)))){
@@ -2281,6 +2467,7 @@ function optimizeSetup(cfg){
  if(protect&&(!opening||!valid(opening))){
   return postMessage({done:true,base,best:null,tried,over,issue:'No legal opening fits. Free space near the enemy portal for Voidinator and on the route for a Kraken.'})
  }
+ if(guided)return searchStages();
  if(protect){
   stage='Opening defense';
   if(!valid(phases[0].layout)||phases.length>1)test(seedRows);
@@ -2483,14 +2670,14 @@ function openSearch(){
  '<p>Current plan needs <b>'+pointText(current.at(-1).peak)+'</b> points. Budget covers all phases from an empty map, including refunds. No future kills are credited during the run.</p>'+
  '<div class="row tools" id=phaseSearchFields><label>Goal<select id=phaseGoal><option value=safe>Fewest leaks</option><option value=fast>Fastest clear</option><option value=cost>Lowest peak cost</option><option value=balance selected>Balanced</option></select></label>'+
  '<label>Search limit<select id=phaseLimit><option value=16>Quick · 16 trials</option><option value=64 selected>Standard · 64 trials</option><option value=200>Thorough · 200 trials</option><option value=0>Custom</option></select></label><label id=phaseTrialField hidden>Trials (1–1,000)<input type=number id=customLimit min=1 max=1000 value=100></label></div>'+
- '<p><b>What can change?</b> Other tower positions stay fixed unless a spot is needed at the entrance.</p>'+
+ '<p><b>What can change?</b> The search can make room at the entrance and place crit support near damage towers.</p>'+
  '<label class=option><input type=checkbox id=tryOpening checked> Secure the opening with Voidinator and Krakens</label>'+
  '<p>Uses unlocked towers. Checks spawn coverage and tests Kraken counts. The opening is also tested alone for 90 seconds. Waits for all enemies to spawn and lose color before removing entrance coverage.</p>'+
  '<label class=option><input type=checkbox id=tryUpgrades checked> Tower levels in steps of five and A/B traits</label>'+
  '<label class=option><input type=checkbox id=tryTiming '+(phases.length>1?'checked':'disabled')+'> Adjust existing phase thresholds</label>'+
  '<label class=option><input type=checkbox id=trySwaps checked> Replace support towers, including Party Starters and Voidinators</label>'+
- '<label class=option><input type=checkbox id=tryGrow '+(phases.length<12?'checked':'disabled')+'> Add phases when they improve the result</label>'+
- '<p>'+(phases.length<12?'Test up to '+Math.min(3,12-phases.length)+' extra phases using enemy counts, elapsed time or boss HP. New phases can swap towers at existing positions.':'The plan already has 12 phases. Remove a phase to allow additions.')+'</p>'+
+ '<label class=option><input type=checkbox id=tryGrow '+(tomeActive()?'disabled':'checked')+'> Build a staged plan from the opening</label>'+
+ '<p id=stageHelp>Clear colors first. Reduce Krakens as the crowd thins. Switch damage towers to all-A Stormcallers when only bosses remain at 60% HP or less. Applying replaces later phases, including their notes. Undo restores your original plan.</p>'+
  '<p id=goalHint></p><button class=primary id=beginPhase>Compare plans</button><p id=phaseMsg role=status></p><div id=phaseResults></div>'+
  '<details style="margin-top:14px"><summary style="cursor:pointer;color:#83efcf">Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Probabilities use averages. See Model & limits for combat approximations.</p></details>');
 
@@ -2498,8 +2685,10 @@ function openSearch(){
  const source=$('source'),wallet=$('wallet');
  const go=$('beginPhase'),out=$('phaseResults'),msg=$('phaseMsg');
  function reset(){cancelSearch();out.replaceChildren();msg.textContent='';go.textContent='Compare plans';
+  $('stageHelp').hidden=!$('tryGrow').checked;
+  $('tryTiming').disabled=$('tryGrow').checked||phases.length<2;
   $('phaseTrialField').hidden=+$('phaseLimit').value!==0;
-  $('goalHint').textContent='Clearing comes first. '+({safe:'Fewer leaks wins, then faster clears.',fast:'Faster clears win, even with leaks.',cost:'Lower peak spending wins, then fewer leaks.',balance:'Each leak adds 60 seconds. Cost adds up to 60 seconds. Missed range and damage uptime add up to 3% of clear time.'})[$('phaseGoal').value]
+  $('goalHint').textContent='Clearing comes first. '+({safe:'Fewer leaks wins, then faster clears.',fast:'Faster clears win, even with leaks.',cost:'Lower peak spending wins, then fewer leaks.',balance:'Each leak adds 60 seconds. Cost adds up to 60 seconds. Missed range and damage uptime add up to 3% of clear time. Staged plans also count 25% of the time to reach bosses alone.'})[$('phaseGoal').value]
  }
  for(const key of ['tryOpening','tryUpgrades','tryTiming','trySwaps','tryGrow','phaseGoal','phaseLimit','customLimit'])$(key).oninput=reset;
  source.value=old!=null?'manual':same?'save':'estimate';
@@ -2516,7 +2705,7 @@ function openSearch(){
   if(!Number.isInteger(limit)||limit<1||limit>1000){msg.textContent='Choose 1–1,000 trials.';return}
   const budget=+wallet.value;
   if(!wallet.value||!Number.isSafeInteger(budget)||budget<0){msg.textContent='Enter a whole number of points.';return}
-  if(!$('tryOpening').checked&&!$('tryUpgrades').checked&&!$('tryTiming').checked&&!$('trySwaps').checked&&!$('tryGrow').checked){msg.textContent='Select at least one comparison.';return}
+  if(!$('tryOpening').checked&&!$('tryUpgrades').checked&&($('tryTiming').disabled||!$('tryTiming').checked)&&!$('trySwaps').checked&&!$('tryGrow').checked){msg.textContent='Select at least one comparison.';return}
   store(budgetKey(),source.value==='estimate'||source.value==='save'&&same?null:budget);displayFunds();
   go.textContent='Stop search';msg.textContent='Simulating current plan…';
   const url=URL.createObjectURL(new Blob([$('tdEngine').textContent,'\n',layoutTraits.toString(),'\n',tuneLayout.toString(),'\n',optimizeSetup.toString(),'\nonmessage=e=>optimizeSetup(e.data)'],{type:'text/javascript'}));
@@ -2531,7 +2720,7 @@ function openSearch(){
    if(d.issue)msg.textContent+=' · '+d.issue;
    else if(!best&&d.tried===1&&!d.over)msg.textContent+=' · No eligible variations for these settings.';
    else if(!best)msg.textContent+=base.peak>budget?' · No affordable plan found.':' · No improvement found.';
-   const metrics=[['Result',v=>v.status],['Elapsed',v=>time(v.time)],['Net DPS',v=>fmt(v.netDps)],['Leaks',v=>v.leaks],...($('tryOpening').checked&&stats.levels[6]?[['Opening alone · leaks in 90s',v=>v.probe]]:[]),['Colors removed',v=>v.defense.stripped+' / '+v.defense.colored],['Killed before stripping',v=>v.defense.killedColored],['Still colored after 300 px',v=>v.defense.missed],['HP left',v=>fmt(v.hp)],['Peak points',v=>pointText(v.peak)],['Net spent',v=>pointText(v.spent)],['Phases reached',v=>v.reached+' / '+v.rows.length]];
+   const metrics=[['Result',v=>v.status],['Elapsed',v=>time(v.time)],['Net DPS',v=>fmt(v.netDps)],['Bosses only',v=>v.bossAt==null?'—':time(v.bossAt)],['Leaks',v=>v.leaks],...($('tryOpening').checked&&stats.levels[6]?[['Opening alone · leaks in 90s',v=>v.probe]]:[]),['Colors removed',v=>v.defense.stripped+' / '+v.defense.colored],['Killed before stripping',v=>v.defense.killedColored],['Still colored after 300 px',v=>v.defense.missed],['HP left',v=>fmt(v.hp)],['Peak points',v=>pointText(v.peak)],['Net spent',v=>pointText(v.spent)],['Phases reached',v=>v.reached+' / '+v.rows.length]];
    out.innerHTML='<div class=phaseCompare><b>Metric</b><b>Current</b><b>Candidate</b>'+metrics.map(([label,f])=>'<span>'+label+'</span><span>'+f(base)+'</span><b>'+(best?f(best):'—')+'</b>').join('')+'</div>';
    if($('tryOpening').checked){
     const v=best||base;
@@ -2541,9 +2730,9 @@ function openSearch(){
    if(!best)return;
    const describe=v=>v?names[v.t]+' Lv '+v.lv+' '+v.path:'Empty';
    const changes=[],previous=[];
-   let original=0,nextIndex=idx;
+   let original=0,nextIndex=d.guided?0:idx;
    best.rows.forEach((p,j)=>{
-    const added=p._added,old=added?best.rows[j-1]:phases[original],prefix='Phase '+(j+1)+' · ';
+    const added=d.guided?j>0:p._added,old=added?best.rows[j-1]:phases[original],prefix='Phase '+(j+1)+' · ';
     previous.push(old);
     if(added)changes.push('New phase '+(j+1)+' · '+setupName(best.rows,j)+' · '+descriptions(p));
     else{
@@ -2568,7 +2757,13 @@ function openSearch(){
    const a=supportInfo(previous[j].layout),b=supportInfo(row);
    return a.show||b.show?[[j+1,a.speed+' → '+b.speed,a.cd+' → '+b.cd,a.damage+' → '+b.damage]]:[]
   });
-  const coverage=best.finish.map(j=>{
+  const coverage=d.guided?best.rows.map((p,j)=>{
+   if(!j)return '';
+   const units=configure(id,p.layout,stats,0),damage=units.filter(u=>[0,1,2,7].includes(u.t)||u.t===4&&!u.B);
+   if(!damage.length)return '';
+   const capped=damage.filter(v=>v.crit>=1).length;
+   return '<p>Phase '+(j+1)+' · '+capped+'/'+damage.length+' damage towers at 100% crit</p>'
+  }).join(''):best.finish.map(j=>{
    const towers=configure(id,best.rows.map(p=>p.layout)[j],stats,0).filter(v=>v.t===4);
    const center=towers.find(v=>v.B);
    if(!center)return '';
@@ -2581,15 +2776,20 @@ function openSearch(){
    return [h.phase+1,pct(prev,'range')+' → '+pct(h,'range'),pct(prev,'active')+' → '+pct(h,'active'),h.shots]
   });
   out.insertAdjacentHTML('beforeend',(supportRows.length?'<details open><summary>Support balance · Previous → Proposed</summary><div style="overflow:auto">'+grid(['Phase','Effective Party A','Kraken interval','Global damage bonus'],supportRows)+'</div><p>Net DPS after healing · '+fmt(base.netDps)+' → '+fmt(best.netDps)+'</p><p>Kraken intervals include cast lag. Speed affects nearby towers. Damage bonuses from Party Starters and Voidinators apply across the map.</p></details>':'')+coverage+(best.holds.some(h=>h.samples&&h.range<h.samples*.5)?'<p class=warn>Less than 50% range coverage in at least one phase. Try moving damage towers closer to where the Krakens hold enemies.</p>':'')+(holds.length?'<details open><summary>Kraken hold · Previous → Proposed</summary><div style="overflow:auto">'+grid(['Phase','In range','Dealing damage','Best casts'],holds)+'</div><p>Poisonic Elders and Stormcallers are sampled twice a second after first contact. In range means a target is within reach. Damage counts hits in the last attack cycle, including poison ticks. A dash means no samples.</p></details>':'')+(best.reached<best.rows.length?'<p class=warn>Later phases were not reached. Their upgrades are budgeted but untested in combat.</p>':''));
+   if(d.guided){
+    const support=best.plan.crit;
+    if(best.rows[0].layout.some(u=>u?.t===8))out.insertAdjacentHTML('beforeend','<p>After colors clear · '+(support?'Switch Voidinator to crit support':'Keep Voidinator')+'</p>');
+    if(base.status==='Cleared'&&(best.status!=='Cleared'||best.time>base.time||best.leaks>base.leaks))out.insertAdjacentHTML('beforeend','<p class=warn>Review the trade-off. The current plan clears faster or with fewer leaks.</p>')
+   }
    const addedCount=best.rows.length-phases.length;
-   if(addedCount)msg.textContent+=' · '+addedCount+' new phase'+(addedCount>1?'s':'')+' proposed';
+   if(d.guided)msg.textContent+=' · '+best.rows.length+' stages proposed';else if(addedCount)msg.textContent+=' · '+addedCount+' new phase'+(addedCount>1?'s':'')+' proposed';
    const preview=document.createElement('details');
    preview.innerHTML='<summary>Phase instructions</summary>';
    best.rows.forEach((p,j)=>{const line=document.createElement('p');line.style.whiteSpace='pre-line';line.textContent='Phase '+(j+1)+' · '+setupName(best.rows,j)+'\n'+setupInstructions(best.rows,j);preview.append(line)});
    out.append(preview);
    const list=document.createElement('ul');for(const text of changes){const li=document.createElement('li');li.textContent=text;list.append(li)}out.append(list);
    if(base.peak>budget)msg.textContent+=' · Current plan exceeds budget. Compare results before applying.';
-   out.insertAdjacentHTML('beforeend','<p>Each phase includes instructions. Your existing notes stay separate.</p><button class=primary id=applyPhases>Apply plan</button> <button id=discardPhases>Discard</button>');
+   out.insertAdjacentHTML('beforeend','<p>'+(d.guided?'Applying replaces later phases and their notes. Undo restores the previous setup.':'Each phase includes instructions. Your existing notes stay separate.')+'</p><button class=primary id=applyPhases>Apply plan</button> <button id=discardPhases>Discard</button>');
    $('discardPhases').onclick=()=>$('dialog').close();
    $('applyPhases').onclick=()=>{$('dialog').close();mutate(()=>{clearGroup();tool=selected=-1;idx=nextIndex;phases=best.rows});notice('Plan applied. Undo restores the previous phases.')}
   };
@@ -3237,7 +3437,7 @@ function presetData(){
  const {level,mode,cd,first,lane,x,times}=hunter;
  return {version:2,id,waveMode:$('waveMode').value,scene:id===2?69:undefined,first:+$('first').value,last:+$('last').value,
  hunter:{level,mode,cd,first,lane,x,times},
- phases:phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean})=>({kind,value,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
+ phases:phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName})=>({kind,value,stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
 }
 function exportPreset(){
  const data=presetData();
@@ -3256,7 +3456,7 @@ function readPreset(text){
  if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy','finalCount','clean','boss60','bossT'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
  let coords=slots(v.id);if(v.phases.some(p=>p.layout.some((t,i)=>t&&!legal(v.id,coords,p.layout,i,t.x??coords[i].x))))throw Error();
 
- v.phases=v.phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean})=>({kind,value,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
+ v.phases=v.phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName})=>({kind,value,stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
  v.hunter=hunterConfig(v.id,stats,v.hunter);
  return v
 }
@@ -3337,6 +3537,12 @@ const escapedText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').re
 function setupName(rows,j){
  const p=rows[j],custom=phaseName(p.name);
  if(custom)return custom;
+ if(p.stageName==='Starting Phase')return 'Starting Phase';
+ if(p.stageName==='Damage Phase'){
+  const n=p.layout.filter(v=>v?.t===6).length;
+  return 'Damage Phase'+(n?' · '+n+' Kraken'+(n===1?'':'s'):'')
+ }
+ if(p.stageName==='Boss Phase')return 'Boss Phase';
  if(!j)return 'Opening Setup';
  const before=rows[j-1].layout;
  const counts=row=>row.reduce((a,u)=>{if(u)a[u.t]++;return a},Array(9).fill(0));
@@ -3504,7 +3710,7 @@ $('labHelp').onclick=()=>{
  ['Tower placement and upgrades','Pick a tower, then click a green platform section. Drag a placed tower to move it. Click it to edit its level and A/B traits.','Use <b>Select multiple</b> to edit a group. Double-click a tower to select all of its type. <b>Undo</b> reverses the last group edit.'],
  ['Budget and costs','Click <b>Budget</b> to change starting points. Tower prices turn red when you cannot afford another placement.','<b>Total points required</b> is the most you need at any stage after refunds. Remaining points subtract that peak from your budget. Future kills do not fund the plan.'],
  ['Presets and layout phases','<b>Tower presets</b> loads a guide. Use <b>My layouts</b> for saved plans or export a preset to share it.','<b>+ Phase</b> copies the current layout. Change the towers and choose when to switch. For example, replace a Kraken when six enemies remain. Enemy counts include queued spawns.','Open the chevron beside a phase to read its note. Use <b>Edit towers</b> to change notes or towers after a simulation.'],
- ['How does Optimize Setup work?','Choose a goal and a shared search limit. Test upgrades, adjust phase timing, compare support towers or add phases. Tower positions stay fixed.','Opening defense puts Voidinator near the portal and tests Kraken holds before comparing clear speed. For upgrades alone, select only tower levels and traits. The search tests Kraken levels, Party Starter speed versus damage and a central Stormcaller crit provider below 60% boss HP.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
+ ['How does Optimize Setup work?','Choose a goal and a shared search limit. Test upgrades, adjust phase timing, compare support towers or add phases. Tower positions stay fixed.','Opening defense puts Voidinator near the portal and tests Kraken holds before comparing clear speed. For upgrades alone, select only tower levels and traits. Staged plans test Kraken levels, attack speed, damage coverage and a Voidinator or crit support after color removal. The boss switch waits for every surviving boss to reach 60% HP or less.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
  ['Map overlays and Wind Walker','<b>Overlays</b> shows buffs, range, idle towers and cooldown clocks. Blue means charging, green means ready or passive, red means stunned and purple means the Kraken summon limit is reached.','Use <b>Position Hunter</b> to set where Wind Walker stands. <b>Stop Right There</b> controls when nearby enemies are held in place.'],
  ['Replay, damage and leaks','Drag the timeline to rewind or skip ahead. <b>Auto-pause</b> can stop at a phase change, the first leak or the boss wave. <b>Next wave</b> skips the countdown. On the next second tick, the new wave starts spawning alongside any earlier waves. Rush points are shown separately from the planning budget.','<b>DPS</b> averages the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss by percentage. Gold bars mark bosses below 60%.','A leak costs one life and sends the enemy back to the start. Click a tower or enemy to inspect it, or open <b>Run report</b> for the results.'],
  ['Editor shortcuts',shortcutGuide()]
