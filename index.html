@@ -420,7 +420,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.25.4</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.25.5</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1902,7 +1902,8 @@ function setupInstructions(rows,j){
  const swaps=(from,to)=>p.layout.filter((u,i)=>u?.t===to&&old[i]?.t===from).length;
  if(swaps(7,4))lines.push('Replace Poisonic Elders with Stormcallers'+(['boss60','bossT'].includes(p.kind)||p.kind==='boss'&&v<=60?' to finish the weakened bosses.':'.'));
  if(swaps(6,7)||swaps(6,4))lines.push('Use the freed Kraken spots for damage towers.');
- if(swaps(6,5)||swaps(6,8)||swaps(7,5)||swaps(7,8))lines.push('Use all B traits on the new support towers for global damage.');
+ if(old.filter(u=>u?.t===3).length>p.layout.filter(u=>u?.t===3).length&&p.layout.some(u=>u?.t===3))lines.push('Keep Frozone at '+p.layout.flatMap((u,i)=>u?.t===3?['X '+(u.x??pts[i].x)]:[]).join(', ')+' for the Kraken hold.');
+ if(swaps(3,5)||swaps(3,8)||swaps(6,5)||swaps(6,8)||swaps(7,5)||swaps(7,8))lines.push('Use all B traits on the new support towers for global damage.');
  if(swaps(5,8))lines.push('Swap Party Starters for Voidinators where shown on the map.');
  if(j&&sales.size&&builds.size)lines.push('Sell first, then rebuild. Leave the other towers in place.');
  for(const [action,n] of [...sales,...builds])lines.push((n===1?action:action.replace(' ',' '+n+' × '))+'.');
@@ -2432,9 +2433,9 @@ function optimizeSetup(cfg){
   }
  }
  // Use actual poison ticks to prioritize slots, then let a full replay decide.
- function compareElders(){
+ function compareElders(limit){
   stage='Comparing poison and global damage';
-  while(tried<=cfg.limit){
+  while(tried<=limit){
    const seed=best,slots=new Map();
    for(const v of seed.elders){
     const p=seed.rows[v.j];
@@ -2447,12 +2448,12 @@ function optimizeSetup(cfg){
    }
    const targets=[...slots.values()].sort((a,b)=>b.miss-a.miss||a.dealt-b.dealt);
    for(const {i,start,weak} of targets){
-    if(best!==seed||tried>cfg.limit)break;
+    if(best!==seed||tried>limit)break;
     for(const j of new Set([start,weak])){
-     if(j==null||tried>cfg.limit)continue;
+     if(j==null||tried>limit)continue;
      // Carry the bonus through the finisher instead of buying a distant Stormcaller.
      for(const t of [8,5]){
-      if(!stats.levels[t]||tried>cfg.limit)continue;
+      if(!stats.levels[t]||tried>limit)continue;
       for(const lv of (t===8?[30,25,20,15,10,5]:[35,30,25,20,15,10,5])){
        const rows=seed.rows.slice();
        for(let k=j;k<rows.length;k++){
@@ -2472,6 +2473,51 @@ function optimizeSetup(cfg){
     }
    }
    if(best===seed)break
+  }
+ }
+ // Preserve the opening. Try selling the freeze farthest from the surviving
+ // Kraken line first, and replay the full fight before accepting a sale.
+ function compareFreeze(){
+  stage='Checking Frozone coverage';
+  while(tried<=cfg.limit){
+   const seed=best;
+   const stages=seed.rows.flatMap((p,j)=>{
+    if(!seed.windows[j]||!['clean','count'].includes(p.kind))return [];
+    const units=configure(id,p.layout,stats,cfg.lag);
+    const line=units.filter(u=>u.t===6),ice=units.filter(u=>u.t===3);
+    if(!line.length||ice.length<2)return [];
+    const gap=u=>Math.min(...line.map(k=>Math.hypot(k.x-u.x,k.y-u.y)));
+    return [{j,ice:ice.sort((a,b)=>gap(b)-gap(a))}]
+   });
+   if(!stages.length)break;
+   // If a dense wave needs both freezes, retry near the end and between cuts.
+   const order=[stages[0],...stages.slice(1).reverse()];
+   for(const {j,ice} of order){
+    if(tried>cfg.limit||best!==seed)break;
+    for(const t of [8,5,7,4,null]){
+     if(t!==null&&!stats.levels[t])continue;
+     for(const {i} of ice){
+      if(tried>cfg.limit)break;
+      for(let lv=t===8?30:t===null?5:35;lv>=5;lv-=5){
+       const rows=seed.rows.slice();
+       for(let k=j;k<rows.length;k++){
+        const p=rows[k],v=p.layout[i];
+        if(v?.t!==3||p.layout.filter(u=>u?.t===3).length<2)break;
+        const layout=p.layout.slice();
+        const type=t===7&&p.kind==='boss'&&stats.levels[4]?4:t;
+        const path=type===7?'A'.padEnd(lv/5,'B'):(type===4?'A':'B').repeat(lv/5);
+        layout[i]=type===null?null:{...v,t:type,lv,path};
+        rows[k]={...p,layout}
+       }
+       const peak=ledger(rows,stats).at(-1).peak;
+       if(!Number.isSafeInteger(peak)||peak>budget)continue;
+       test(rows,false,false,{...seed.plan,cut:j});
+       break
+      }
+     }
+    }
+   }
+   if(seed===best)break
   }
  }
  function searchStages(){
@@ -2564,9 +2610,13 @@ function optimizeSetup(cfg){
    best={...base,plan:{}}
   }
   const compare=cfg.swaps&&stats.levels[7]&&(stats.levels[5]||stats.levels[8]);
-  const reserve=compare?Math.floor(cfg.limit*.19):0;
+  const freeze=cfg.swaps&&best.rows[1]?.layout.filter(v=>v?.t===3).length>1;
+  const iceTrials=freeze?Math.max(1,Math.floor(cfg.limit*.09)):0;
+  const reserve=(compare?Math.floor(cfg.limit*.19):0)+iceTrials;
   thinKrakens(cfg.limit-reserve);
-  if(compare)compareElders();
+  if(compare)compareElders(cfg.limit-iceTrials);
+  if(freeze)compareFreeze();
+  if(compare&&tried<=cfg.limit)compareElders(cfg.limit);
   if(reserve&&tried<=cfg.limit)thinKrakens(cfg.limit);
   postMessage({done:true,base,best,tried,over,guided:true})
  }
