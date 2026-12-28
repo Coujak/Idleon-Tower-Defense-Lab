@@ -420,7 +420,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.25.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.25.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -2338,9 +2338,98 @@ function optimizeSetup(cfg){
   const result=test(buildStages(first,plan),false,speedTrial,plan);
   return result
  }
+ // Spend the remaining trials on the fights actually seen in the replay.
+ function thinKrakens(){
+  stage='Testing individual Krakens';
+  const count=row=>row.filter(v=>v?.t===6).length;
+  function* changes(seed){
+   const options=[];
+   for(let j=1;j<seed.rows.length;j++){
+    const p=seed.rows[j],w=seed.windows[j];
+    if(!w||!['clean','count'].includes(p.kind)||!count(p.layout))continue;
+    const next=seed.rows[j+1],floor=next?.kind==='count'?next.value:0;
+    const units=configure(id,p.layout,stats,cfg.lag);
+    const coverage=u=>units.filter(v=>primary(v)&&Math.hypot(v.x-u.x,v.y-u.y)<v.r).length;
+    const ks=units.filter(u=>u.t===6).sort((a,b)=>coverage(a)-coverage(b)||b.x-a.x);
+    // Try the longest stall, intermediate cuts and the existing handoff itself.
+    const thresholds=new Set([w.longCount,Math.round(w.high*.58),Math.round(w.high*.3),Math.round(w.high*.8),w.low,0]);
+    for(const n of thresholds){
+     if(n && (n<=floor||n>=w.high||n<w.low||seed.rows.length>=12))continue;
+     if(n==null)continue;
+     options.push({j,n,ks,weight:(w.end-w.start)*(n===w.longCount?2:n?1:.75)})
+    }
+   }
+   options.sort((a,b)=>b.weight-a.weight);
+   function variant({j,n},i,t,lv,source=seed.rows){
+    const rows=source.slice(),old=rows[j].layout[i];
+    if(n){
+     const layout=rows[j].layout;
+     rows.splice(++j,0,{kind:'count',value:n,stageName:'Damage Phase',layout})
+    }
+    for(let k=j;k<rows.length;k++){
+     const p=rows[k],v=p.layout[i];
+     if(v?.t!==6)break;
+     const layout=p.layout.slice();
+     if(t===6){
+      if(v.lv<=lv)break;
+      layout[i]={...v,lv,path:old.path.slice(0,lv/5)}
+     }else{
+      const type=p.kind==='boss'&&stats.levels[4]?4:t;
+      const path=type===7?'A'.padEnd(lv/5,'B'):'A'.repeat(lv/5);
+      layout[i]={...v,t:type,lv,path}
+     }
+     rows[k]={...p,layout}
+    }
+    // A later scheduled sale may now be redundant.
+    for(let k=rows.length-1;k>=2;k--)if(rows[k].kind==='count'&&JSON.stringify(rows[k].layout)===JSON.stringify(rows[k-1].layout))rows.splice(k,1);
+    return {rows,j}
+   }
+   // A single sale can be neutral until the next one moves the pack.
+   // Try a full staircase with different survivors before local refinements.
+   const first=options.find(o=>o.j===1);
+   if(first&&first.ks.length>=3&&stats.levels[7]&&seed.rows[2]?.kind!=='count'){
+    const w=seed.windows[1],size=first.ks.length;
+    const end=Math.max(w.low,Math.min(w.longCount||w.low,Math.round(w.high*.15)));
+    const steps=Math.min(size-1,12-seed.rows.length);
+    for(const central of [false,true])for(const anchor of first.ks.slice().reverse()){
+     const order=first.ks.filter(u=>u.i!==anchor.i);
+     if(central)order.sort((a,b)=>Math.abs(b.x-anchor.x)-Math.abs(a.x-anchor.x));
+     let rows=seed.rows;
+     for(let k=0;k<steps;k++){
+      const n=central&&k<steps-1?Math.round(w.high*(steps-k)/(steps+1)):Math.round(end+(w.high-end)*(steps-1-k)/(steps-.1));
+      if(n<=0||n>=w.high||k&&n>=rows[k+1].value)break;
+      rows=variant({j:k+1,n},order[k].i,7,25,rows).rows
+     }
+     if(rows.length>seed.rows.length)yield {rows,j:2}
+    }
+   }
+   // Interleave locations, thresholds and rebuilds so short searches try all three.
+   for(let offset=0;offset<Math.max(0,...options.map(o=>o.ks.length));offset++){
+    for(let chunk=0;chunk<options.length;chunk+=3)
+    for(const [type,lv] of [[7,25],[4,25],[6,15],[7,20],[6,10],[7,30],[4,30],[6,20],[6,5],[4,20],[2,25],[1,25],[0,25]]){
+     if(!stats.levels[type]||type===6&&!cfg.upgrades)continue;
+     for(const o of options.slice(chunk,chunk+3)){
+      if(offset>=o.ks.length||type!==6&&o.ks.length===1)continue;
+      const i=o.ks[offset].i,v=seed.rows[o.j].layout[i];
+      if(type===6&&v.lv<=lv)continue;
+      yield variant(o,i,type,lv)
+     }
+    }
+   }
+  }
+  while(tried<=cfg.limit){
+   const seed=best,stop=Math.min(cfg.limit,tried+Math.max(4,seed.rows[2]?.kind==='count'?0:2*count(seed.rows[1].layout),Math.floor((cfg.limit-tried)/4)));
+   for(const {rows,j} of changes(seed)){
+    if(tried>cfg.limit||best!==seed&&tried>stop)break;
+    test(rows,false,false,{...seed.plan,cut:j})
+   }
+   if(seed===best)break
+  }
+ }
  function searchStages(){
   best=undefined;
-  const start=seedRows[0],max=cfg.limit;
+  const start=seedRows[0],max=defenders(start.layout)?Math.ceil(cfg.limit*.56):cfg.limit;
+  ceiling=max;
   // Re-evaluate the final opening under each support choice with identical thresholds.
   const canSwap=cfg.swaps&&stats.levels[4]&&start.layout.some(v=>v?.t===8);
   function pair(p,first=start){
@@ -2419,6 +2508,14 @@ function optimizeSetup(cfg){
   stage='Comparing support';
   pair(best.plan,best.rows[0]);
   if(canSwap&&cfg.upgrades&&tried<=max)stageTest(best.rows[0],{...best.plan,crit:true,extend:true});
+  ceiling=cfg.limit;
+  // A previous guided result is also a valid seed when re-optimizing it.
+  if(base&&base.peak<=budget&&valid(phases[0].layout)&&phases[1]?.kind==='clean'&&
+     phases.every((p,j)=>p.setupGuide&&(!j||p.kind==='clean'&&j===1||p.kind==='count'||p.kind==='boss'&&p.value===60&&j===phases.length-1))&&
+     phases.every(p=>p.layout.every(v=>!v||v.lv%5===0))&&cfg.swaps&&better({...base,plan:{}},best)){
+   best={...base,plan:{}}
+  }
+  thinKrakens();
   postMessage({done:true,base,best,tried,over,guided:true})
  }
  const mixed=cfg.upgrades&&(cfg.timing||cfg.swaps||cfg.grow);
@@ -2471,7 +2568,9 @@ function optimizeSetup(cfg){
   const windows=[];
   function observe(j,t,s,queued){
    const w=windows[j]??={start:t,high:s.count};
+   if(w.low!==s.count)w.since=t;
    w.end=t;w.low=s.count;
+   if(t-w.since>(w.longTime||0)){w.longTime=t-w.since;w.longCount=s.count}
    if(!queued&&s.boss&&!s.other){
     w.boss??=t;if(s.max<.6)w.execute??=t
    }
@@ -2491,6 +2590,15 @@ function optimizeSetup(cfg){
    // Count thresholds crossed before color removal would create instant rebuilds.
    // Skip those variants, except for the clean-to-boss handoff.
    for(let j=2;j<rows.length;j++)if(rows[j].kind==='count'&&((!windows[j]&&windows[j+1])||windows[j]&&(!windows[j-1]||windows[j].start-windows[j-1].start<5))){
+    tried++;postMessage({tried,over,stage});return
+   }
+  }
+  if(plan?.cut!=null){
+   const w=windows[plan.cut];
+   if(!w||w.end-w.start<5||result.leaks>best.leaks||
+      result.status!=='Cleared'&&best.status===result.status&&result.hp>=best.hp||
+      rows.some((p,j)=>p.kind==='count'&&(!windows[j]||windows[j].end-windows[j].start<5))||
+      result.holds.some(h=>h.phase>=plan.cut&&h.samples&&(!h.range||!h.active))){
     tried++;postMessage({tried,over,stage});return
    }
   }
@@ -2715,7 +2823,7 @@ function openSearch(){
  '<label class=option><input type=checkbox id=trySwaps checked> Compare support towers</label>'+
  '<label class=option><input type=checkbox id=tryGrow '+(tomeActive()?'disabled':'checked')+'> Build phases from the opening</label>'+
  '<label class=option><input type=checkbox id=tryTiming '+(phases.length>1?'checked':'disabled')+'> Adjust existing phase triggers</label>'+
- '<p id=stageHelp>Clear colors, thin the crowd, then switch to Stormcallers at 60% boss HP. Applying replaces later phases and notes.</p>'+
+ '<p id=stageHelp>Clear colors, test fewer Krakens as enemies fall, then switch to Stormcallers at 60% boss HP. Applying replaces later phases and notes.</p>'+
  '<details><summary>How scoring works</summary><p id=goalHint></p></details>'+
  '<details><summary>Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Probabilities use averages. See Model & limits for combat approximations.</p></details>'+
  '</details><button class=primary id=beginPhase>Optimize</button></div><p id=phaseMsg role=status></p><div id=phaseResults></div>');
