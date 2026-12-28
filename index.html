@@ -420,7 +420,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.25.5</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.26.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1879,7 +1879,40 @@ function setupInstructions(rows,j){
   time:'Switch at '+time(v)+' elapsed.',
   hp:'Switch when combined HP drops to '+v+'% or less.'
  }[p.kind];
- const sales=new Map(),builds=new Map(),describe=u=>names[u.t]+' (Lv '+u.lv+(u.path?', '+u.path:'')+')';
+ const describe=u=>names[u.t]+' (Lv '+u.lv+(u.path?', '+u.path:'')+')';
+ // Show only the actions needed at this handoff. Number the original line
+ // before any sales so successive replacements do not change the numbering.
+ if(j&&p.stageName&&(!p.waitClean||p.kind==='count')){
+  const actions=new Map();
+  let simple=true;
+  for(const [i,u] of p.layout.entries()){
+   const a=old[i];
+   if(a?.t===u?.t&&a?.x===u?.x&&a?.path===u?.path&&a?.lv===u?.lv)continue;
+   if(!a||u&&a.x!==u.x){simple=false;break}
+   const upgrade=u&&a.t===u.t&&u.lv>a.lv&&u.path.startsWith(a.path);
+   const action=upgrade?'Upgrade':u?'Replace':'Sell';
+   const end=upgrade?' to Lv '+u.lv+' (add '+u.path.slice(a.path.length)+')':u?' with '+describe(u):'';
+   const key=[a.t,action,end].join('|');
+   if(!actions.has(key))actions.set(key,{t:a.t,action,end,ids:[]});
+   actions.get(key).ids.push(i)
+  }
+  if(simple&&actions.size){
+   const lines=[p.waitClean?'After colors clear, switch at '+v+' or fewer enemies.':when];
+   for(const {t,action,end,ids} of actions.values()){
+    const group=old.flatMap((u,i)=>u?.t===t?[i]:[]).sort((a,b)=>pts[a].y-pts[b].y||(old[a].x??pts[a].x)-(old[b].x??pts[b].x));
+    const positions=group.flatMap((i,k)=>ids.includes(i)?[k+1]:[]);
+    const all=ids.length===group.length;
+    const single=group.every(i=>pts[i].y===pts[group[0]].y);
+    const numbers=positions.length>1&&positions.at(-1)-positions[0]===positions.length-1?positions[0]+'–'+positions.at(-1):positions.join(', #');
+    const where=all?'':single?' #'+numbers+' from the left':' at '+ids.map(i=>'('+ (old[i].x??pts[i].x)+', '+pts[i].y+')').join(', ');
+    const target=t===6?'Kraken':names[t];
+    const label=ids.length===1?target:(all?'all '+ids.length+' ':'')+target+'s';
+    lines.push(action+' '+label+where+end+(ids.length>1&&action==='Replace'?' in each spot':'')+'.')
+   }
+   return lines.join('\n')
+  }
+ }
+ const sales=new Map(),builds=new Map();
  function add(list,label){list.set(label,(list.get(label)||0)+1)}
  p.layout.forEach((u,i)=>{
   const a=old[i],same=u&&a&&u.t===a.t&&u.x===a.x;
@@ -2260,364 +2293,197 @@ function optimizeSetup(cfg){
  // positions, levels and trait paths unless the specific trial changes them.
  const guided=cfg.grow&&!tome,hasBoss=Array.from({length:cfg.last-cfg.first+1},(_,i)=>wave(id,cfg.first+i)).some(w=>w.boss);
  const primary=v=>v&&[0,1,2,4,7].includes(v.t);
- const initialStrategy={crit:false,keep:.75,steps:[[40,.5],[10,.2]],power:25,reverse:false};
- let strategy=initialStrategy;
+ // Build every trial from one opening. A released Kraken slot is assigned
+ // once, so later trials cannot move a tower or re-roll its traits mid-run.
  function buildStages(first,plan){
-  const rows=[{...first,stageName:'Starting Phase'}];
-  let row=first.layout.slice();
-  const units=configure(id,row,stats,cfg.lag);
+  const rows=[{...first,stageName:'Starting Phase'}],row=first.layout.slice();
+  const units=configure(id,row,stats,cfg.lag),line=units.filter(u=>u.t===6);
   const entrance=units.find(u=>u.t===8&&distance(u.i,u.x)<u.r);
-  let provider=plan.crit&&cfg.swaps&&stats.levels[4]&&entrance?entrance.i:-1;
-  const line=units.filter(u=>u.t===6);
-  // Keep the Kraken nearest the center of the damage towers' coverage.
-  const weight=u=>units.reduce((n,v)=>n+(primary(v)&&Math.hypot(v.x-u.x,v.y-u.y)<v.r?1:0),0);
-  line.sort((a,b)=>weight(b)-weight(a)||(plan.reverse?b.x-a.x:a.x-b.x));
-  if(plan.anchor!=null)line.sort((a,b)=>Number(b.i===plan.anchor)-Number(a.i===plan.anchor));
-  let left=line.length;
-  function reduce(target){
-   if(!stats.levels[7])return;
-   while(left>Math.max(1,target)){
-    const i=line[--left].i;
-    row[i]={...row[i],t:7,lv:plan.power,path:'AB'.padEnd(plan.power/5,'B').slice(0,plan.power/5)}
-   }
+  const hitters=units.filter(u=>primary(u)&&!(u.t===4&&u.B));
+  const gap=u=>hitters.reduce((d,h)=>d+Math.hypot(h.x-u.x,h.y-u.y),0);
+  line.sort((a,b)=>plan.order===1?a.x-b.x:plan.order===2?b.x-a.x:gap(b)-gap(a));
+  if(plan.anchor!=null)line.sort((a,b)=>Number(a.i===plan.anchor)-Number(b.i===plan.anchor));
+  const add=(kind,value,stageName='Damage Phase')=>rows.push({kind,value,stageName,layout:row.slice()});
+  const path='B'.repeat(stats.lumi?4:5);
+  const crit=v=>({...v,t:4,lv:(path.length+(plan.extend?1:0))*5,path:path+(plan.extend?'A':'')});
+  let provider=units.find(u=>u.t===4&&u.B)?.i;
+  if(provider==null&&plan.crit==='entrance'&&entrance&&stats.levels[4]){
+   provider=entrance.i;row[provider]=crit(row[provider])
   }
-  function phase(kind,value,stageName){
-   rows.push({kind,value,stageName,layout:row.slice()})
-  }
-  reduce(Math.ceil(line.length*plan.keep));
-  if(provider>=0){
-   const n=stats.lumi?4:5;
-   const support={...row[provider],t:4,lv:n*5,path:'B'.repeat(n)};
-   row[provider]=null;
-   const r=configure(id,row.map((v,i)=>i===provider?support:v),stats,0).find(u=>u.i===provider).r;
-   const targets=units.filter(v=>primary(v)||v.t===6);
-   const options=grid.flatMap(({x,y},i)=>{
-    if(i===provider)x=entrance.x;
-    const freed=row[i]?.t===7&&first.layout[i]?.t===6;
-    if(freed)x=row[i].x??x;
-    if(row[i]&&!freed||!legal(id,grid,row,i,x))return [];
-    const distances=targets.map(v=>Math.hypot(v.x-x,v.y-y));
-    return [{i,x,freed,covered:distances.filter(d=>d<r+10).length,far:Math.max(0,...distances)}]
-   });
-   options.sort((a,b)=>b.covered-a.covered||Number(a.freed)-Number(b.freed)||a.far-b.far);
-   const choice=options[0]||{i:provider,x:entrance.x};
-   provider=choice.i;row[provider]={...support,x:choice.x};
-   // Extend the same four/five effective crit picks with A only when range improves.
-   if(plan.extend&&cfg.upgrades){
-    const intended=grid.flatMap((p,i)=>i!==provider&&(primary(row[i])||row[i]?.t===6&&line.slice(1).some(v=>v.i===i))?[Math.hypot((row[i].x??p.x)-choice.x,p.y-grid[provider].y)]:[]);
-    let covered=intended.filter(d=>d<r+10).length;
-    for(let lv=n*5+5;lv<=45&&covered<intended.length;lv+=5){
-     const trial={...row[provider],lv,path:support.path.padEnd(lv/5,'A')};
-     const reach=configure(id,row.map((v,i)=>i===provider?trial:v),stats,0).find(u=>u.i===provider).r;
-     const hits=intended.filter(d=>d<reach+10).length;
-     if(hits>covered){row[provider]=trial;covered=hits}
-    }
-   }
-  }
-  phase('clean',0,'Damage Phase');
+  add('clean',0);
+  let removed=0;
   for(const [count,ratio] of plan.steps){
-   const old=left;
-   reduce(Math.ceil(line.length*ratio));
-   if(left<old){
-    if(plan.lower)for(let k=0;k<left;k++){
-     const i=line[k].i,v=row[i],lv=Math.min(v.lv,plan.lower+(plan.mixed&&k%2?5:0));
-     if(lv<v.lv)row[i]={...v,lv,path:v.path.slice(0,lv/5)}
-    }
-    phase('count',count,'Damage Phase')
+   const target=Math.max(1,Math.ceil(line.length*ratio));
+   const freed=line.slice(removed,line.length-target);
+   if(!freed.length||rows.length>=11)continue;
+   removed+=freed.length;
+   if(provider==null&&plan.crit==='later'&&stats.levels[4]){
+    provider=freed.slice().sort((a,b)=>gap(a)-gap(b))[0].i;
+    row[provider]=crit(row[provider])
    }
+   for(const {i} of freed){
+    if(i===provider)continue;
+    const pick=plan.picks?.[i];
+    const t=pick?.t??(removed<=line.length/2?plan.near:plan.far);
+    const lv=pick?.lv??plan.power;
+    if(!t||!stats.levels[t]){row[i]=null;continue}
+    row[i]={...row[i],t,lv,path:t===7?'A'.padEnd(lv/5,'B'):'B'.repeat(lv/5)}
+   }
+   // A surviving Kraken may gain levels without selling or changing its first traits.
+   if(plan.raise&&target===1)for(const {i} of line.slice(removed)){
+    const v=row[i];
+    if(v.lv<plan.raise)row[i]={...v,lv:plan.raise,path:v.path.padEnd(plan.raise/5,'A')}
+   }
+   add('count',count)
   }
   if(hasBoss&&stats.levels[4]){
    let changed=false;
-   row=row.map((v,i)=>{
-    if(!primary(v)||i===provider)return v;
-    const lv=v.t===4?v.lv:Math.max(v.lv,plan.power);
-    const path='A'.repeat(Math.floor(lv/5));
-    if(v.t!==4||v.path!==path)changed=true;
-    return {...v,t:4,lv,path}
+   row.forEach((v,i)=>{
+    if(!primary(v)||i===provider||v.t===4&&v.path.includes('B'))return;
+    const path='A'.repeat(Math.floor(v.lv/5));
+    if(v.t!==4||v.path!==path){row[i]={...v,t:4,path};changed=true}
    });
-   if(changed)phase('boss',60,'Boss Phase')
+   if(changed)add('boss',60,'Boss Phase')
   }
   return rows
  }
- function stageTest(first,plan,speedTrial=false){
-  if(tried>ceiling)return;
-  const result=test(buildStages(first,plan),false,speedTrial,plan);
-  return result
- }
- // Spend the remaining trials on the fights actually seen in the replay.
- function thinKrakens(limit){
-  stage='Testing individual Krakens';
-  const count=row=>row.filter(v=>v?.t===6).length;
-  function* changes(seed){
-   const options=[];
-   for(let j=1;j<seed.rows.length;j++){
-    const p=seed.rows[j],w=seed.windows[j];
-    if(!w||!['clean','count'].includes(p.kind)||!count(p.layout))continue;
-    const next=seed.rows[j+1],floor=next?.kind==='count'?next.value:0;
-    const units=configure(id,p.layout,stats,cfg.lag);
-    const coverage=u=>units.filter(v=>primary(v)&&Math.hypot(v.x-u.x,v.y-u.y)<v.r).length;
-    const ks=units.filter(u=>u.t===6).sort((a,b)=>coverage(a)-coverage(b)||b.x-a.x);
-    // Try the longest stall, intermediate cuts and the existing handoff itself.
-    const thresholds=new Set([w.longCount,Math.round(w.high*.58),Math.round(w.high*.3),Math.round(w.high*.8),w.low,0]);
-    for(const n of thresholds){
-     if(n && (n<=floor||n>=w.high||n<w.low||seed.rows.length>=12))continue;
-     if(n==null)continue;
-     options.push({j,n,ks,weight:(w.end-w.start)*(n===w.longCount?2:n?1:.75)})
-    }
-   }
-   options.sort((a,b)=>b.weight-a.weight);
-   function variant({j,n},i,t,lv,source=seed.rows){
-    const rows=source.slice(),old=rows[j].layout[i];
-    if(n){
-     const layout=rows[j].layout;
-     rows.splice(++j,0,{kind:'count',value:n,stageName:'Damage Phase',layout})
-    }
-    for(let k=j;k<rows.length;k++){
-     const p=rows[k],v=p.layout[i];
-     if(v?.t!==6)break;
-     const layout=p.layout.slice();
-     if(t===6){
-      if(v.lv<=lv)break;
-      layout[i]={...v,lv,path:old.path.slice(0,lv/5)}
-     }else{
-      const type=p.kind==='boss'&&stats.levels[4]?4:t;
-      const path=type===7?'A'.padEnd(lv/5,'B'):'A'.repeat(lv/5);
-      layout[i]={...v,t:type,lv,path}
-     }
-     rows[k]={...p,layout}
-    }
-    // A later scheduled sale may now be redundant.
-    for(let k=rows.length-1;k>=2;k--)if(rows[k].kind==='count'&&JSON.stringify(rows[k].layout)===JSON.stringify(rows[k-1].layout))rows.splice(k,1);
-    return {rows,j}
-   }
-   // A single sale can be neutral until the next one moves the pack.
-   // Try a full staircase with different survivors before local refinements.
-   const first=options.find(o=>o.j===1);
-   if(first&&first.ks.length>=3&&stats.levels[7]&&seed.rows[2]?.kind!=='count'){
-    const w=seed.windows[1],size=first.ks.length;
-    const end=Math.max(w.low,Math.min(w.longCount||w.low,Math.round(w.high*.15)));
-    const steps=Math.min(size-1,12-seed.rows.length);
-    for(const central of [false,true])for(const anchor of first.ks.slice().reverse()){
-     const order=first.ks.filter(u=>u.i!==anchor.i);
-     if(central)order.sort((a,b)=>Math.abs(b.x-anchor.x)-Math.abs(a.x-anchor.x));
-     let rows=seed.rows;
-     for(let k=0;k<steps;k++){
-      const n=central&&k<steps-1?Math.round(w.high*(steps-k)/(steps+1)):Math.round(end+(w.high-end)*(steps-1-k)/(steps-.1));
-      if(n<=0||n>=w.high||k&&n>=rows[k+1].value)break;
-      rows=variant({j:k+1,n},order[k].i,7,25,rows).rows
-     }
-     if(rows.length>seed.rows.length)yield {rows,j:2}
-    }
-   }
-   // Interleave locations, thresholds and rebuilds so short searches try all three.
-   for(let offset=0;offset<Math.max(0,...options.map(o=>o.ks.length));offset++){
-    for(let chunk=0;chunk<options.length;chunk+=3)
-    for(const [type,lv] of [[7,25],[4,25],[6,15],[7,20],[6,10],[7,30],[4,30],[6,20],[6,5],[4,20],[2,25],[1,25],[0,25]]){
-     if(!stats.levels[type]||type===6&&!cfg.upgrades)continue;
-     for(const o of options.slice(chunk,chunk+3)){
-      if(offset>=o.ks.length||type!==6&&o.ks.length===1)continue;
-      const i=o.ks[offset].i,v=seed.rows[o.j].layout[i];
-      if(type===6&&v.lv<=lv)continue;
-      yield variant(o,i,type,lv)
-     }
-    }
-   }
-  }
-  while(tried<=limit){
-   const seed=best,stop=Math.min(limit,tried+Math.max(4,seed.rows[2]?.kind==='count'?0:2*count(seed.rows[1].layout),Math.floor((cfg.limit-tried)/4)));
-   for(const {rows,j} of changes(seed)){
-    if(tried>limit||best!==seed&&tried>stop)break;
-    test(rows,false,false,{...seed.plan,cut:j})
-   }
-   if(seed===best)break
-  }
- }
- // Use actual poison ticks to prioritize slots, then let a full replay decide.
- function compareElders(limit){
-  stage='Comparing poison and global damage';
-  while(tried<=limit){
-   const seed=best,slots=new Map();
-   for(const v of seed.elders){
-    const p=seed.rows[v.j];
-    if(!['count','clean'].includes(p.kind))continue;
-    if(!slots.has(v.i))slots.set(v.i,{i:v.i,start:v.j,miss:0,dealt:0});
-    const slot=slots.get(v.i);
-    slot.miss+=v.samples-v.active;
-    slot.dealt+=v.dealt;
-    if(v.active<v.samples*.75)slot.weak??=v.j
-   }
-   const targets=[...slots.values()].sort((a,b)=>b.miss-a.miss||a.dealt-b.dealt);
-   for(const {i,start,weak} of targets){
-    if(best!==seed||tried>limit)break;
-    for(const j of new Set([start,weak])){
-     if(j==null||tried>limit)continue;
-     // Carry the bonus through the finisher instead of buying a distant Stormcaller.
-     for(const t of [8,5]){
-      if(!stats.levels[t]||tried>limit)continue;
-      for(const lv of (t===8?[30,25,20,15,10,5]:[35,30,25,20,15,10,5])){
-       const rows=seed.rows.slice();
-       for(let k=j;k<rows.length;k++){
-        const p=rows[k],v=p.layout[i];
-        if(!v||v.x!==rows[j].layout[i].x||!(v.t===7||p.kind==='boss'&&v.t===4&&!v.path.includes('B')))break;
-        const layout=p.layout.slice();
-        layout[i]={...v,t,lv,path:'B'.repeat(lv/5)};
-        rows[k]={...p,layout}
-       }
-       for(let k=rows.length-1;k>=2;k--)if(rows[k].kind==='count'&&JSON.stringify(rows[k].layout)===JSON.stringify(rows[k-1].layout))rows.splice(k,1);
-       const peak=ledger(rows,stats).at(-1).peak;
-       if(!Number.isSafeInteger(peak)||peak>budget)continue;
-       test(rows,false,false,{...seed.plan,cut:j});
-       break
-      }
-     }
-    }
-   }
-   if(best===seed)break
-  }
- }
- // Preserve the opening. Try selling the freeze farthest from the surviving
- // Kraken line first, and replay the full fight before accepting a sale.
- function compareFreeze(){
-  stage='Checking Frozone coverage';
-  while(tried<=cfg.limit){
-   const seed=best;
-   const stages=seed.rows.flatMap((p,j)=>{
-    if(!seed.windows[j]||!['clean','count'].includes(p.kind))return [];
-    const units=configure(id,p.layout,stats,cfg.lag);
-    const line=units.filter(u=>u.t===6),ice=units.filter(u=>u.t===3);
-    if(!line.length||ice.length<2)return [];
-    const gap=u=>Math.min(...line.map(k=>Math.hypot(k.x-u.x,k.y-u.y)));
-    return [{j,ice:ice.sort((a,b)=>gap(b)-gap(a))}]
-   });
-   if(!stages.length)break;
-   // If a dense wave needs both freezes, retry near the end and between cuts.
-   const order=[stages[0],...stages.slice(1).reverse()];
-   for(const {j,ice} of order){
-    if(tried>cfg.limit||best!==seed)break;
-    for(const t of [8,5,7,4,null]){
-     if(t!==null&&!stats.levels[t])continue;
-     for(const {i} of ice){
-      if(tried>cfg.limit)break;
-      for(let lv=t===8?30:t===null?5:35;lv>=5;lv-=5){
-       const rows=seed.rows.slice();
-       for(let k=j;k<rows.length;k++){
-        const p=rows[k],v=p.layout[i];
-        if(v?.t!==3||p.layout.filter(u=>u?.t===3).length<2)break;
-        const layout=p.layout.slice();
-        const type=t===7&&p.kind==='boss'&&stats.levels[4]?4:t;
-        const path=type===7?'A'.padEnd(lv/5,'B'):(type===4?'A':'B').repeat(lv/5);
-        layout[i]=type===null?null:{...v,t:type,lv,path};
-        rows[k]={...p,layout}
-       }
-       const peak=ledger(rows,stats).at(-1).peak;
-       if(!Number.isSafeInteger(peak)||peak>budget)continue;
-       test(rows,false,false,{...seed.plan,cut:j});
-       break
-      }
-     }
-    }
-   }
-   if(seed===best)break
-  }
- }
  function searchStages(){
   best=undefined;
-  const start=seedRows[0],max=defenders(start.layout)?Math.ceil(cfg.limit*.56):cfg.limit;
-  ceiling=max;
-  // Re-evaluate the final opening under each support choice with identical thresholds.
-  const canSwap=cfg.swaps&&stats.levels[4]&&start.layout.some(v=>v?.t===8);
-  function pair(p,first=start){
-   const keep=stageTest(first,{...p,crit:false});
-   const crit=canSwap&&tried<=ceiling?stageTest(first,{...p,crit:true}):null;
-   return crit&&better(crit,keep)?crit:keep
+  const start={...seedRows[0],layout:seedRows[0].layout.slice()},max=cfg.limit,canCrit=cfg.swaps&&stats.levels[4];
+  if(protect){
+   // Fill missing opening roles only in vacant, legal slots.
+   const row=start.layout;
+   function addRole(t){
+    if(t==null||!stats.levels[t])return;
+    const unit={t,lv:5,path:'A'};
+    const radius=configure(id,grid.map((p,i)=>i?null:{...unit,x:p.x}),stats,0)[0].r;
+    const targets=configure(id,row,stats,0).filter(v=>v.t===6);
+    const options=grid.flatMap(({x,y},i)=>{
+     if(row[i]||!legal(id,grid,row,i,x))return [];
+     const d=t===3?distance(i,x):Math.min(distance(i,x),...targets.map(v=>Math.hypot(x-v.x,y-v.y)));
+     return d<radius-6?[{i,x,d}]:[]
+    }).sort((a,b)=>a.d-b.d);
+    if(options.length){
+     const {i,x}=options[0];
+     row[i]={...unit,x};
+     if(ledger([start],stats)[0].peak>budget)row[i]=null
+    }
+   }
+   if(!configure(id,row,stats,0).some(v=>v.t===3&&distance(v.i,v.x)<v.r-6))addRole(3);
+   if(!row.some(primary))addRole([7,4,2,1,0].find(t=>stats.levels[t]))
   }
-  stage='Opening and color removal';
-  pair(strategy);
-  if(canSwap&&tried<max&&!best)pair({...strategy,keep:.5,steps:[]});
-  if(!best)pair({...strategy,steps:[]});
-  if(!best)for(const power of [20,15,10,5]){
-   pair({...strategy,power,steps:[]});
+  const types=[...(cfg.swaps?[8,5]:[]),7].filter(t=>stats.levels[t]);
+  const support=types[0]||0;
+  const seed={crit:'keep',steps:[],order:1,near:stats.levels[7]?7:support,far:support,power:25};
+  function trial(first,plan,speed=false){
+   if(tried>ceiling)return;
+   const result=test(buildStages(first,plan),false,speed,plan);
+   if(result&&!result.plan){
+    // An identical imported layout may already have been simulated as the baseline.
+    const hit={...result,rows:buildStages(first,plan),plan};
+    if(better(hit,best))best=hit;
+    return hit
+   }
+   return result
+  }
+  stage='Checking the opening';
+  trial(start,seed);
+  if(canCrit)trial(start,{...seed,crit:'entrance'});
+  if(!best&&cfg.upgrades)for(const lv of [35,30,25,20,15,10,5]){
+   const layout=start.layout.map(v=>v&&({...v,lv:Math.min(lv,v.lv),path:v.path.slice(0,lv/5)}));
+   trial({...start,layout},seed);
    if(best)break
   }
-  if(!best&&cfg.upgrades){
-   for(const lv of [30,25,20,15,10,5]){
-    const layout=start.layout.map(v=>v&&({...v,lv:Math.min(lv,v.lv),path:v.path.slice(0,lv/5)}));
-    pair({...strategy,steps:[],power:Math.min(25,lv)},{...start,layout});
-    if(best)break
-   }
-  }
-  if(!best)return postMessage({done:true,base,best:null,tried,over,issue:'No staged plan fit these settings. Check the point budget or increase the trial limit.'});
+  if(!best)return postMessage({done:true,base,best:null,tried,over,issue:'No opening fits this budget. Check tower costs or increase the trial limit.'});
   if(needK){
-   const source=best.rows[0],count=defenders(source.layout);
-   for(const n of new Set([Math.max(1,count-1),count+1,Math.ceil(count/2),4,6,8,2,1,10])){
-    if(tried>max*.14)break;
-    const layout=source.layout.slice();
-    for(let i=0;i<layout.length&&defenders(layout)>n;i++)if(layout[i]?.t===6)layout[i]=null;
-    while(defenders(layout)<n&&addKraken(layout,15)){}
-    if(defenders(layout)===n)stageTest({...source,layout},best.plan)
+   const first=best.rows[0],n=defenders(first.layout);
+   for(const target of new Set([n+1,n-1,4,8,Math.ceil(n/2),2,6,10])){
+    if(tried>max*.12)break;
+    if(target<1)continue;
+    const layout=first.layout.slice();
+    if(target<n&&!best.leaks&&!best.probe)continue;
+    while(defenders(layout)<target&&addKraken(layout,15)){}
+    for(let i=layout.length-1;i>=0&&defenders(layout)>target;i--)if(layout[i]?.t===6)layout[i]=null;
+    if(defenders(layout)===target)trial({...first,layout},best.plan)
    }
   }
-  // The same upgrade search (including whole-line, mixed Kraken levels and
-  // Party speed trials) scores every change against the entire staged run.
-  function refine(limit,seed){
+  function refine(limit,random){
    if(!cfg.upgrades||tried>limit)return;
-   stage='Kraken hold and upgrades';ceiling=limit;
    const plan=best.plan;
-   tuneLayout({...cfg,phases:[best.rows[0]],trials:limit-tried+2,seed,stageCost:first=>buildStages(first,plan),compareSupport:cfg.swaps},(rows,initial,speed)=>stageTest(rows[0],plan,speed),better,()=>{});
+   ceiling=limit;stage='Tuning the opening';
+   tuneLayout({...cfg,phases:[best.rows[0]],trials:limit-tried+2,seed:random,stageCost:first=>buildStages(first,plan),compareSupport:cfg.swaps},
+    (rows,initial,speed)=>trial(rows[0],plan,speed),better,()=>{});
    ceiling=max
   }
-  refine(Math.floor(max*.48),17417);
-  stage='Damage and boss phases';
-  for(const keep of [.25,.5,1,.75,.1]){
-   if(tried>max*.64)break;
-   const high=best.windows[1]?.high||80;
-   const steps=[[Math.max(8,Math.round(high*.55)),.25],[Math.max(3,Math.round(high*.2)),0]];
-   stageTest(best.rows[0],{...best.plan,keep,steps,reverse:false});
-   stageTest(best.rows[0],{...best.plan,keep,steps:[[20,0]],reverse:true})
-  }
-  for(const keep of [.5,1,.75,.25]){
-   for(const steps of [[[40,.5],[10,.2]],[[80,.5],[25,.25],[6,0]],[[20,0]],[],[[120,.75],[50,.5],[15,.25],[5,0]]]){
-    if(tried>max*.72)break;
-    const p={...best.plan,keep,steps};
-    stageTest(best.rows[0],p);
-    if(tried<=max*.72)stageTest(best.rows[0],{...p,reverse:true})
+  // Include a stable version of the user's own timing and opening before
+  // tuning. Only the number of remaining Krakens is read from later layouts.
+  const originalCount=start.layout.filter(v=>v?.t===6).length;
+  const timings=phases.filter(p=>p.kind==='count').map(p=>[p.value,p.layout.filter(v=>v?.t===6).length/Math.max(1,originalCount)]);
+  if(originalCount>1&&best.windows[1]){
+   const w=best.windows[1],end=Math.max(w.low,Math.min(w.longCount||w.low,Math.round(w.high*.15)));
+   const steps=timings.length?timings:[[Math.max(end+1,Math.round(w.high*.3)),.5],[end,0]];
+   const line=start.layout.flatMap((u,i)=>u?.t===6?[i]:[]).sort((a,b)=>(start.layout[a].x??grid[a].x)-(start.layout[b].x??grid[b].x));
+   for(const anchor of [line[Math.floor(line.length/2)],line[0],line.at(-1)]){
+    for(const crit of canCrit?['later','entrance','keep']:['keep']){
+     if(tried>Math.max(4,max*.24))break;
+     trial(start,{...seed,steps,anchor,crit,extend:crit==='later',power:30})
+    }
    }
   }
-  if(cfg.upgrades)for(const lower of [15,10,20,5,25]){
-   if(tried>max*.82)break;
-   stageTest(best.rows[0],{...best.plan,lower,mixed:false});
-   stageTest(best.rows[0],{...best.plan,lower,mixed:true})
+  refine(Math.floor(max*.32),17417);
+  stage='Testing Kraken sales';
+  const first=best.rows[0],n=first.layout.filter(v=>v?.t===6).length;
+  const w=best.windows[1],high=w?.high||80,low=Math.max(1,w?.low||1);
+  const end=Math.max(low,Math.min(w?.longCount||low,Math.round(high*.15)));
+  const cuts=phases.filter(p=>p.kind==='count').map(p=>[p.value,p.layout.filter(v=>v?.t===6).length/Math.max(1,n)]);
+  const gradual=Array.from({length:Math.max(0,Math.min(9,n-1))},(_,i)=>{
+   const remain=Math.max(1,n-i-1);
+   return [remain===1?end:Math.round(high*remain/n),(remain-.1)/n]
+  });
+  const schedules=[cuts,[[Math.max(end+1,Math.round(high*.3)),.5],[end,0]],gradual,[[end,0]],[[Math.round(high*.6),.75],[Math.round(high*.2),.5],[end,0]]]
+    .filter(list=>list.length&&list.every(([c],i)=>c>0&&(!i||c<list[i-1][0])));
+  if(n>1&&w){
+   for(const order of [1,0,2])for(const steps of schedules){
+    for(const crit of canCrit?['later','entrance','keep']:['keep']){
+     if(tried>max*.62)break;
+     trial(first,{...seed,order,steps,crit})
+    }
+   }
+   for(const t of types)for(const power of [30,25,20,15,10]){
+    if(tried>max*.72)break;
+    trial(first,{...best.plan,steps:best.plan.steps.length?best.plan.steps:schedules[0],near:t,far:t,power})
+   }
+   if(cfg.upgrades)for(const raise of [25,30,35]){
+    if(tried>max*.77)break;
+    trial(first,{...best.plan,raise})
+   }
+   // Re-evaluate the original sale, never sell a newly built Elder or support later.
+   stage='Comparing freed slots';
+   const slots=best.rows.at(-1).layout.flatMap((v,i)=>first.layout[i]?.t===6&&v?.t!==6?[i]:[]);
+   const missed=i=>best.elders.filter(v=>v.i===i).reduce((a,v)=>a+v.samples-v.active,0);
+   slots.sort((a,b)=>missed(b)-missed(a));
+   for(const i of slots)for(const t of types){
+    if(tried>max*.85)break;
+    trial(first,{...best.plan,picks:{...best.plan.picks,[i]:{t,lv:t===5?35:30}}})
+   }
   }
-  for(const power of [30,20,35,15,25,40]){
-   if(tried>max*.89)break;
-   stageTest(best.rows[0],{...best.plan,power})
+  // Spend spare points on permanent damage before considering another build.
+  if(cfg.upgrades)for(const lv of [35,30,40]){
+   const layout=best.rows[0].layout;
+   for(const [i,u] of layout.entries()){
+    if(tried>max||u?.t!==7||u.lv>=lv)continue;
+    const next=best.rows[0].layout.slice();
+    next[i]={...u,lv,path:u.path.padEnd(lv/5,'B')};
+    trial({...best.rows[0],layout:next},best.plan)
+   }
   }
-  refine(Math.max(1,max-(canSwap?3:0)-Math.floor(max*.08)),59381);
-  stage='Checking Kraken positions';
-  const positions=best.rows[0].layout.flatMap((v,i)=>v?.t===6?[i]:[]);
-  for(const i of [...positions].reverse()){
-   if(tried>max-(canSwap?3:0))break;
-   stageTest(best.rows[0],{...best.plan,anchor:i})
+  refine(max,59381);
+  // A color check without purchases is a condition, not another player action.
+  if(JSON.stringify(best.rows[0].layout)===JSON.stringify(best.rows[1].layout)){
+   best.rows.splice(1,1);
+   if(best.rows[1])best.rows[1].waitClean=true;
+   if(best.reached>1)best.reached--
   }
-  stage='Comparing support';
-  pair(best.plan,best.rows[0]);
-  if(canSwap&&cfg.upgrades&&tried<=max)stageTest(best.rows[0],{...best.plan,crit:true,extend:true});
-  ceiling=cfg.limit;
-  // A previous guided result is also a valid seed when re-optimizing it.
-  if(base&&base.peak<=budget&&valid(phases[0].layout)&&phases[1]?.kind==='clean'&&
-     phases.every((p,j)=>p.setupGuide&&(!j||p.kind==='clean'&&j===1||p.kind==='count'||p.kind==='boss'&&p.value===60&&j===phases.length-1))&&
-     phases.every(p=>p.layout.every(v=>!v||v.lv%5===0))&&cfg.swaps&&better({...base,plan:{}},best)){
-   best={...base,plan:{}}
-  }
-  const compare=cfg.swaps&&stats.levels[7]&&(stats.levels[5]||stats.levels[8]);
-  const freeze=cfg.swaps&&best.rows[1]?.layout.filter(v=>v?.t===3).length>1;
-  const iceTrials=freeze?Math.max(1,Math.floor(cfg.limit*.09)):0;
-  const reserve=(compare?Math.floor(cfg.limit*.19):0)+iceTrials;
-  thinKrakens(cfg.limit-reserve);
-  if(compare)compareElders(cfg.limit-iceTrials);
-  if(freeze)compareFreeze();
-  if(compare&&tried<=cfg.limit)compareElders(cfg.limit);
-  if(reserve&&tried<=cfg.limit)thinKrakens(cfg.limit);
   postMessage({done:true,base,best,tried,over,guided:true})
  }
  const mixed=cfg.upgrades&&(cfg.timing||cfg.swaps||cfg.grow);
@@ -2694,16 +2560,7 @@ function optimizeSetup(cfg){
   if(plan){
    // Count thresholds crossed before color removal would create instant rebuilds.
    // Skip those variants, except for the clean-to-boss handoff.
-   for(let j=2;j<rows.length;j++)if(rows[j].kind==='count'&&((!windows[j]&&windows[j+1])||windows[j]&&(!windows[j-1]||windows[j].start-windows[j-1].start<5))){
-    tried++;postMessage({tried,over,stage});return
-   }
-  }
-  if(plan?.cut!=null){
-   const w=windows[plan.cut];
-   if(!w||w.end-w.start<5||result.leaks>best.leaks||
-      result.status!=='Cleared'&&best.status===result.status&&result.hp>=best.hp||
-      rows.some((p,j)=>p.kind==='count'&&(!windows[j]||windows[j].end-windows[j].start<5))||
-      result.holds.some(h=>h.phase>=plan.cut&&h.samples&&(!h.range||!h.active))){
+   for(let j=2;j<rows.length;j++)if(rows[j].kind==='count'&&((!windows[j]||windows[j].end-windows[j].start<5)||windows[j]&&(!windows[j-1]||windows[j].start-windows[j-1].start<5))){
     tried++;postMessage({tried,over,stage});return
    }
   }
@@ -2928,7 +2785,7 @@ function openSearch(){
  '<label class=option><input type=checkbox id=trySwaps checked> Compare support towers</label>'+
  '<label class=option><input type=checkbox id=tryGrow '+(tomeActive()?'disabled':'checked')+'> Build phases from the opening</label>'+
  '<label class=option><input type=checkbox id=tryTiming '+(phases.length>1?'checked':'disabled')+'> Adjust existing phase triggers</label>'+
- '<p id=stageHelp>Clear colors, test fewer Krakens as enemies fall, then switch to Stormcallers at 60% boss HP. Applying replaces later phases and notes.</p>'+
+ '<p id=stageHelp>Keep damage towers and Party Starters in place. Free Kraken slots as enemies fall. Applying replaces later phases and notes.</p>'+
  '<details><summary>How scoring works</summary><p id=goalHint></p></details>'+
  '<details><summary>Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Probabilities use averages. See Model & limits for combat approximations.</p></details>'+
  '</details><button class=primary id=beginPhase>Optimize</button></div><p id=phaseMsg role=status></p><div id=phaseResults></div>');
@@ -3922,7 +3779,7 @@ $('labHelp').onclick=()=>{
  ['Tower placement and upgrades','Pick a tower, then click a green platform section. Drag a placed tower to move it. Click it to edit its level and A/B traits.','Use <b>Select multiple</b> to edit a group. Double-click a tower to select all of its type. <b>Undo</b> reverses the last group edit.'],
  ['Budget and costs','Click <b>Budget</b> to change starting points. Tower prices turn red when you cannot afford another placement.','<b>Total points required</b> is the most you need at any stage after refunds. Remaining points subtract that peak from your budget. Future kills do not fund the plan.'],
  ['Presets and layout phases','<b>Tower presets</b> loads a guide. Use <b>My layouts</b> for saved plans or export a preset to share it.','<b>+ Phase</b> copies the current layout. Change the towers and choose when to switch. For example, replace a Kraken when six enemies remain. Enemy counts include queued spawns.','Open the chevron beside a phase to read its note. Use <b>Edit towers</b> to change notes or towers after a simulation.'],
- ['How does Optimize Setup work?','Choose a goal and a shared search limit. Test upgrades, adjust phase timing, compare support towers or add phases. Tower positions stay fixed.','Opening defense puts Voidinator near the portal and tests Kraken holds before comparing clear speed. For upgrades alone, select only tower levels and traits. Staged plans test Kraken levels, attack speed, damage coverage and a Voidinator or crit support after color removal. The boss switch waits for every surviving boss to reach 60% HP or less.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
+ ['How does Optimize Setup work?','Choose a goal and a shared search limit. Test upgrades, adjust phase timing, compare support towers or add phases. Tower positions stay fixed.','Opening defense puts Voidinator near the portal and tests Kraken holds before comparing clear speed. For upgrades alone, select only tower levels and traits. Automatic phases keep your opening damage towers and Party Starter traits fixed. After colors clear, the entrance Voidinator can switch to crit support, or a later Kraken slot can supply it. Surviving Krakens can level up in place. The boss switch waits for every surviving boss to reach 60% HP or less.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
  ['Map overlays and Wind Walker','<b>Overlays</b> shows buffs, range, idle towers and cooldown clocks. Blue means charging, green means ready or passive, red means stunned and purple means the Kraken summon limit is reached.','Use <b>Position Hunter</b> to set where Wind Walker stands. <b>Stop Right There</b> controls when nearby enemies are held in place.'],
  ['Replay, damage and leaks','Drag the timeline to rewind or skip ahead. <b>Auto-pause</b> can stop at a phase change, the first leak or the boss wave. <b>Next wave</b> skips the countdown. On the next second tick, the new wave starts spawning alongside any earlier waves. Rush points are shown separately from the planning budget.','<b>DPS</b> averages the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss by percentage. Gold bars mark bosses below 60%.','A leak costs one life and sends the enemy back to the start. Click a tower or enemy to inspect it, or open <b>Run report</b> for the results.'],
  ['Editor shortcuts',shortcutGuide()]
