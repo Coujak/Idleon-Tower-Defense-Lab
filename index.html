@@ -420,7 +420,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.27.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.27.3</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -1113,7 +1113,7 @@ function hunterBar(){
 $('hunterSettings').onclick=()=>{
  pause();placing=false;
  let source=stats.hunters?.[0];
- modal('Wind Walker · Stop Right There','<p>'+(source?'Character '+source.slot+' · imported base level '+source.level+'. Enter the in-game level including bonuses.':'Import your IT JSON again or enter the in-game level.')+'</p><div class=hunterForm><label>Cast mode<select id=hMode><option value=off>Off</option><option value=manual>Manual</option><option value=repeat>Repeat on cooldown</option></select></label><label>Effective level<input type=number min=0 max=9999 id=hLevel value='+hunter.level+'></label><label>Cooldown (s)<input type=number min=1.5 max=9999 step=.5 id=hCD value='+hunter.cd+'></label><label id=hFirstLabel>First effect (s)<input type=number min=0 step=.5 id=hFirst value='+hunter.first+'></label></div><p id=hunterReadout></p><p>Use Position to set the Hunter’s location. Only enemies within range at impact stop moving. Knockback still applies. Times refer to when the effect lands, rounded up to half a second.</p><p>Manual casts recalculate the replay. Applying settings clears manual casts.</p><button class=primary id=hApply>Apply to layout</button>');
+ modal('Wind Walker · Stop Right There','<p>'+(source?'Character '+source.slot+' · imported base level '+source.level+'. Enter your level with bonuses.':'Enter your in-game level or reimport your save.')+'</p><div class=hunterForm><label>Cast mode<select id=hMode><option value=off>Off</option><option value=manual>Manual</option><option value=repeat>Repeat on cooldown</option></select></label><label>Effective level<input type=number min=0 max=9999 id=hLevel value='+hunter.level+'></label><label>Cooldown (s)<input type=number min=1.5 max=9999 step=.5 id=hCD value='+hunter.cd+'></label><label id=hFirstLabel>First effect (s)<input type=number min=0 step=.5 id=hFirst value='+hunter.first+'></label></div><p id=hunterReadout></p><p>Set the cast location with <b>Position Hunter</b>. Knockback still affects enemies held in range. Impact times round up to the next 0.5 s.</p><p>Manual casts update the replay. Applying settings clears them.</p><button class=primary id=hApply>Apply to layout</button>');
  $('hMode').value=hunter.mode;
  function readHunter(){return hunterConfig(id,stats,{...hunter,mode:$('hMode').value,level:number('hLevel',0,9999),first:+$('hFirst').value,cd:+$('hCD').value,times:[]})}
  function preview(){let h=readHunter();$('hFirstLabel').hidden=$('hMode').value!=='repeat';$('hunterReadout').textContent=h.radius+' px radius · '+h.duration+'s hold · '+h.cd+'s cooldown';$('hApply').disabled=!h.level&&$('hMode').value!=='off'}
@@ -1281,11 +1281,11 @@ $('goblinSearch').onclick=()=>{
  if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>300||last<first||last-first>9)return notice('Choose 1–10 waves between 1 and 300.');
  const estimate=budgetFor(0,first,{...stats,checkpoints:null}).total;
  modal('Goblin Gorefest · Tome','<p>One of each wizard at a time'+(stats.goblinBest?' · Imported best wave '+stats.goblinBest:'')+'</p>'+
- '<p>Start the game at wave 1 without a checkpoint. This search tests waves '+first+'–'+last+' only. Enter the points available to build before wave '+first+'.</p>'+
+ '<p>Start at wave 1 without a checkpoint. Testing waves '+first+'–'+last+' only. Enter your budget before wave '+first+'.</p>'+
  '<div class="row tools"><label>Point budget<input id=tomeFunds type=number min=1 step=1 value="'+(safe('tomeBudget0-'+first,null)??estimate)+'"></label><label>Search<select id=tomeTrials><option value=16>Quick · 16</option><option value=64 selected>Standard · 64</option><option value=200>Thorough · 200</option></select></label></div>'+
  '<p>Fresh run estimate · '+pointText(estimate)+' pts. Earlier spending and leaks are unknown.</p>'+
- '<label class=option><input type=checkbox id=tomeMove checked> Allow sales and relocations across up to three phases</label>'+
- '<p>Uses unlocked towers and current Wind Walker settings. Prioritizes a clear, then fewer leaks, faster time and lower cost.</p>'+
+ '<label class=option><input type=checkbox id=tomeMove checked> Allow sales and moves (up to 3 phases)</label>'+
+ '<p>Uses unlocked towers and your Wind Walker settings. Ranks clears by leaks, time, then cost.</p>'+
  '<button class=primary id=tomeRun>Find layout</button><p id=tomeMessage role=status></p><div id=tomeResult></div>');
  const go=$('tomeRun'),msg=$('tomeMessage'),out=$('tomeResult');
  function reset(){cancelSearch();msg.textContent='';out.replaceChildren();go.textContent='Find layout'}
@@ -1295,7 +1295,7 @@ $('goblinSearch').onclick=()=>{
   const notes=tomeSteps(best.rows);
   out.innerHTML='<div class=tomeSummary><strong>'+best.status+'</strong> · '+time(best.time)+' · '+best.leaks+' leaks · '+pointText(best.peak)+' pts peak</div>'+
    best.rows.map((p,i)=>'<details '+(i?'':'open')+'><summary>Phase '+(i+1)+' · '+descriptions(p)+'</summary><div class=tomeNotes></div></details>').join('')+
-   '<p>Costs assume an empty board and 60% refunds on later sales. Applying replaces this map’s phases. Undo restores the previous plan.</p><button class=primary id=tomeApply>Apply layout</button> <button id=tomeDiscard>Discard</button>';
+   '<p>Costs assume an empty map and 60% refunds. Applying replaces this map’s phases. Undo restores them.</p><button class=primary id=tomeApply>Apply layout</button> <button id=tomeDiscard>Discard</button>';
   out.querySelectorAll('.tomeNotes').forEach((el,i)=>el.textContent=notes[i]);
   $('tomeDiscard').onclick=()=>$('dialog').close();
   $('tomeApply').onclick=()=>{
@@ -1365,7 +1365,7 @@ function displayFunds(){
 $('editBudget').onclick=()=>{
  pause();
  const estimate=budgetFor(id,+$('first').value,tomeStats()),value=safe(budgetKey(),null)??estimate.total;
- modal('Starting points','<p>'+(safe(budgetKey(),null)!=null?'Manual':estimate.saved?'Checkpoint + estimate':'Estimated')+' budget for '+titles[id]+' before wave '+$('first').value+'. Includes tower placement and upgrades across all phases, after refunds.</p><label>Points <input type=number min=0 step=1 id=budgetInput value="'+value+'"></label><div class="row tools"><button class=primary id=setFunds>Set budget</button><button id=useEstimate>Use estimate · '+pointText(estimate.total)+'</button></div><p id=budgetError class=warn></p>');
+ modal('Starting points','<p>'+(safe(budgetKey(),null)!=null?'Manual':estimate.saved?'Checkpoint + estimate':'Estimated')+' budget for '+titles[id]+' before wave '+$('first').value+'. Covers all phases after refunds.</p><label>Points <input type=number min=0 step=1 id=budgetInput value="'+value+'"></label><div class="row tools"><button class=primary id=setFunds>Set budget</button><button id=useEstimate>Use estimate · '+pointText(estimate.total)+'</button></div><p id=budgetError class=warn></p>');
  const apply=n=>{store(budgetKey(),n);displayFunds();$('dialog').close()};
  $('useEstimate').onclick=()=>apply(null);
  $('setFunds').onclick=()=>{const n=$('budgetInput').valueAsNumber;if(Number.isSafeInteger(n)&&n>=0)apply(n);else $('budgetError').textContent='Enter a whole number of points.'}
@@ -1434,7 +1434,7 @@ function phaseUI(){
  bindPhaseNotes();
  Array.from($('phases').querySelectorAll('.phase')).forEach((b,j)=>b.onclick=()=>{if(run&&run.events[j]){pause();seek(run.events[j].time)}else switchPhase(j)});
  phaseControls(live);$('add').disabled=live||phases.length>=12;$('undo').disabled=live||!historyStack.length;$('redo').disabled=live||!redoStack.length;$('del').disabled=live||!idx;$('clear').disabled=live;
- $('trigger').innerHTML=run?'<span id=nextSwitch></span>':live?'Calculating switches…':idx===0?'Add a phase to copy this layout and set a trigger.':'Switch from the previous layout when<div class=row><select aria-label="Trigger condition" id=kind><option value=clean>All spawned · colors cleared</option><option value=boss60>Bosses only · each &lt; 60%</option><option value=bossT>Bosses &lt; 60% · total HP (T) ≤</option><option value=enemy>Each enemy HP % &lt;</option><option value=count>Enemies left ≤</option><option value=finalCount>After last call · enemies ≤</option><option value=boss>Each boss HP % ≤</option><option value=hp>Total HP % ≤</option><option value=time>Elapsed seconds ≥</option></select><input id=threshold type=number aria-label="Threshold"></div>'+(p.kind==='enemy'?'Switches automatically when every surviving enemy, including bosses, is below this percentage.':p.kind==='boss'?'After all non-boss enemies are gone.':'')+(p.waitClean?'<label class=option><input id=keepEntrance type=checkbox checked> Wait for all spawns and color removal too</label>':'');
+ $('trigger').innerHTML=run?'<span id=nextSwitch></span>':live?'Calculating switches…':idx===0?'+ Phase copies this layout.':'Switch when<div class=row><select aria-label="Trigger condition" id=kind><option value=clean>All spawned · colors cleared</option><option value=boss60>Bosses only · each &lt; 60%</option><option value=bossT>Bosses &lt; 60% · total HP (T) ≤</option><option value=enemy>Each enemy HP % &lt;</option><option value=count>Enemies left ≤</option><option value=finalCount>After last call · enemies ≤</option><option value=boss>Each boss HP % ≤</option><option value=hp>Total HP % ≤</option><option value=time>Elapsed seconds ≥</option></select><input id=threshold type=number aria-label="Threshold"></div>'+(p.kind==='enemy'?'All enemies, including bosses, must be below this percentage.':p.kind==='boss'?'After all non-boss enemies are gone.':'')+(p.waitClean?'<label class=option><input id=keepEntrance type=checkbox checked> Also wait for all spawns and color removal</label>':'');
  if(idx&&!live){
  if($('keepEntrance'))$('keepEntrance').onchange=()=>mutate(()=>p.waitClean=false);
  $('threshold').hidden=['clean','boss60'].includes(p.kind);
@@ -1628,7 +1628,7 @@ function mountGoblinGuide(){
  holder.innerHTML='<strong>Goblin Gorefest · Waves 211–220 · Pancake</strong>'+
  '<p>October 2025 · Four base layouts · Earliest wave calls · Pre-Menagerie guide.</p>'+
  '<label><input type=checkbox id=extra43> Add a four-Kraken phase at 43 enemies</label>'+
- '<label><input type=checkbox id=tune220> Adjust the five speed Parties for my Kraken cooldown</label>'+
+ '<label><input type=checkbox id=tune220> Tune Party speed for Kraken cooldown</label>'+
  '<div id=preview220></div>'+
  '<button class=primary id=apply220>Load waves 211–220</button><p>Replaces all phases on this map. Undo restores your previous plan.</p>';
  const root=guideHunter('apply220');
@@ -2945,14 +2945,14 @@ function openSearch(){
  '<label>Starting points<input type=number min=0 step=1 id=wallet></label></div><p id=explain></p>'+
  '<p>Current setup · '+pointText(current.at(-1).peak)+' pts including refunds</p></details>'+
  '<details id=setupAdvanced><summary>Advanced options</summary>'+
- '<label class=option><input type=checkbox id=tryOpening checked> Secure the opening with Voidinator and Krakens</label>'+
+ '<label class=option><input type=checkbox id=tryOpening checked> Start with Voidinator and Krakens</label>'+
  '<label class=option><input type=checkbox id=tryUpgrades checked> Optimize tower levels and traits</label>'+
  '<label class=option><input type=checkbox id=trySwaps checked> Compare support towers</label>'+
  '<label class=option><input type=checkbox id=tryGrow '+(tomeActive()?'disabled':'checked')+'> Build phases from the opening</label>'+
  '<label class=option><input type=checkbox id=tryTiming '+(phases.length>1?'checked':'disabled')+'> Adjust existing phase triggers</label>'+
- '<p id=stageHelp>Keep damage towers and Party Starters in place. Free Kraken slots as enemies fall. Applying replaces later phases and notes.</p>'+
+ '<p id=stageHelp>Keep damage towers and Party Starter traits fixed until the boss switch. Applying replaces later phases and notes.</p>'+
  '<details><summary>How scoring works</summary><p id=goalHint></p></details>'+
- '<details><summary>Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Probabilities use averages. See Model & limits for combat approximations.</p></details>'+
+ '<details><summary>Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Chance effects use averages. See Model & limits.</p></details>'+
  '</details><button class=primary id=beginPhase>Optimize</button></div><p id=phaseMsg role=status></p><div id=phaseResults></div>');
 
   const source=$('source'),wallet=$('wallet');
@@ -2961,7 +2961,7 @@ function openSearch(){
   $('stageHelp').hidden=!$('tryGrow').checked;
   $('tryTiming').disabled=$('tryGrow').checked||phases.length<2;
   $('phaseTrialField').hidden=+$('phaseLimit').value!==0;
-  $('goalHint').textContent='Clearing comes first. '+({safe:'Fewer leaks wins, then faster clears.',fast:'Faster clears win, even with leaks.',cost:'Lower peak spending wins, then fewer leaks.',balance:'Each leak adds 60 seconds. Cost adds up to 60 seconds. Missed range and damage uptime add up to 3% of clear time. Staged plans also count 25% of the time to reach bosses alone.'})[$('phaseGoal').value]
+  $('goalHint').textContent='Clearing comes first. '+({safe:'Fewest leaks, then fastest clear.',fast:'Faster clears win, even with leaks.',cost:'Lower peak spending wins, then fewer leaks.',balance:'Add 60 s per leak, up to 60 s for cost and up to 3% for lost damage uptime or range. Automatic phases add 25% of the time to reach bosses only.'})[$('phaseGoal').value]
  }
  for(const key of ['tryOpening','tryUpgrades','tryTiming','trySwaps','tryGrow','phaseGoal','phaseLimit','customLimit'])$(key).oninput=reset;
  source.value=old!=null?'manual':same?'save':'estimate';
@@ -3023,7 +3023,7 @@ function openSearch(){
    const addedCount=best.rows.length-phases.length;
    if(d.guided)msg.textContent+=' · '+best.rows.length+' stages proposed';else if(addedCount)msg.textContent+=' · '+addedCount+' new phase'+(addedCount>1?'s':'')+' proposed';
    if(base.peak>budget)msg.textContent+=' · Current plan exceeds budget. Compare results before applying.';
-   out.insertAdjacentHTML('beforeend','<p>'+(d.guided?'Applying replaces later phases and their notes. Undo restores the previous setup.':'Each phase includes instructions. Your existing notes stay separate.')+'</p><button class=primary id=applyPhases>Apply plan</button> <button id=discardPhases>Discard</button>');
+   out.insertAdjacentHTML('beforeend','<p>'+(d.guided?'Applying replaces later phases and notes. Undo restores them.':'Your notes stay separate from instructions.')+'</p><button class=primary id=applyPhases>Apply plan</button> <button id=discardPhases>Discard</button>');
    $('discardPhases').onclick=()=>$('dialog').close();
    $('applyPhases').onclick=()=>{$('dialog').close();mutate(()=>{clearGroup();tool=selected=-1;idx=nextIndex;phases=best.rows});notice('Plan applied. Undo restores the previous phases.')}
   };
@@ -3452,7 +3452,7 @@ function switchReport(){
  let end=Math.min(e.time+10,run.events[j+2]?.time??run.frames.at(-1).time),d=dpsAt(run,j+1,end);
  return [(j+1)+' → '+(j+2),time(e.time),d.before==null?'—':fmt(d.before),end-e.time<10?'—':fmt(d.now),'<b style="color:'+(d.low?'#ff737f':'inherit')+'">'+dpsDelta(d)+'</b>']
  });
- return '<h3>DPS at layout changes</h3><div style="overflow:auto">'+grid(['Phase','Switch','Before','After','Change'],rows)+'</div><p>Each side uses 10 simulated seconds. Shorter phases show a dash. Red marks a drop of 30% or more. Damage includes lingering poison and excludes overkill.</p>'
+ return '<h3>DPS at layout changes</h3><div style="overflow:auto">'+grid(['Phase','Switch','Before','After','Change'],rows)+'</div><p>10 s before and after each switch. A dash means less than 10 s of data. Red marks a drop of 30% or more. Includes lingering poison, excludes overkill.</p>'
 }
 function update(){
  $('optimize').disabled=!!(run||worker)||!phases[0].layout.some(Boolean);
@@ -3586,7 +3586,7 @@ for(let k of ['first','last'])$(k).onchange=()=>{
 };
 
 function grid(cols,data){return '<table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+data.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
-$('waveInfo').onclick=()=>{let ws=waveRows();modal(titles[id],'<p>First enemy at 0 s per wave · spacing in seconds · '+ws.reduce((s,w)=>s+w.count,0)+' enemies · '+fmt(ws.reduce((s,w)=>s+w.total,0))+' HP</p>'+grid(['Wave','Enemies','Gap','Modifier','Each','Total','60%'],ws.map(w=>[w.n,w.count,w.count>1?spawnTicks(w.count)/10:'—',mods[w.mod],fmt(w.hp),fmt(w.total),fmt(w.total*.6)])))};
+$('waveInfo').onclick=()=>{let ws=waveRows();modal(titles[id],'<p>First spawn at 0 s · '+ws.reduce((s,w)=>s+w.count,0)+' enemies · '+fmt(ws.reduce((s,w)=>s+w.total,0))+' HP</p>'+grid(['Wave','Enemies','Gap (s)','Modifier','Each','Total','60%'],ws.map(w=>[w.n,w.count,w.count>1?spawnTicks(w.count)/10:'—',mods[w.mod],fmt(w.hp),fmt(w.total),fmt(w.total*.6)])))};
 function damageReport(){
  const damage=run.damage,total=damage.reduce((sum,r)=>sum+r.dealt,0);
  const pct=d=>total?100*d/total:0;
@@ -3596,7 +3596,7 @@ function damageReport(){
  }).filter(r=>r.count).sort((a,b)=>b.dealt-a.dealt);
  const list=rows.map(r=>[r.name,fmt(r.dealt),fmt(r.boss),r.kills,'<div style="min-width:65px">'+pct(r.dealt).toFixed(1)+'%<div style="height:4px;border-radius:4px;background:#344358"><div style="height:4px;border-radius:4px;background:#68e3c3;width:'+pct(r.dealt)+'%"></div></div></div>']);
  let byTower=damage.slice().sort((a,b)=>a.phase-b.phase||b.dealt-a.dealt).map(r=>[r.phase+1,names[r.t]+' Lv '+r.lv+'<br><span>'+r.path+'</span>',r.x+', '+r.y,fmt(r.dealt),fmt(r.boss),r.kills]);
- return '<h3>Damage by tower type · '+fmt(total)+'</h3><div style="overflow:auto">'+grid(['Tower','Damage','Boss damage','Kills','Share'],list)+'</div><p>Direct damage excludes overkill. Support bonuses count toward the attacking tower. Poison damage stays with the tower that created the cloud.</p><details><summary style="cursor:pointer;color:#83efcf">Individual towers by phase</summary><div style="overflow:auto">'+grid(['Phase','Build','X, Y','Damage','Boss','Kills'],byTower)+'</div></details>'
+ return '<h3>Damage by tower type · '+fmt(total)+'</h3><div style="overflow:auto">'+grid(['Tower','Damage','Boss damage','Kills','Share'],list)+'</div><p>Excludes overkill. Attackers get credit for buffs and their own poison clouds.</p><details><summary style="cursor:pointer;color:#83efcf">Individual towers by phase</summary><div style="overflow:auto">'+grid(['Phase','Build','X, Y','Damage','Boss','Kills'],byTower)+'</div></details>'
 }
 $('events').onclick=()=>{
  pause();let f=run.frames.at(-1);
@@ -3606,7 +3606,7 @@ $('events').onclick=()=>{
  switchReport()+damageReport()+towerBreakdown()+'<p>Full simulated run. Phase totals count damage when it lands. Times and damage are estimates.</p>')
 };
 $('importBtn').onclick=()=>{
- modal('Import Idleon Toolbox','<p>Paste a full IT export or choose a JSON or TXT file. Only the relevant stats are saved in this browser. Your raw save stays on this device.</p><input type=file accept=".txt,.json" id=file><textarea id=paste placeholder="Paste JSON here" spellcheck=false></textarea><p id=msg class=warn></p><div class=row><button class=primary id=load>Load stats</button><button id=forget>Use demo stats</button></div>');
+ modal('Import Idleon Toolbox','<p>Paste your full export or choose a JSON or TXT file. Only simulator stats are saved in your browser. Your file stays on this device.</p><input type=file accept=".txt,.json" id=file><textarea id=paste placeholder="Paste JSON here" spellcheck=false></textarea><p id=msg class=warn></p><div class=row><button class=primary id=load>Load stats</button><button id=forget>Use demo stats</button></div>');
  $('file').onchange=async e=>{if(e.target.files[0])$('paste').value=await e.target.files[0].text()};
  function apply(v){$('paste').value='';$('file').value='';imported=v;customStats=null;store('statOverrides',null);stats=v||demo;hunter=hunterConfig(id,stats,{lane:hunter.lane,x:hunter.x});save();store('stats',v);$('dialog').close();stop();render();notice(v?'Imported. '+names[7]+' '+v.levels[7]+' · '+names[4]+' '+v.levels[4]:'Using demo levels.')}
  $('load').onclick=()=>{try{apply(parseStats($('paste').value.trim()))}catch{$('msg').textContent='Could not read a full IT export. Check Tower, Dream, TotemInfo and Menagerie.'}};
@@ -3617,16 +3617,16 @@ $('more').onclick=()=>{
  pause();
  const base=imported||demo,first=+$('first').value,key=budgetKey(),estimate=budgetFor(id,first,tomeStats()).total;
  const levelInput=(k,value)=>'<input type=number required min=0 step=1 max=999999 id="'+k+'" value="'+value+'">';
- modal('Tools & account','<form id=statForm><p>'+(imported?'Imported account':'Demo account')+' · Changes apply across maps in this browser. Importing an account resets stat edits.</p>'+
- '<h3>Construction levels</h3><p>Set a level to 0 to lock that tower. Placed towers keep their in-run upgrades.</p>'+
+ modal('Tools & account','<form id=statForm><p>'+(imported?'Imported account':'Demo account')+' · Edits apply to all maps in this browser. Importing resets them.</p>'+
+ '<h3>Construction levels</h3><p>Level 0 locks a tower. Placed towers keep their upgrades.</p>'+
  '<div class=statGrid>'+names.map((n,i)=>'<label>'+icons(i)+n+levelInput('construction'+i,stats.levels[i])+'</label>').join('')+'</div>'+
  '<h3>Carbon · Wizard Maximizer</h3><div class="row" id=atomRow><label>Atom level<input type=number id=carbonLevel min=0 max=999999 step=1 placeholder="Unknown" value="'+(stats.carbonLevel??'')+'"></label><div><strong id=carbonCap></strong><div id=carbonDamage></div></div></div>'+
- '<p>Each Atom level raises the Construction cap by 2. Damage depends on actual tower levels, so adjust those above to test higher levels.</p>'+
- '<h3>Totem health</h3><label>Starting HP <input type=number id=lifeCount min=1 max=20 required step=1 value="'+maxLives(stats)+'"></label><p>Base 5 · Gaming bonuses +5 and +10. Each leak costs 1 HP. The enemy returns with its remaining health.</p><h3>Wizard bonuses</h3><label><input type=checkbox id=doubleTrait '+(stats.lumi?'checked':'')+'>Menagerie · Double the first trait</label>'+
+ '<p>Each Atom level adds 2 to the Construction cap. Raise tower levels above to test damage.</p>'+
+ '<h3>Totem health</h3><label>Starting HP <input type=number id=lifeCount min=1 max=20 required step=1 value="'+maxLives(stats)+'"></label><p>Base 5 · Gaming +5 and +10. Each leak costs 1 HP. Enemies keep their remaining HP.</p><h3>Wizard bonuses</h3><label><input type=checkbox id=doubleTrait '+(stats.lumi?'checked':'')+'>Menagerie · Double the first trait</label>'+
  '<div class=statsPair style="margin-top:10px"><label>Equinox · Slow Roast Wiz (%/s)'+levelInput('roastRate',stats.roast)+'</label><label>Menagerie bonus level'+levelInput('menaLvl',stats.start/600)+'</label></div>'+
  '<p id=roastInfo></p><h3>Starting points · '+titles[id]+' · Wave '+first+'</h3>'+
  '<div class=row><input aria-label="Starting points" type=number min=0 step=1 max=9007199254740991 id=statPoints placeholder="'+pointText(estimate)+' estimated" value="'+(safe(key,null)??'')+'"><button style="flex:none" type=button id=autoPoints>Use estimate</button></div>'+
- '<p>Leave blank to use the estimate for this map and starting wave.</p>'+
+ '<p>Leave blank to use the estimate.</p>'+
  '<div class="row statActions"><button class=primary type=submit>Apply stats</button><button type=button id=resetStats>Restore '+(imported?'imported':'demo')+' defaults</button></div></form>'+
  '<h3>Check DPS from a recording</h3><div class="row tools"><label>Start HP (Q)<input id=a type=number value=300></label><label>End HP (Q)<input id=b type=number value=250></label><label>Seconds<input type=number id=secs value=600></label></div><p id=dps></p><div class="row tools" id=lagActions><label>Cast lag (seconds)<input id=lag type=number step=.05 min=0 max=2 value='+safe('lag',.3)+'></label><button id=apply>Apply lag</button><button id=export>Export layout</button><button id=restore>Load layout</button></div>');
  $('dialog').scrollTop=0;
@@ -3705,7 +3705,7 @@ $('planfile').onchange=async e=>{
   modal('Import preset','<h3>'+titles[v.id]+' · Waves '+v.first+'–'+v.last+'</h3><p>'+v.phases.length+' phase(s) · '+v.phases[0].layout.filter(Boolean).length+' starting towers</p><p>Total points required <b>'+pointText(ledger(v.phases,stats).at(-1).peak)+' pts</b> with your current stats.</p>'+
    (v.omitted?'<p class=warn>'+totemNotice(v.omitted)+'</p>':'')+
    (locked.length?'<p class=warn>Locked on your account · '+locked.join(', ')+'</p>':'')+
-   '<p>Replaces the plan and Hunter settings for this map. Your account data stays unchanged. Undo restores the previous plan.</p><div class="row tools"><button class=primary id=confirmPreset>Import preset</button><button id=cancelPreset>Cancel</button></div>');
+   '<p>Replaces this map’s plan and Hunter settings. Account stats stay unchanged. Undo restores the plan.</p><div class="row tools"><button class=primary id=confirmPreset>Import preset</button><button id=cancelPreset>Cancel</button></div>');
   $('cancelPreset').onclick=()=>$('dialog').close();
   $('confirmPreset').onclick=()=>{
    $('dialog').close();
@@ -3715,7 +3715,15 @@ $('planfile').onchange=async e=>{
   }
  }catch{notice('Invalid preset. Choose a Tower Defense Lab preset or layout JSON file.')}
 };
-$('assume').onclick=()=>modal('How the simulator works','<p>Changing From wave selects Automatic through the next boss. Set Through to choose a custom range. Each wave starts with one enemy and has its own 0.1-second spawn timer. Earliest possible calls the next wave each second. Automatic waits for the countdown. Boss waves block further calls until cleared. Time starts with the first spawn. Remaining HP and phase checks include queued enemies. Map platforms, route order, base HP, trait values and cooldowns are based on Idleon game data. Tower centers need 30 px at edges, 80 px at entry and exit, 60 px around portal centers and 61 px between towers on one platform. Snapping uses 62 px. Visual effects sample attacks during fast playback. The budget applies to searches. Manual builds can exceed it.</p><p>Phases run in order and rebuild instantly. Each new phase is an independent copy. Boss HP checks the healthiest remaining boss after other waves die. The final boss timer expires after 10,000 seconds. Enter a starting wave to run through the next boss automatically. Non-boss tests use the same time horizon without additional spawns.</p><p>Combat is an estimate. Enemies have individual HP and positions. Enemies on the same spot overlap. The health bar shows the top enemy. Expand Individual enemies to track one. Speed, Kraken knockback, stun, attack timing, and area damage are approximated. Poison ticks resolve on half-second simulation steps. Crit damage is averaged. Split, shield and forward movement effects are not simulated. Stop Right There uses a fixed Hunter position and individual enemy locations. Other player skills are omitted. Totem HP uses the two Gaming bonuses. Reimport older saves to read them. If Gaming is missing, the lab assumes 10 HP. Set HP in Tools. Leaks return to the start with remaining health. Shift-click a mob over a tower to inspect it.</p><p>Use the DPS check in Tools to compare a real clip. The simulator never controls the game.</p>');
+$('assume').onclick=()=>modal('Model & limits','<p>Maps, routes, base HP, traits and cooldowns use game data. Combat is estimated. Compare a recording in <b>Tools</b>.</p>'+
+ '<h3>Waves and timing</h3><p><b>From wave</b> runs through the next boss in Automatic mode. Set <b>Through</b> for a custom range. <b>Earliest possible</b> calls one wave per second. Bosses block new waves until cleared.</p>'+
+ '<p>Each wave spawns one enemy immediately, then uses its own 0.1 s timer. The clock starts at the first spawn. The final boss timer lasts 10,000 s. Non-boss tests use the same limit.</p>'+
+ '<h3>Phases and budget</h3><p>Phases switch instantly, in order. HP and triggers include queued enemies. Boss checks use the healthiest boss once other waves are gone. Only searches enforce the budget.</p>'+
+ '<h3>Placement</h3><p>Tower centers need 30 px from edges, 80 px from entry and exit, 60 px from portals and 61 px between towers on a platform. Snapping uses 62 px.</p>'+
+ '<h3>Combat</h3><p>Movement, Kraken pushes, stuns, attack timing and area damage are approximate. Poison uses 0.5 s steps. Crits use averages. Fast playback skips some effects.</p>'+
+ '<p>Split, shield and forward movement effects are omitted. Only Stop Right There is modeled, from a fixed Hunter position.</p>'+
+ '<p>Overlapping enemies keep separate HP. The bar shows the top enemy. Open <b>Individual enemies</b> or Shift-click an enemy over a tower to inspect it.</p>'+
+ '<h3>Totem HP</h3><p>Reimport older saves for Gaming bonuses. Missing Gaming data defaults to 10 HP. Adjust it in <b>Tools</b>.</p>');
 let pin=-1,rosterIds=[],cols=1;
 $('metrics').parentElement.insertAdjacentHTML('afterend','<details id="roster" hidden style="background:#111b2e;padding:12px 16px;border-radius:14px;border:1px solid #273850"><summary id="rosterTitle" style="cursor:pointer;color:#84edd6;font-weight:700"></summary><div id="mobInfo" style="margin:10px 0;color:#c8d6e9;font-size:13px"></div><div id="mobScroll" style="max-height:262px;overflow:auto"><canvas id="mobList" style="display:block;cursor:pointer;width:100%" aria-label="Individual enemy health. Click an enemy to highlight it."></canvas></div></details>');
 $('roster').ontoggle=()=>{if(frame)draw()};
@@ -3857,7 +3865,7 @@ function movePhase(a,b){
 $('upPhase').onclick=()=>movePhase(idx,idx-1);
 $('downPhase').onclick=()=>movePhase(idx,idx+1);
 $('renamePhase').onclick=()=>{
- modal('Name phase '+(idx+1),'<p>Leave blank to use the automatic name.</p><form id=phaseNameForm class=qrow><input id=phaseNameEdit maxlength=40 aria-label="Phase name" placeholder="Opening, hold, boss finish…"><button class=primary>Save</button></form>');const el=$('phaseNameEdit');el.placeholder=setupName(phases,idx);el.value=phaseName(phases[idx].name);el.focus();$('phaseNameForm').onsubmit=e=>{e.preventDefault();const name=phaseName(el.value);$('dialog').close();mutate(()=>phases[idx].name=name)}
+ modal('Name phase '+(idx+1),'<p>Leave blank for the default name.</p><form id=phaseNameForm class=qrow><input id=phaseNameEdit maxlength=40 aria-label="Phase name" placeholder="Opening, hold, boss finish…"><button class=primary>Save</button></form>');const el=$('phaseNameEdit');el.placeholder=setupName(phases,idx);el.value=phaseName(phases[idx].name);el.focus();$('phaseNameForm').onsubmit=e=>{e.preventDefault();const name=phaseName(el.value);$('dialog').close();mutate(()=>phases[idx].name=name)}
 };
 $('duplicatePhase').onclick=()=>mutate(()=>{
  const copy=clone(phases[idx]);copy.name=copy.name?phaseName(copy.name+' copy'):'';
@@ -3870,7 +3878,7 @@ $('resetMap').onclick=()=>{
 $('myPlans').onclick=()=>{
  pause();const key='plans-'+id,plans=safe(key,[]);
  function refresh(){
-  modal('My layouts · '+titles[id],'<p>Stored in this browser. Export a preset to move it to another device.</p><div class=qrow><input id=planName maxlength=48 placeholder="Layout name" aria-label="Layout name"><button class=primary id=saveAs>Save current</button></div><div id=planList></div>');
+  modal('My layouts · '+titles[id],'<p>Saved in this browser. Export to use on another device.</p><div class=qrow><input id=planName maxlength=48 placeholder="Layout name" aria-label="Layout name"><button class=primary id=saveAs>Save current</button></div><div id=planList></div>');
   $('saveAs').onclick=()=>{
    const name=$('planName').value.trim();if(!name)return $('planName').focus();
    const j=plans.findIndex(p=>p.name===name);
@@ -3943,13 +3951,14 @@ function preferences(title,entries,extra=''){
 $('labHelp').onclick=()=>{
  if(playing)pause();
  const sections=[
- ['Account, maps and waves','<b>Import account</b> loads your Toolbox JSON. Use <b>Tools</b> to change stats manually or try the demo.','Choose a defense and up to 10 consecutive waves. <b>Automatic</b> follows the wave timer. <b>Earliest possible</b> calls waves as soon as the simulator allows.'],
- ['Tower placement and upgrades','Pick a tower, then click a green platform section. Drag a placed tower to move it. Click it to edit its level and A/B traits.','Use <b>Select multiple</b> to edit a group. Double-click a tower to select all of its type. <b>Undo</b> reverses the last group edit.'],
- ['Budget and costs','Click <b>Budget</b> to change starting points. Tower prices turn red when you cannot afford another placement.','<b>Total points required</b> is the most you need at any stage after refunds. Remaining points subtract that peak from your budget. Future kills do not fund the plan.'],
- ['Presets and layout phases','<b>Tower presets</b> loads a guide. Use <b>My layouts</b> for saved plans or export a preset to share it.','<b>+ Phase</b> copies the current layout. Change the towers and choose when to switch. For example, replace a Kraken when six enemies remain. Enemy counts include queued spawns.','Open the chevron beside a phase to read its note. Use <b>Edit towers</b> to change notes or towers after a simulation.'],
- ['How does Optimize Setup work?','Choose a goal and a shared search limit. Test upgrades, adjust phase timing, compare support towers or add phases. Tower positions stay fixed.','Opening defense puts Voidinator near the portal and tests Kraken holds before comparing clear speed. For upgrades alone, select only tower levels and traits. Automatic phases compare Party Starter speed across the full run. They test different A totals and fill remaining support slots for damage. The search times how long each enemy count lasts, then tests fewer Krakens at the start of longer holds. Opening damage towers and Party Starter traits stay fixed. After colors clear, the entrance Voidinator can switch to crit support, or a later Kraken slot can supply it. Surviving Krakens can level up in place. The boss switch waits for every surviving boss to reach 60% HP or less.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
- ['Map overlays and Wind Walker','<b>Overlays</b> shows buffs, range, idle towers and cooldown clocks. Blue means charging, green means ready or passive, red means stunned and purple means the Kraken summon limit is reached.','Use <b>Position Hunter</b> to set where Wind Walker stands. <b>Stop Right There</b> controls when nearby enemies are held in place.'],
- ['Replay, damage and leaks','Drag the timeline to rewind or skip ahead. <b>Auto-pause</b> can stop at a phase change, the first leak or the boss wave. <b>Next wave</b> skips the countdown. On the next second tick, the new wave starts spawning alongside any earlier waves. Rush points are shown separately from the planning budget.','<b>DPS</b> averages the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss by percentage. Gold bars mark bosses below 60%.','A leak costs one life and sends the enemy back to the start. Click a tower or enemy to inspect it, or open <b>Run report</b> for the results.'],
+ ["Account, maps and waves","Import Toolbox JSON with <b>Import account</b>. Edit stats in <b>Tools</b>.","Choose up to 10 waves. <b>Automatic</b> waits for the timer. <b>Earliest possible</b> calls waves as soon as allowed."],
+ ["Tower placement and upgrades","Pick a tower and click a green section. Drag to move it. Click to edit levels and traits.","Use <b>Select multiple</b> for group edits. Double-click to select all towers of one type."],
+ ["Budget and costs","Click <b>Budget</b> to edit starting points. Red prices exceed your budget.","<b>Total points required</b> is peak spending after refunds. Remaining points exclude future kills."],
+ ["Presets and layout phases","Load a guide from <b>Tower presets</b> or a saved plan from <b>My layouts</b>.","<b>+ Phase</b> copies the layout. Edit the copy and set its trigger. Enemy counts include queued spawns.","Open the arrow beside a phase to read its note. After a run, select <b>Edit towers</b> to make changes."],
+ ["Optimize Setup","Choose a goal and trial limit. For upgrades only, select just <b>Optimize tower levels and traits</b>.","<b>Opening</b> tests Voidinator at the portal and Krakens on the route.","<b>Automatic phases</b> keep damage towers and Party Starter traits fixed. The search compares speed across the run and tests fewer Krakens during long holds.","After colors clear, a Stormcaller can replace the entrance Voidinator or a Kraken for crit. The final switch waits until only bosses remain and each has 60% HP or less."],
+ ["Goblin Tome optimizer","Use at most one of each tower type. Start in-game at wave 1 without a checkpoint. The simulator tests only your selected waves."],
+ ["Map overlays and Wind Walker","<b>Cooldown clocks</b> · Blue charging · Green ready or passive · Red stunned · Purple Kraken summon cap","<b>Position Hunter</b> moves Wind Walker. <b>Stop Right There</b> holds nearby enemies."],
+ ["Replay, damage and leaks","Drag the timeline to seek. <b>Auto-pause</b> stops at selected events.","<b>Next wave</b> starts another wave on the next second tick. Existing enemies stay. Rush points are separate from your budget.","<b>DPS</b> covers the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss. Gold bars mark bosses below 60%.","Each leak costs 1 HP. The enemy restarts with its remaining HP. Click a tower or enemy to inspect it."],
  ['Editor shortcuts',shortcutGuide()]
  ];
  modal('Simulator help','<div id=helpTopics><div class=helpIntro><b>Quick start</b>Choose a defense and waves, load a tower preset or place towers, then click <b>Simulate</b>.</div>'+
