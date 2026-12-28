@@ -420,7 +420,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.27.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.27.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -2430,39 +2430,92 @@ function optimizeSetup(cfg){
   // The portal Voidinator has a distinct job. Only pool the other supports
   // and prefer Party positions that reach the most attackers and Krakens.
   function supportMix(limit){
-   if(!cfg.swaps||!cfg.upgrades||!stats.levels[5]||!stats.levels[8]||tried>limit)return;
+   if(!cfg.upgrades||!stats.levels[5]||tried>limit)return;
    const first=best.rows[0],plan=best.plan,units=configure(id,first.layout,stats,cfg.lag);
-   const pool=units.filter(u=>u.t===5||u.t===8&&distance(u.i,u.x)>=u.r);
+   const swap=cfg.swaps&&stats.levels[8];
+   const pool=units.filter(u=>u.t===5||swap&&u.t===8&&distance(u.i,u.x)>=u.r);
    if(!pool.length)return;
-   const targets=units.filter(u=>primary(u)||u.t===6);
-   const coverage=u=>targets.filter(v=>Math.hypot(v.x-u.x,v.y-u.y)<250*(1+.04*(stats.levels[5]-1))+10).length;
-   pool.sort((a,b)=>coverage(b)-coverage(a)||b.A-a.A||a.i-b.i);
-   const total=pool.reduce((sum,u)=>sum+(u.t===5?u.A:0),0);
-   const partyLv=Math.max(5,...pool.filter(u=>u.t===5).map(u=>first.layout[u.i].lv));
-   const extra=stats.lumi?1:0,cap=partyLv/5+extra;
-   const count=pool.filter(u=>u.t===5).length;
-   const sizes=Array.from({length:pool.length+1},(_,i)=>i).sort((a,b)=>Math.abs(a-Math.ceil(pool.length/2))-Math.abs(b-Math.ceil(pool.length/2)));
-   stage='Balancing permanent supports';
-   for(const delta of [0,-1,1,-2,2,-3,3]){
-    for(const size of sizes){
-     if(tried>limit)return;
-     const aim=Math.max(0,Math.min(size*cap,(total||size*2)+delta*size));
-     if(size===count&&delta===0&&count===pool.length)continue;
-     for(const voidLv of [30,25,20,15,10,5]){
+   stage='Testing permanent Party speed';
+   const targets=best.rows.flatMap(p=>configure(id,p.layout,stats,cfg.lag).filter(u=>primary(u)||u.t===6||u.t===3));
+   const radius=Math.floor(250*(1+.04*(stats.levels[5]-1)))+10;
+   const coverage=u=>targets.reduce((n,v)=>n+(Math.hypot(v.x-u.x,v.y-u.y)<radius?(v.t===6?2:1):0),0);
+   pool.sort((a,b)=>coverage(b)-coverage(a)||a.i-b.i);
+   const extra=stats.lumi?1:0,options=new Map();
+   // With the doubled first trait, B followed by one A gives exactly one
+   // speed point. A first gives two. Enumerate every attainable total.
+   function path(n,a){
+    if(!a)return 'B'.repeat(n);
+    if(extra&&a===1)return 'BA'.padEnd(n,'B');
+    return 'A'.repeat(a-extra).padEnd(n,'B')
+   }
+   const original=Math.max(...pool.filter(u=>u.t===5).map(u=>u.lv),5);
+   const levels=[...new Set([Math.max(35,original),30,25,20,15,10,5])];
+   for(let count=swap?0:pool.length;count<=pool.length;count++){
+    // Prices depend on levels and placement order, never the trait letters.
+    const shapes=[];
+    for(const lv of count?levels:[5]){
+     for(const vl of count===pool.length?[5]:[30,25,20,15,10,5]){
       const layout=first.layout.slice();
       pool.forEach(({i},k)=>{
-       const lv=k<size?partyLv:voidLv;
-       const effective=size?Math.floor(aim/size)+Number(k<aim%size):0;
-       const a=k<size?Math.max(0,effective-extra):0;
-       layout[i]={...layout[i],t:k<size?5:8,lv,path:'A'.repeat(a).padEnd(lv/5,'B')}
+       const level=k<count?lv:vl;
+       layout[i]={...layout[i],t:k<count?5:8,lv:level,path:'B'.repeat(level/5)}
       });
       const candidate={...first,layout};
       const peak=ledger(buildStages(candidate,plan),stats).at(-1).peak;
       if(!Number.isSafeInteger(peak)||peak>budget)continue;
-      trial(candidate,plan);
+      const cap=lv/5+extra,bonus=15*count*cap+20*(pool.length-count)*(vl/5+extra);
+      shapes.push({candidate,peak,cap,bonus,lv});
       break
      }
     }
+    for(const {candidate,peak,cap,bonus,lv} of shapes){
+     for(let a=0;a<=count*cap;a++){
+      const score=bonus-15*a;
+      const old=options.get(a);
+      if(old&&(old.score>score||old.score===score&&old.peak<=peak))continue;
+      const layout=candidate.layout.slice();
+      let left=a;
+      for(let k=0;k<count;k++){
+       const i=pool[k].i;
+       const amount=lv===5&&extra?Math.min(2,left):Math.ceil(left/(count-k));
+       if(lv===5&&extra&&amount===1)break;
+       layout[i]={...layout[i],path:path(lv/5,amount)};
+       left-=amount
+      }
+      if(left)continue;
+      options.set(a,{a,score,peak,first:{...first,layout}})
+     }
+    }
+   }
+   // Compare the actual quantized cooldowns, including later damage layouts.
+   // Test the start of each faster interval before spending runs inside it.
+   let previous;
+   for(const option of [...options.values()].sort((x,y)=>x.a-y.a)){
+    const periods=buildStages(option.first,plan).flatMap(p=>configure(id,p.layout,stats,cfg.lag)
+     .filter(u=>u.t!==5&&u.t!==8).map(u=>u.period));
+    option.gain=previous?periods.reduce((n,p,i)=>n+Math.max(0,1/p-1/previous[i]),0):0;
+    previous=periods
+   }
+   // Try the slowest, fastest and intermediate holds, then search either
+   // side of the best effective speed. Every scored trial runs all phases.
+   const speed=row=>pool.reduce((n,{i})=>{
+    const u=row[i];
+    return n+(u?.t===5?[...u.path].filter(c=>c==='A').length+(extra&&u.path[0]==='A'?1:0):0)
+   },0);
+   const tested=[speed(first.layout)],width=Math.max(0,...options.keys());
+   const broad=Math.max(2,Math.ceil((limit-tried+1)*.55));
+   for(let turn=0;options.size&&tried<=limit;turn++){
+    const center=speed(best.rows[0].layout);
+    let choice,high=-Infinity;
+    for(const option of options.values()){
+     const d=Math.min(...tested.map(x=>Math.abs(x-option.a)));
+     const priority=turn===0?option.a:turn===1?width-option.a:
+      turn===2?option.gain:
+      (option.gain>0?width+1:0)+(turn<broad||turn%4===0?d:-Math.abs(center-option.a))+option.gain*.01;
+     if(priority>high){high=priority;choice=option}
+    }
+    options.delete(choice.a);tested.push(choice.a);
+    trial(choice.first,plan)
    }
   }
   function retime(limit){
@@ -2547,8 +2600,9 @@ function optimizeSetup(cfg){
     trial({...best.rows[0],layout:next},best.plan)
    }
   }
-  supportMix(Math.floor(max*.87));
-  retime(Math.floor(max*.97));
+  supportMix(Math.floor(max*.9));
+  retime(Math.floor(max*.96));
+  supportMix(max);
   refine(max,59381);
   // A color check without purchases is a condition, not another player action.
   if(JSON.stringify(best.rows[0].layout)===JSON.stringify(best.rows[1].layout)){
@@ -3862,7 +3916,7 @@ $('labHelp').onclick=()=>{
  ['Tower placement and upgrades','Pick a tower, then click a green platform section. Drag a placed tower to move it. Click it to edit its level and A/B traits.','Use <b>Select multiple</b> to edit a group. Double-click a tower to select all of its type. <b>Undo</b> reverses the last group edit.'],
  ['Budget and costs','Click <b>Budget</b> to change starting points. Tower prices turn red when you cannot afford another placement.','<b>Total points required</b> is the most you need at any stage after refunds. Remaining points subtract that peak from your budget. Future kills do not fund the plan.'],
  ['Presets and layout phases','<b>Tower presets</b> loads a guide. Use <b>My layouts</b> for saved plans or export a preset to share it.','<b>+ Phase</b> copies the current layout. Change the towers and choose when to switch. For example, replace a Kraken when six enemies remain. Enemy counts include queued spawns.','Open the chevron beside a phase to read its note. Use <b>Edit towers</b> to change notes or towers after a simulation.'],
- ['How does Optimize Setup work?','Choose a goal and a shared search limit. Test upgrades, adjust phase timing, compare support towers or add phases. Tower positions stay fixed.','Opening defense puts Voidinator near the portal and tests Kraken holds before comparing clear speed. For upgrades alone, select only tower levels and traits. Automatic phases test permanent Party Starter and Voidinator mixes. The search times how long each enemy count lasts, then tests fewer Krakens at the start of longer holds. Opening damage towers and Party Starter traits stay fixed. After colors clear, the entrance Voidinator can switch to crit support, or a later Kraken slot can supply it. Surviving Krakens can level up in place. The boss switch waits for every surviving boss to reach 60% HP or less.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
+ ['How does Optimize Setup work?','Choose a goal and a shared search limit. Test upgrades, adjust phase timing, compare support towers or add phases. Tower positions stay fixed.','Opening defense puts Voidinator near the portal and tests Kraken holds before comparing clear speed. For upgrades alone, select only tower levels and traits. Automatic phases compare Party Starter speed across the full run. They test different A totals and fill remaining support slots for damage. The search times how long each enemy count lasts, then tests fewer Krakens at the start of longer holds. Opening damage towers and Party Starter traits stay fixed. After colors clear, the entrance Voidinator can switch to crit support, or a later Kraken slot can supply it. Surviving Krakens can level up in place. The boss switch waits for every surviving boss to reach 60% HP or less.','<b>Goblin Tome optimizer</b> plans one of each tower type at most. Start the actual challenge at wave 1 without a checkpoint. The search only tests your selected waves.','Review the results before applying. Larger searches try more combinations and may find the same result.'],
  ['Map overlays and Wind Walker','<b>Overlays</b> shows buffs, range, idle towers and cooldown clocks. Blue means charging, green means ready or passive, red means stunned and purple means the Kraken summon limit is reached.','Use <b>Position Hunter</b> to set where Wind Walker stands. <b>Stop Right There</b> controls when nearby enemies are held in place.'],
  ['Replay, damage and leaks','Drag the timeline to rewind or skip ahead. <b>Auto-pause</b> can stop at a phase change, the first leak or the boss wave. <b>Next wave</b> skips the countdown. On the next second tick, the new wave starts spawning alongside any earlier waves. Rush points are shown separately from the planning budget.','<b>DPS</b> averages the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss by percentage. Gold bars mark bosses below 60%.','A leak costs one life and sends the enemy back to the start. Click a tower or enemy to inspect it, or open <b>Run report</b> for the results.'],
  ['Editor shortcuts',shortcutGuide()]
