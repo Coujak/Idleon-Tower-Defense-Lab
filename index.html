@@ -426,7 +426,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.30.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.30.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -661,7 +661,7 @@ function simulate(cfg,progress){
  const {v,n}=q;q.next+=q.gap;q.left--;changed=true;
  if(v.mod)defense.colored++;
  groups.push({uid:total-queued--,wave:n,count:1,hp:v.hp,full:v.hp,type:v.type,boss:v.boss,mod:v.mod,skull:v.skull,
- dist:0,baseSpeed:mobSpeed(id,v.type),born:time,slow:0,root:0,clean:!v.mod,seg:0,x:0,y:0,factor:1,push:0})}}
+ dist:0,baseSpeed:mobSpeed(id,v.type),born:time,slow:0,root:0,clean:!v.mod,seg:0,x:0,y:0,factor:1})}}
  const cooldowns=[],hits=[],damage=[],perPhase=[],healing={hp:0};
  const baseHunter=hunterConfig(id,stats,cfg.hunter),casts=[];let hunter=baseHunter,ready=0,manual=new Set(baseHunter.times);
  const holds=[];let defenders=[],hold=null;
@@ -672,7 +672,15 @@ function simulate(cfg,progress){
  let step=.1,limit=cfg.duration||10000,bossStart=null;
  function activate(){
  phase++;hunter=phaseHunter(id,baseHunter,phases[phase],time);perPhase.push(0);let next=configure(id,phases[phase].layout,stats,lag);
- for(let v of next){let old=ts.find(w=>w.i===v.i&&w.t===v.t&&w.path===v.path&&w.lv===v.lv);v.log=damage.length;damage.push({phase,i:v.i,t:v.t,lv:v.lv,path:v.path,x:v.x,y:v.y,dealt:0,boss:0,kills:0});v.next=old?.next??time;v.stun=old?.stun||0;v.pets=old?.pets||[];v.fired=old?.fired??time;
+ // A layout slot is an editor index. A retained Kraken can occupy a
+ // different slot after a phase edit. Allow one pixel of placement rounding.
+ const carried=new Set();
+ for(let v of next){
+ const old=v.t===6
+  ?ts.find(w=>w.t===6&&!carried.has(w)&&w.lane===v.lane&&Math.abs(w.x-v.x)<=1&&v.lv>=w.lv&&v.path.startsWith(w.path))
+  :ts.find(w=>w.i===v.i&&w.t===v.t&&w.path===v.path&&w.lv===v.lv);
+ if(old&&v.t===6)carried.add(old);
+ v.log=damage.length;damage.push({phase,i:v.i,t:v.t,lv:v.lv,path:v.path,x:v.x,y:v.y,dealt:0,boss:0,kills:0});v.next=old?.next??time;v.stun=old?.stun||0;v.pets=old?.pets||[];v.fired=old?.fired??time;
  if(!cfg.fast)cooldowns[v.log]=[]
  }
  ts=next;events.push({time,phase,hp:tally().hp,earned:killIncome+rush});
@@ -715,6 +723,10 @@ function simulate(cfg,progress){
  if(t.kind==='bossT'||t.kind==='boss60')return !queued&&s.boss>0&&!s.other&&s.max<.6&&(t.kind==='boss60'||s.hp<=t.value*1e12);
  return t.kind==='enemy'?s.highest<t.value/100:t.kind==='finalCount'?cursor===queues.length&&s.count<=t.value:t.kind==='count'?s.count<=t.value:t.kind==='boss'?!queued&&s.boss>0&&!s.other&&(t.value===60?s.max<.6:s.max*100<=t.value):t.kind==='time'?time>=t.value:s.hp*100<=initial*t.value}
  // Replay the actual defenders between sparse enemy snapshots, without changing combat.
+ // Keep patrol choices repeatable across optimizer and replay runs.
+ let petSeed=1;
+ function randomPet(){petSeed=(Math.imul(1664525,petSeed)+1013904223)>>>0;return petSeed/4294967296}
+ function recoilStep(a){return a.recoil*(2*a.recoilTicks-- - 1)/36}
  const krakenSteps=[];
  let trail=new Int16Array(cfg.fast?0:4096),used=0;
  function tracePet(u,x,end,contact=-1){
@@ -746,7 +758,7 @@ function simulate(cfg,progress){
  if(progress&&time%500===0)progress(time/limit)
  if(!cfg.fast)krakenSteps.push(tick,used);
  let roast=roastMultiplier(stats,time);
- for(let g of groups)g.push=0;
+
  // Sample each damage tower twice per second, excluding empty gaps and the initial approach.
  const sample=hold&&groups.length&&(!hold.started||tick%5===0);
  if(sample){
@@ -761,24 +773,44 @@ function simulate(cfg,progress){
   continue
  }
  if(u.t===6){
- if(time+1e-8>=u.next&&u.pets.length<4+u.A){u.pets.push({x:u.x,hits:2+25*u.B});u.next=time+u.period;u.fired=time}
+ if(time+1e-8>=u.next&&u.pets.length<4+u.A){
+  // Approximate independent 200 ms timers on the two available 100 ms ticks.
+  u.pets.push({x:u.x,hits:2+25*u.B,age:-Math.floor(randomPet()*2),v:randomPet()<.5?-3:3});
+  u.next=time+u.period;u.fired=time
+ }
  if(!u.pets.length)continue;
- if(tick%2){if(!cfg.fast)for(const pet of u.pets)tracePet(u,pet.x,pet.x);continue}
  const [left,right]=maps[id].lanes[u.lane];
- let nearby=groups.filter(g=>g.hp>0&&g.y===u.y&&g.x>=left&&g.x<=right);
+ let nearby;
  for(let j=u.pets.length-1;j>=0;j--){
- let pet=u.pets[j],g=null,from=pet.x;
- for(let a of nearby)if(a.hp>0&&a.push===0&&Math.abs(a.x-pet.x)<=250){g=a;break}
- let dx=(g?g.x:u.x)-pet.x;
- pet.x+=Math.sign(dx)*Math.min(Math.abs(dx),30*.2);
- if(!g||Math.abs(pet.x-g.x)>=20){tracePet(u,from,pet.x);continue}
- shots.set(u.i,[u.i,g.x,g.y,u.t,time]);
- if(hold)hold.started=true;
- g.push=1;g.recoil=50/g.type;g.recoilTicks=6;
- harm(g,u.raw*roast*(1+.5*Math.min(1,pet.hits/100)),u);
- pet.x-=(25+5*g.type)*segments[g.seg].dir;
- pet.x=Math.min(right-5,Math.max(left+5,pet.x));
- tracePet(u,from,pet.x,g.x);if(--pet.hits<=0)u.pets.splice(j,1)
+  const pet=u.pets[j],from=pet.x;
+  if(pet.recoilTicks>0)pet.x+=recoilStep(pet);else pet.x+=pet.v;
+  if(pet.x+pet.v>right){pet.x=right-5;pet.v=-3}
+  else if(pet.x+pet.v<left){pet.x=left+10;pet.v=3}
+  if(++pet.age===0||pet.age%2){tracePet(u,from,pet.x);continue}
+  if(pet.age%20===0){
+   pet.target=null;
+   const dx=pet.x+pet.v-u.x;
+   pet.wander=Math.abs(dx)<=140;
+   if(!pet.wander)pet.v=-3*Math.sign(dx)
+  }else if(pet.age%20===10&&pet.wander){
+   if(randomPet()<.25)pet.v=randomPet()<.5?-3:3;
+   else if(randomPet()<.25)pet.v=0
+  }
+  // Acquire in spawn order. Contact checks include every enemy on this lane.
+  nearby??=groups.filter(g=>g.hp>0&&g.y===u.y&&g.x>=left&&g.x<=right).sort((a,b)=>a.uid-b.uid);
+  if(!pet.target)pet.target=nearby.find(g=>g.hp>0&&Math.abs(g.x-pet.x)*.9604339<250);
+  if(!pet.target){tracePet(u,from,pet.x);continue}
+  pet.v=pet.x>pet.target.x?-3:3;
+  const g=nearby.find(a=>a.hp>0&&Math.abs(a.x-pet.x)*.9604339<20);
+  if(!g){tracePet(u,from,pet.x);continue}
+  shots.set(u.i,[u.i,g.x,g.y,u.t,time]);
+  if(hold)hold.started=true;
+  if(pet.target.hp>0)harm(pet.target,u.raw*roast*(1+.5*Math.min(1,pet.hits/100)),u);
+  pet.target=g;
+  // The enemy goes back along the route. The summon recoils the opposite way.
+  g.recoil=50/g.type;g.recoilTicks=6;
+  pet.recoil=(25+5*g.type)*segments[g.seg].dir;pet.recoilTicks=6;
+  tracePet(u,from,pet.x,g.x);if(--pet.hits<=0)u.pets.splice(j,1)
  }continue}
  if(time+1e-8<u.next)continue;
  let targets=groups.filter(g=>g.hp>0&&(g.x-u.x)**2+(g.y-u.y)**2<(u.r+(u.t===8?34:0))**2);
@@ -830,7 +862,7 @@ function simulate(cfg,progress){
  let speed=g.root>time?0:g.slow>time?g.chilled:g.baseSpeed;
  // A hit starts a 600 ms ease-out tween. New hits restart it.
  let back=0;
- if(g.recoilTicks>0){back=g.recoil*(2*g.recoilTicks-1)/36;g.recoilTicks--}
+ if(g.recoilTicks>0){back=recoilStep(g);speed=0}
  g.dist=Math.max(segments[g.seg].start,g.dist+step*speed-back);
  if(g.dist>=len||segments[g.seg+1]?.start<=g.dist)changed=true;
  if(!g.clean&&!g.passedEntrance&&g.dist>defenseLine){g.passedEntrance=true;defense.missed++}
