@@ -318,11 +318,7 @@ aside .fold{width:100%}
  #phasePanel>.row:first-child strong{font-size:14px}
 }
 
-.setupPaused{position:relative;margin-top:8px;cursor:not-allowed}
-.setupPaused #optimize{pointer-events:none}
-#setupHint{position:absolute;bottom:calc(100% + 5px);left:0;right:0;z-index:10;padding:9px 12px;border:1px solid #44536a;border-radius:8px;background:#101b2c;color:#edf4ff;font-size:13px;line-height:1.4;text-align:center;box-shadow:0 4px 12px #0005;visibility:hidden}
-.setupPaused:is(:hover,:focus-visible) #setupHint{visibility:visible}
-#optimize{width:100%;color:var(--mint);font-size:12px;padding:7px}
+#optimize{width:100%;margin-top:8px;color:var(--mint);font-size:12px;padding:7px}
 #batchJump{color:var(--mint)}#multi,#batchJump{font-size:12px;padding:6px 9px}
 #batch{display:grid;grid-template-columns:1fr 1.45fr auto;align-items:end;gap:6px}
 #batch input{display:block;width:100%;margin-top:4px}
@@ -424,7 +420,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.28.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.29.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -454,7 +450,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 </div><aside>
 <section id=presetPanel><div class="row"><strong>Presets</strong><div class=panelActions><button id=preset>Tower presets</button></div></div>
 <div class=qrow><button id=myPlans>My layouts</button><button id=resetMap>Reset map</button></div><div class=presetFiles><button id=importPreset>Import preset</button><button id=exportPreset>Export preset</button></div><div id=goblinTool hidden><button id=goblinSearch>Goblin Tome optimizer</button><p id=goblinStatus hidden></p></div><input id=planfile hidden type=file accept=".json,application/json"></section>
-<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><div class=setupPaused tabindex="0" role="group" aria-label="Optimize Setup" aria-describedby="setupHint"><button id=optimize disabled aria-describedby="setupHint">Optimize Setup</button><span id=setupHint role=tooltip>Temporarily unavailable while we improve the optimizer.</span></div><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
+<section id=phasePanel><div class="row"><strong>Layout phases</strong><div class=panelActions><button id=add><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10" stroke="currentColor" stroke-width="1.6"/></svg>Phase</button></div></div><div id=phases></div><button id=optimize disabled>Optimize Setup</button><div id=phaseActions class=qrow><button id=renamePhase>Name</button><button id=duplicatePhase>Duplicate</button><button id=upPhase aria-label="Move phase up">↑</button><button id=downPhase aria-label="Move phase down">↓</button></div><div id=changes></div><div id=trigger></div><div class="row foot"><button id=clear>Clear layout</button><button id=del>Delete phase</button></div></section>
 <section id=inspector></section>
 
 </aside></div>
@@ -503,6 +499,9 @@ function hunterConfig(id,stats,v={}){
  let mode=level&&['manual','repeat'].includes(v.mode)?v.mode:'off';
  return {level,mode,cd,first,lane,x,y:h,radius:level?150+1.5*level:0,duration:level?4+Math.floor(level/20):0,
  times:Array.isArray(v.times)?[...new Set(v.times.filter(t=>Number.isFinite(t)&&t>=0&&t<=9999).map(t=>Math.ceil(t*2)/2))].sort((a,b)=>a-b):[]}
+}
+function mobSpeed(id,type){
+ return 10*[4,4,5,6,6,3,3,4][id]*(1.5-((type-1)/3)**.7)/(id===7?1.2:1)
 }
 function wave(id,n){
  let r=waves[id][(n-1)%30],z=Math.floor((n-1)/30),j=r[1]+2*z;
@@ -564,7 +563,7 @@ function configure(id,layout,stats,lag){
  for(let u of ts){
  let speed=1,crit=0;
  for(let v of ts)if(Math.hypot(u.x-v.x,u.y-v.y)<v.r+10){
- if(v.t===5)speed+=.25*v.A;if(v.t===4)crit+=.2*v.B}
+ if(v.t===5)speed+=.25*v.A;if(v!==u&&v.t===4)crit+=.2*v.B}
  u.speed=speed;u.buff=buff;u.crit=Math.min(1,u.t===6?(2+25*u.B)/100:crit);u.cd/=speed;u.period=Math.ceil(u.cd*10-1e-9)/10+lag;
  u.raw=u.damage*carbon*buff;u.hit=u.raw*(1+.5*u.crit)
  }
@@ -621,10 +620,13 @@ function simulate(cfg,progress){
  const {v,n}=q;q.next+=q.gap;q.left--;changed=true;
  if(v.mod)defense.colored++;
  groups.push({uid:total-queued--,wave:n,count:1,hp:v.hp,full:v.hp,type:v.type,boss:v.boss,mod:v.mod,skull:v.skull,
- dist:0,baseSpeed:[0,78,56,40,28][v.type],slow:0,root:0,clean:!v.mod,seg:0,x:0,y:0,factor:1,push:0})}}
+ dist:0,baseSpeed:mobSpeed(id,v.type),born:time,slow:0,root:0,clean:!v.mod,seg:0,x:0,y:0,factor:1,push:0})}}
  const cooldowns=[],hits=[],damage=[],perPhase=[],healing={hp:0};
  const hunter=hunterConfig(id,stats,cfg.hunter),casts=[];let ready=0,manual=new Set(hunter.times);
  const holds=[];let defenders=[],hold=null;
+ const front=configure(id,phases[0].layout,stats,lag).filter(v=>v.t===6)
+ .flatMap(v=>segments.filter(s=>s.y===v.y&&(v.x-s.x)*s.dir>=0).map(s=>s.start+Math.abs(v.x-s.x)));
+ const defenseLine=Math.min(len,...front);
  let phase=-1,time=0,ts=[],events=[],frames=[],leaks=0,status='',clouds=[],kills=0,bossLeaks=0;
  let step=.1,limit=cfg.duration||10000,bossStart=null;
  function activate(){
@@ -670,7 +672,7 @@ function simulate(cfg,progress){
  if(t.waitClean&&(queued||groups.some(g=>!g.clean)))return false;
  if(t.kind==='clean')return !queued&&groups.every(g=>g.clean);
  if(t.kind==='bossT'||t.kind==='boss60')return !queued&&s.boss>0&&!s.other&&s.max<.6&&(t.kind==='boss60'||s.hp<=t.value*1e12);
- return t.kind==='enemy'?s.highest<t.value/100:t.kind==='finalCount'?cursor===queues.length&&s.count<=t.value:t.kind==='count'?s.count<=t.value:t.kind==='boss'?!queued&&s.boss>0&&!s.other&&s.max*100<=t.value:t.kind==='time'?time>=t.value:s.hp*100<=initial*t.value}
+ return t.kind==='enemy'?s.highest<t.value/100:t.kind==='finalCount'?cursor===queues.length&&s.count<=t.value:t.kind==='count'?s.count<=t.value:t.kind==='boss'?!queued&&s.boss>0&&!s.other&&(t.value===60?s.max<.6:s.max*100<=t.value):t.kind==='time'?time>=t.value:s.hp*100<=initial*t.value}
  // Replay the actual defenders between sparse enemy snapshots, without changing combat.
  const krakenSteps=[];
  let trail=new Int16Array(cfg.fast?0:4096),used=0;
@@ -686,7 +688,7 @@ function simulate(cfg,progress){
  if(call===Infinity&&cursor<queues.length&&!groups.length&&queues.slice(0,cursor).every(q=>!q.left))call=(Math.floor(tick/10)+(cfg.autoWave?21:1))*10;
  spawn()
  }
- step=(tick%5||queues.some(q=>q.left&&q.next<Infinity)) ? .1 : .5;
+ step=.1;
  groups.sort((a,b)=>b.dist-a.dist||a.uid-b.uid);groups.forEach(locate);
  let s=tally();
  while(leaks<lives&&phase+1<phases.length&&s.count&&trigger(phases[phase+1],s))activate();
@@ -718,29 +720,31 @@ function simulate(cfg,progress){
   continue
  }
  if(u.t===6){
- if(time>=u.next&&u.pets.length<4+u.A){u.pets.push({x:u.x,hits:2+25*u.B});u.next=time+u.period;u.fired=time}
+ if(time+1e-8>=u.next&&u.pets.length<4+u.A){u.pets.push({x:u.x,hits:2+25*u.B});u.next=time+u.period;u.fired=time}
  if(!u.pets.length)continue;
- let nearby=groups.filter(g=>g.hp>0&&g.y===u.y&&Math.abs(u.x-g.x)<=390);
+ if(tick%2){if(!cfg.fast)for(const pet of u.pets)tracePet(u,pet.x,pet.x);continue}
+ const [left,right]=maps[id].lanes[u.lane];
+ let nearby=groups.filter(g=>g.hp>0&&g.y===u.y&&g.x>=left&&g.x<=right);
  for(let j=u.pets.length-1;j>=0;j--){
  let pet=u.pets[j],g=null,from=pet.x;
  for(let a of nearby)if(a.hp>0&&a.push===0&&Math.abs(a.x-pet.x)<=250){g=a;break}
  let dx=(g?g.x:u.x)-pet.x;
- pet.x+=Math.sign(dx)*Math.min(Math.abs(dx),30*step);
+ pet.x+=Math.sign(dx)*Math.min(Math.abs(dx),30*.2);
  if(!g||Math.abs(pet.x-g.x)>=20){tracePet(u,from,pet.x);continue}
  shots.set(u.i,[u.i,g.x,g.y,u.t,time]);
  if(hold)hold.started=true;
- g.push=50/g.type/step;
+ g.push=1;g.recoil=50/g.type;g.recoilTicks=6;
  harm(g,u.raw*roast*(1+.5*Math.min(1,pet.hits/100)),u);
  pet.x-=(25+5*g.type)*segments[g.seg].dir;
- pet.x=Math.min(u.x+140,Math.max(u.x-140,pet.x));
+ pet.x=Math.min(right-5,Math.max(left+5,pet.x));
  tracePet(u,from,pet.x,g.x);if(--pet.hits<=0)u.pets.splice(j,1)
  }continue}
- if(time<u.next)continue;
+ if(time+1e-8<u.next)continue;
  let targets=groups.filter(g=>g.hp>0&&(g.x-u.x)**2+(g.y-u.y)**2<(u.r+(u.t===8?34:0))**2);
  if(!targets.length)continue;
  if(u.t===8&&!targets.some(g=>(g.x-u.x)**2+(g.y-u.y)**2<u.r**2))continue;
  let g=targets[0],d=u.hit*roast;shots.set(u.i,[u.i,g.x,g.y,u.t,time]);
- u.next=Math.max(time-step,u.next)+u.period;u.fired=time;
+ u.next=time+u.period;u.fired=time;
  if(hold&&(u.t===4||u.t===7))hold.shots++;
  if(u.t===7){
  const interval=2/(1+.3*u.B);
@@ -753,7 +757,7 @@ function simulate(cfg,progress){
  let blasts=5;for(let a of u.t===1?groups:targets){if(!a.hp)continue;
  if(u.t===1&&((g.x-a.x)**2+(g.y-a.y)**2>(40*(1+.25*u.B))**2||blasts--<=0))continue;
  if(u.t===8&&!a.clean){a.clean=true;defense.stripped++}
- if(u.t===3){if((a.x-u.x)**2+(a.y-u.y)**2>=(u.r-6)**2)continue;if(a.slow<=time)changed=true;let current=a.slow>time?a.chilled:a.baseSpeed;a.chilled=Math.min(current,10*Math.ceil(current*.03/(1+.15*u.A)));a.slow=time+6+2*u.B}
+ if(u.t===3){if((a.x-u.x)**2+(a.y-u.y)**2>=(u.r-6)**2)continue;if(a.slow<=time)changed=true;let current=a.slow>time?a.chilled:a.baseSpeed;a.chilled=Math.min(current,10*Math.ceil(current*.03/(1+.15*u.A)));a.slow=a.born+2*Math.floor((time-a.born)/2+1e-8)+6+2*u.B}
  harm(a,d*(u.t===1?1+.15*u.A:1),u)
  }
  }
@@ -782,9 +786,12 @@ function simulate(cfg,progress){
  if(!cnt){if(!g.clean)defense.killedColored++;continue}
  if(!g.clean&&g.mod===3&&(Math.round((time+step)*10)/10)%1===0&&g.hp<.5*g.full){healing.hp+=.013*g.full;g.hp+=.013*g.full}
  let speed=g.root>time?0:g.slow>time?g.chilled:g.baseSpeed;
- g.dist=Math.max(segments[g.seg].start,g.dist+step*(speed-g.push));
+ // A hit starts a 600 ms ease-out tween. New hits restart it.
+ let back=0;
+ if(g.recoilTicks>0){back=g.recoil*(2*g.recoilTicks-1)/36;g.recoilTicks--}
+ g.dist=Math.max(segments[g.seg].start,g.dist+step*speed-back);
  if(g.dist>=len||segments[g.seg+1]?.start<=g.dist)changed=true;
- if(!g.clean&&!g.passedEntrance&&g.dist>300){g.passedEntrance=true;defense.missed++}
+ if(!g.clean&&!g.passedEntrance&&g.dist>defenseLine){g.passedEntrance=true;defense.missed++}
  if(g.dist>=len){
  if(!phase||queued||!g.boss)defense.leaks++;
  // The same enemy starts another lap with its remaining HP and effects.
@@ -792,7 +799,7 @@ function simulate(cfg,progress){
   leaks++;if(g.boss)bossLeaks++;
   breaches.push({time:Math.round((time+step)*10)/10,uid:g.uid,wave:g.wave,hp:g.hp});
  }
- g.dist=0;g.seg=0;locate(g)
+ g.dist=0;g.seg=0;g.recoilTicks=0;locate(g)
  }
  }
  // Log only changes to the actual attack / summon timer, including Void reductions.
@@ -1183,7 +1190,7 @@ function snapshotPlan(){return {phases:clone(phases),idx,waveMode:$('waveMode').
 function checkpoint(){redoStack=[];historyStack.push(snapshotPlan());if(historyStack.length>40)historyStack.shift()}
 function mutate(fn){if(run||worker)stop();checkpoint();fn();save();render()}
 function switchPhase(n){stop();idx=n;selected=tool=-1;render()}
-const descriptions=p=>(p.waitClean?'Colors cleared + ':'')+({start:'At the start',clean:'All spawned · Colors cleared',boss60:'Bosses only · Each < 60%',bossT:'Bosses < 60% · ≤ '+p.value+'T',enemy:'Each enemy HP < '+p.value+'%',boss:'Bosses only · each ≤ '+p.value+'%',finalCount:'Last wave called · Enemies ≤ '+p.value,count:'Enemies left ≤ '+p.value,time:'After '+time(p.value),hp:'Total HP ≤ '+p.value+'%'})[p.kind];
+const descriptions=p=>(p.waitClean?'Colors cleared + ':'')+({start:'At the start',clean:'All spawned · Colors cleared',boss60:'Bosses only · Each < 60%',bossT:'Bosses < 60% · ≤ '+p.value+'T',enemy:'Each enemy HP < '+p.value+'%',boss:'Bosses only · each '+(p.value===60?'< ':'≤ ')+p.value+'%',finalCount:'Last wave called · Enemies ≤ '+p.value,count:'Enemies left ≤ '+p.value,time:'After '+time(p.value),hp:'Total HP ≤ '+p.value+'%'})[p.kind];
 function searchGoblins(cfg){
  const {stats,budget,limit,relocate}=cfg,grid=slots(0),seen=new Set();
  const unlocked=t=>stats.levels[t]>0;
@@ -2081,7 +2088,7 @@ function setupInstructions(rows,j){
   boss60:'Wait until only bosses remain and each is below 60% HP.',
   bossT:'Wait until only bosses remain, each below 60% HP, with at most '+v+'T HP combined.',
   enemy:'Switch when every remaining enemy is below '+v+'% HP.',
-  boss:'Wait until only bosses remain'+(v<100?' and each has at most '+v+'% HP':'')+'.',
+  boss:'Wait until only bosses remain'+(v===60?' and each is below 60% HP':v<100?' and each has at most '+v+'% HP':'')+'.',
   finalCount:'After calling the last wave, switch at '+v+' or fewer enemies.',
   count:'Switch when '+v+' or fewer enemies remain.',
   time:'Switch at '+time(v)+' elapsed.',
@@ -2156,28 +2163,40 @@ function setupInstructions(rows,j){
 }
 
 function layoutTraits(cfg,phases){
- const stats=cfg.stats,rows=phases.map(p=>p.layout);
- const finish=phases.map((p,j)=>['boss60','bossT'].includes(p.kind)||(['boss','enemy'].includes(p.kind)&&p.value<=60)?j:-1).filter(j=>j>=0&&rows[j].filter(v=>v?.t===4).length>=2);
- // One central provider in execution phases. Its range depends on its proposed level.
- function specialize(layout){
-  for(const j of finish){
-   const row=layout[j],units=configure(cfg.id,row,stats,cfg.lag).filter(u=>u.t===4);
-   const need=stats.lumi?4:5;
-   const ranked=units.map(u=>{
-    const d=units.map(v=>Math.hypot(u.x-v.x,u.y-v.y));
-    return {u,covered:d.filter(x=>x<u.r+10).length,reach:Math.max(...d),total:d.reduce((a,b)=>a+b,0),traits:Math.min(need,Math.floor(u.lv/5))}
-   }).sort((a,b)=>b.covered-a.covered||b.traits-a.traits||a.reach-b.reach||a.total-b.total||a.u.i-b.u.i);
-   const center=ranked[0];
-   for(const u of units){
-    const v=row[u.i],count=Math.floor(v.lv/5);
-    v.path='B'.repeat(u===center.u?center.traits:0).padEnd(count,'A')
-   }
-  }
-  return layout
+ const {stats,id}=cfg,need=stats.lumi?4:5,grid=slots(id);
+ const finish=phases.flatMap((p,j)=>['boss60','bossT'].includes(p.kind)||p.kind==='boss'&&p.value<=60?[j]:[]);
+ function center(rows){
+  // Rank one provider by the damage towers it can cover across the plan.
+  const targets=new Map(),options=new Map();
+  for(const row of rows)row.forEach((v,i)=>{
+   if(!v||![4,7].includes(v.t))return;
+   targets.set(i,{x:v.x??grid[i].x,y:grid[i].y});
+   if(v.t===4&&!options.has(i))options.set(i,v)
+  });
+  return [...options].map(([i,v])=>{
+   const p=targets.get(i),r=Math.floor(250+150*v.lv/(v.lv+7))+10;
+   const d=[...targets.values()].map(t=>Math.hypot(p.x-t.x,p.y-t.y));
+   return {i,covered:d.filter(x=>x<r).length,existing:v.path.includes('B'),reach:Math.max(...d)}
+  }).sort((a,b)=>b.covered-a.covered||b.existing-a.existing||a.reach-b.reach)[0]?.i
  }
- return {finish,specialize}
+ function specialize(rows){
+  const provider=center(rows);
+  rows.forEach((row,j)=>row.forEach((v,i)=>{
+   if(!v)return;
+   const n=Math.floor(v.lv/5);
+   if(v.t===4){
+    const b=i===provider&&(!finish.includes(j)||rows[0][i]?.t===4)?Math.min(n,need):0;
+    v.path='B'.repeat(b).padEnd(n,'A')
+   }
+   if(v.t===6)v.path=(stats.lumi&&v.path.startsWith('B')&&v.path.includes('A')?'BA':'AB').padEnd(n,'A').slice(0,n);
+   if(v.t===7)v.path='A'.repeat(Math.min(n,3,Math.max(1,v.path.split('A').length-1))).padEnd(n,'B');
+   if(v.t===8)v.path='B'.repeat(n);
+   if(v.t===3)v.path='A'.repeat(Math.min(n,Math.max(1,v.path.split('A').length-1))).padEnd(n,'B')
+  }));
+  return rows
+ }
+ return {finish,specialize,center}
 }
-
 function tuneLayout(cfg,testPlan,better,send){
  const {phases,stats,budget,trials:totalTrials}=cfg;
  const hasParty=phases.some(p=>p.layout.some(v=>v?.t===5));
@@ -2185,7 +2204,7 @@ function tuneLayout(cfg,testPlan,better,send){
  let trials=totalTrials-reserve;
  if(!phases[0].layout.some(Boolean))return send({issue:'Place towers in the opening phase first.'});
  const rows=phases.map(p=>p.layout),groups=[],active=[],seen=new Set();
- const defaults=['ABBBB','AAAAA','BBBBB','AAAAA','BBBBB','AABBBBB','BAAAA','ABBBB','BBBBB'];
+ const defaults=['ABBBB','AAAAA','BBBBB','AAAAA','BBBBB','AAAAAAA','ABAAA','ABBBB','BBBBB'];
  const copy=src=>src.map(row=>row.map(v=>v&&{...v}));
  const plans=layouts=>phases.map((p,j)=>({...p,layout:layouts[j]}));
  const cost=layouts=>ledger(cfg.stageCost?cfg.stageCost(plans(layouts)[0]):plans(layouts),stats).at(-1).peak;
@@ -2209,7 +2228,7 @@ function tuneLayout(cfg,testPlan,better,send){
  const {finish,specialize}=layoutTraits(cfg,phases);
  function test(layouts,original=false,speedTrial=false){
   if(tried>=trials)return;
-  if(finish.length)layouts=specialize(copy(layouts));
+  layouts=specialize(copy(layouts));
   const key=layouts.map(row=>row.filter(Boolean).map(v=>v.t+':'+v.lv+v.path).join(',')).join('/');
   if(seen.has(key))return;seen.add(key);
   if(layouts.some(row=>row.some(v=>v&&(v.lv<5||v.lv%5))))return;
@@ -2280,7 +2299,7 @@ function tuneLayout(cfg,testPlan,better,send){
   const tune=(layout,lv,j=-1)=>{
    layout.forEach((row,k)=>{
     if(j!==-1&&j!==k)return;
-    for(const v of row)if(v?.t===6)set(v,lv,'BAAAAAAAA')
+    for(const v of row)if(v?.t===6)set(v,lv,'ABAAAAAAA')
    })
   };
   function fund(plan){
@@ -2427,13 +2446,29 @@ function tuneLayout(cfg,testPlan,better,send){
 function optimizeSetup(cfg){
  const {phases,budget,goal,stats,id}=cfg,grid=slots(id),seen=new Map();
  let base,best,tried=0,over=0,issue='',stage='Current setup';
- // Defenses must cover the actual route. Test the portal against the inner
- // firing radius, not the larger splash radius of an already triggered shot.
  const protect=cfg.opening!==false,needV=protect&&stats.levels[8]>0,needK=protect&&stats.levels[6]>0;
  const [sx,,sy]=maps[id].path[0],tome=id===0&&phases[0].goblinTome;
  const distance=(i,x)=>Math.hypot(x-sx,grid[i].y-sy);
- const covers=row=>!needV||configure(id,row,stats,0).some(u=>u.t===8&&distance(u.i,u.x)<u.r);
- const onPath=(i,x)=>maps[id].path.some(([a,b,y])=>grid[i].y===y&&x>=Math.min(a,b)&&x<=Math.max(a,b));
+ // Order positions by the first point along the route within firing range.
+ const reach=(u,r=u.r)=>{
+  for(const seg of routes[id].segments){
+   const dy=seg.y-u.y;
+   if(Math.abs(dy)>=r)continue;
+   const dx=(u.x-seg.x)*seg.dir,w=Math.sqrt(r*r-dy*dy);
+   if(dx+w>0&&dx-w<Math.abs(maps[id].path[seg.i][1]-seg.x))return seg.start+Math.max(0,dx-w)
+  }
+  return Infinity
+ };
+ const pos=(i,x)=>({x:x??grid[i].x,y:grid[i].y});
+ const lanePos=(i,x)=>reach({...pos(i,x),r:1});
+ const entranceOf=row=>{
+  const units=configure(id,row,stats,0);
+  const firstK=Math.min(Infinity,...units.filter(u=>u.t===6).map(u=>lanePos(u.i,u.x)));
+  return units.filter(u=>u.t===8&&Number.isFinite(reach(u))&&reach(u)<=firstK)
+   .sort((a,b)=>reach(a)-reach(b))[0]
+ };
+ const covers=row=>!needV||!!entranceOf(row);
+ const onPath=(i,x)=>Number.isFinite(lanePos(i,x));
  const defenders=row=>row.filter((v,i)=>v?.t===6&&onPath(i,v.x??grid[i].x)).length;
  const valid=row=>covers(row)&&(!needK||defenders(row)>0);
  function seedOpening(){
@@ -2442,29 +2477,21 @@ function optimizeSetup(cfg){
    const old=row.findIndex(v=>v?.t===8);
    const v=old<0?{t:8,lv:5,path:'B'}:row[old];
    if(old>=0)row[old]=null;
-   const radius=configure(id,grid.map((p,i)=>i?null:{...v,x:p.x}),stats,0)[0].r;
-   const candidates=[];
-   grid.forEach((p,i)=>{
-    if(Math.abs(p.y-sy)>=radius)return;
-    const x=row[i]?.x??p.x;
-    const points=row[i]?[x]:[x,...bands(id,p.lane).flatMap(([l,r])=>[Math.min(r,Math.max(l,sx)),l,r]),...row.flatMap((w,k)=>w&&grid[k].lane===p.lane?[(w.x??grid[k].x)-61,(w.x??grid[k].x)+61]:[])];
-    for(const pos of points)if(distance(i,pos)<radius&&legal(id,grid,row,i,pos)){
-     let dest=-1;
-     if(row[i]){
-      const fits=(q,k)=>!row[k]&&k!==i&&legal(id,grid,row,k,q.x)&&(row[i].t!==6||onPath(k,q.x));
-      if(old>=0&&fits({x:v.x??grid[old].x},old))dest=old;
-      else dest=grid.findIndex(fits);
-      if(dest<0)continue
-     }
-     candidates.push({i,pos,dest,score:(row[i]?10000:0)+(p.y===sy?0:1000)+distance(i,pos)})
-    }
-   });
-   candidates.sort((a,b)=>a.score-b.score);
-   const slot=candidates[0];
-   if(!slot)return null;
-   const {i,pos,dest}=slot;
-   if(row[i])row[dest]={...row[i],x:dest===old?v.x??grid[old].x:grid[dest].x};
-   row[i]={...v,x:pos}
+   const targets=configure(id,row,stats,0).filter(u=>u.t===6);
+   const front=Math.min(routes[id].len,...targets.map(u=>lanePos(u.i,u.x)));
+   const candidates=grid.flatMap((p,i)=>{
+    if(row[i]||!legal(id,grid,row,i,p.x))return [];
+    const d=lanePos(i,p.x);
+    if(!Number.isFinite(d)||d>front)return [];
+    return [{i,d:Math.abs(front-d-125)}]
+   }).sort((a,b)=>a.d-b.d);
+   let slot=candidates[0]?.i;
+   if(slot==null&&old>=0){
+    slot=row.findIndex((u,i)=>u&&u.t!==6&&u.t!==3&&lanePos(i,u.x)<front);
+    if(slot>=0)row[old]={...row[slot],x:v.x??grid[old].x}
+   }
+   if(slot==null||slot<0)return null;
+   row[slot]={...v,x:row[slot]?.x??grid[slot].x}
   }
   return row
  }
@@ -2474,12 +2501,12 @@ function optimizeSetup(cfg){
   const units=configure(id,row,stats,0);
   let slot,high=-Infinity;
   grid.forEach(({x,y},i)=>{
-   if(row[i]||!onPath(i,x)||!legal(id,grid,row,i,x))return;
+   if(row[i]||!onPath(i,x)||needV&&reach(entranceOf(row)??{r:0})>lanePos(i,x)||!legal(id,grid,row,i,x))return;
    const score=units.reduce((n,u)=>n+([4,7].includes(u.t)&&Math.hypot(x-u.x,y-u.y)<u.r?5:u.t===6&&u.y===y&&Math.abs(u.x-x)<=390?2:0),0)-distance(i,x)/10000;
    if(score>high){high=score;slot=i}
   });
   if(slot==null)return false;
-  row[slot]={...(old<0?{t:6,lv,path:'BAAAA'.slice(0,lv/5)}:row[old]),x:grid[slot].x};
+  row[slot]={...(old<0?{t:6,lv,path:'AB'.padEnd(lv/5,'A').slice(0,lv/5)}:row[old]),x:grid[slot].x};
   if(old>=0)row[old]=null;
   return true
  }
@@ -2489,7 +2516,7 @@ function optimizeSetup(cfg){
   if(!needK||!defenders(rows[0].layout))return 0;
   const key=JSON.stringify(rows[0].layout);
   if(!probes.has(key)){
-   const test=simulate({...cfg,phases:[rows[0]],fast:true,duration:90});
+   const test=simulate({...cfg,phases:[rows[0]],fast:true,autoWave:false,calls:{},duration:90});
    probes.set(key,test.frames.at(-1).leaks)
   }
   return probes.get(key)
@@ -2503,120 +2530,124 @@ function optimizeSetup(cfg){
  const primary=v=>v&&[0,1,2,4,7].includes(v.t);
  // Build every trial from one opening. A released Kraken slot is assigned
  // once, so later trials cannot move a tower or re-roll its traits mid-run.
+ const critNeed=stats.lumi?4:5;
+ const fastest=Math.max(...Array.from({length:cfg.last-cfg.first+1},(_,j)=>mobSpeed(id,wave(id,cfg.first+j).type)));
+ const freezeA=Math.max(1,Math.ceil((fastest*.03-1)/.15-1e-8)-Number(!!stats.lumi));
+ function upgrade(v,n,path){return {...v,lv:5*n,path:path.slice(0,n).padEnd(n,path.at(-1)||'A')}}
  function buildStages(first,plan){
-  const rows=[{...first,stageName:'Starting Phase'}],row=first.layout.slice();
+  const row=first.layout.map(v=>v&&({...v}));
+  const rows=[{...first,kind:'start',value:0,layout:row.slice(),stageName:'Starting Phase'}];
   const units=configure(id,row,stats,cfg.lag),line=units.filter(u=>u.t===6);
-  const entrance=units.filter(u=>u.t===8&&seedRows[0].layout[u.i]?.t===8&&distance(u.i,u.x)<u.r).sort((a,b)=>distance(a.i,a.x)-distance(b.i,b.x))[0];
-  const hitters=units.filter(u=>primary(u)&&!(u.t===4&&u.B));
-  const gap=u=>hitters.reduce((d,h)=>d+Math.hypot(h.x-u.x,h.y-u.y),0);
+  const hitters=units.filter(u=>u.t===7||u.t===4),gap=u=>hitters.reduce((d,h)=>d+Math.hypot(h.x-u.x,h.y-u.y),0);
   line.sort((a,b)=>plan.order===1?a.x-b.x:plan.order===2?b.x-a.x:gap(b)-gap(a));
-  if(plan.anchor!=null)line.sort((a,b)=>Number(a.i===plan.anchor)-Number(b.i===plan.anchor));
-  const add=(kind,value,stageName='Damage Phase')=>rows.push({kind,value,stageName,layout:row.slice()});
-  const path='B'.repeat(stats.lumi?4:5);
-  const crit=v=>({...v,t:4,lv:(path.length+(plan.extend?1:0))*5,path:path+(plan.extend?'A':'')});
-  let provider=units.find(u=>u.t===4&&u.B)?.i;
-  if(provider==null&&plan.crit==='entrance'&&entrance&&stats.levels[4]){
-   provider=entrance.i;row[provider]=crit(row[provider])
-  }
+  if(plan.sequence)line.sort((a,b)=>(plan.sequence.indexOf(a.i)+1||999)-(plan.sequence.indexOf(b.i)+1||999));
+  const add=(kind,value,stageName='Damage Phase')=>{
+   if(kind!=='clean'&&JSON.stringify(rows.at(-1).layout)===JSON.stringify(row))return;
+   rows.push({kind,value,stageName,layout:row.slice()})
+  };
+  const replace=(i,t,n=plan.power)=>{
+   if(i==null||!row[i]||!stats.levels[t])return;
+   const path=t===7?'A'.repeat(Math.min(n,plan.poison)).padEnd(n,'B'):t===6?'AB':'B';
+   row[i]=upgrade({...row[i],t},n,path)
+  };
+  const entrance=entranceOf(row);
+  if(entrance&&plan.after)replace(entrance.i,plan.after);
+  if(plan.ice==='clean')replace(plan.drop,plan.iceType);
   add('clean',0);
   let removed=0;
   for(const [count,ratio] of plan.steps){
    const target=Math.max(1,Math.ceil(line.length*ratio));
    const freed=line.slice(removed,line.length-target);
    if(!freed.length||rows.length>=11)continue;
+   if(!removed&&plan.transfer&&entrance&&row[entrance.i]?.t===8&&row[plan.drop]?.t===3){
+    row[plan.drop]={...row[entrance.i],x:row[plan.drop].x};
+    replace(entrance.i,7)
+   }else if(!removed&&plan.ice==='count')replace(plan.drop,plan.iceType);
    removed+=freed.length;
-   if(provider==null&&plan.crit==='later'&&stats.levels[4]){
-    provider=freed.slice().sort((a,b)=>gap(a)-gap(b))[0].i;
-    row[provider]=crit(row[provider])
-   }
    for(const {i} of freed){
-    if(i===provider)continue;
     const pick=plan.picks?.[i];
-    const t=pick?.t??(removed<=line.length/2?plan.near:plan.far);
-    const lv=pick?.lv??plan.power;
-    if(!t||!stats.levels[t]){row[i]=null;continue}
-    row[i]={...row[i],t,lv,path:t===7?'A'.padEnd(lv/5,'B'):'B'.repeat(lv/5)}
+    replace(i,pick??(removed<=line.length/2?plan.near:plan.far))
    }
-   // A surviving Kraken may gain levels without selling or changing its first traits.
-   if(plan.raise&&target===1)for(const {i} of line.slice(removed)){
-    const v=row[i];
-    if(v.lv<plan.raise)row[i]={...v,lv:plan.raise,path:v.path.padEnd(plan.raise/5,'A')}
+   if(plan.raise&&target===1){
+    const i=line.at(-1).i,v=row[i];
+    if(v.lv<plan.raise*5)row[i]=upgrade(v,plan.raise,v.path+'A')
    }
    add('count',count)
   }
   if(hasBoss&&stats.levels[4]){
-   let changed=false;
    row.forEach((v,i)=>{
-    if(!primary(v)||i===provider||v.t===4&&v.path.includes('B'))return;
-    const path='A'.repeat(Math.floor(v.lv/5));
-    if(v.t!==4||v.path!==path){row[i]={...v,t:4,path};changed=true}
+    if(v?.t!==7)return;
+    row[i]=upgrade({...v,t:4},Math.max(1,v.lv/5+(plan.bossDelta||0)),'A')
    });
-   if(changed)add('boss',60,'Boss Phase')
+   add('boss60',0,'Boss Phase')
   }
   return rows
  }
  function searchStages(){
   best=undefined;
-  const start={...seedRows[0],layout:seedRows[0].layout.slice()},max=cfg.limit,canCrit=cfg.swaps&&stats.levels[4];
-  if(protect){
-   // Fill missing opening roles only in vacant, legal slots.
-   const row=start.layout;
-   function addRole(t){
-    if(t==null||!stats.levels[t])return;
-    const unit={t,lv:5,path:'A'};
-    const radius=configure(id,grid.map((p,i)=>i?null:{...unit,x:p.x}),stats,0)[0].r;
-    const targets=configure(id,row,stats,0).filter(v=>v.t===6);
-    const options=grid.flatMap(({x,y},i)=>{
-     if(row[i]||!legal(id,grid,row,i,x))return [];
-     const d=t===3?distance(i,x):Math.min(distance(i,x),...targets.map(v=>Math.hypot(x-v.x,y-v.y)));
-     return d<radius-6?[{i,x,d}]:[]
-    }).sort((a,b)=>a.d-b.d);
-    if(options.length){
-     const {i,x}=options[0];
-     row[i]={...unit,x};
-     if(ledger([start],stats)[0].peak>budget)row[i]=null
-    }
-   }
-   if(!configure(id,row,stats,0).some(v=>v.t===3&&distance(v.i,v.x)<v.r-6))addRole(3);
-   if(!row.some(primary))addRole([7,4,2,1,0].find(t=>stats.levels[t]))
+  const max=cfg.limit,up=cfg.upgrades,swap=cfg.swaps;
+  const row=seedRows[0].layout.map(v=>v&&{...v});
+  const units=()=>configure(id,row,stats,0);
+  const holdPoint=()=>units().filter(v=>v.t===6).sort((a,b)=>lanePos(a.i,a.x)-lanePos(b.i,b.x))[0]||entranceOf(row)||{x:sx,y:sy};
+  const chooseSlot=(score,allowSupport=false)=>{
+   const entrance=entranceOf(row)?.i;
+   return grid.flatMap((p,i)=>{
+    const v=row[i];
+    if(v&&(!allowSupport||v.t!==8||i===entrance))return [];
+    const x=v?.x??p.x;
+    return legal(id,grid,row,i,x)?[{i,x,score:score({...p,x,i})+(v?10:0)}]:[]
+   }).filter(q=>Number.isFinite(q.score)).sort((a,b)=>a.score-b.score)[0]
+  };
+  function place(t,n,path,score){
+   if(t==null||!stats.levels[t])return;
+   const spot=chooseSlot(score,swap);
+   if(spot)row[spot.i]=upgrade({t,x:spot.x},n,path)
   }
-  const types=[...(cfg.swaps?[8,5]:[]),7].filter(t=>stats.levels[t]);
-  const support=types[0]||0;
-  const seed={crit:'keep',steps:[],order:1,near:stats.levels[7]?7:support,far:support,power:25};
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const near=r=>p=>dist(p,holdPoint())<r?dist(p,holdPoint()):Infinity;
+  if(protect){
+   if(!row.some(primary))place([7,4,2,1,0].find(t=>stats.levels[t]),1,'A',near(265));
+   if(!units().some(u=>u.t===3&&dist(u,holdPoint())<u.r-6))place(3,freezeA,'A',near(79+1.5*(stats.levels[3]-1)+25*freezeA*5/(freezeA*5+7)));
+  }
+  if(up&&swap&&!row.some(v=>v?.t===4)&&row.some(v=>v?.t===7)){
+   const targets=units().filter(u=>u.t===7||u.t===6);
+   place(4,critNeed,'B',p=>targets.reduce((s,u)=>s+dist(p,u)+(dist(p,u)>=370?5000:0),0))
+  }
+  const start={...seedRows[0],layout:row};
+  const types=[...(swap?[8,5]:[]),7].filter(t=>stats.levels[t]);
+  const seed={steps:[],near:stats.levels[7]?7:types[0],far:types[0],order:0,power:5,poison:1};
+  const control=layoutTraits(cfg,[start]);
+  function prepare(first,plan){
+   if(!up)return first;
+   const layout=first.layout.map(v=>{
+    if(!v)return null;
+    let n=Math.max(1,Math.floor(v.lv/5));
+    if(v.t===4&&first.layout.some(u=>u?.t===7))n=Math.max(n,critNeed);
+    return upgrade(v,n,v.path)
+   });
+   control.specialize([layout]);
+   return {...first,layout}
+  }
   function trial(first,plan,speed=false){
-   if(tried>ceiling)return;
-   const result=test(buildStages(first,plan),false,speed,plan);
-   if(result&&!result.plan){
-    // An identical imported layout may already have been simulated as the baseline.
-    const hit={...result,rows:buildStages(first,plan),plan};
-    if(better(hit,best))best=hit;
-    return hit
-   }
-   return result
+   if(tried>ceiling||tried>max)return;
+   const rows=buildStages(prepare(first,plan),plan);
+   return test(rows,false,speed,plan)
   }
   stage='Checking the opening';
-  trial(start,seed);
-  if(canCrit)trial(start,{...seed,crit:'entrance'});
-  if(!best&&cfg.upgrades)for(const lv of [35,30,25,20,15,10,5]){
-   const layout=start.layout.map(v=>v&&({...v,lv:Math.min(lv,v.lv),path:v.path.slice(0,lv/5)}));
-   trial({...start,layout},seed);
-   if(best)break
-  }
-  if(!best)return postMessage({done:true,base,best:null,tried,over,issue:'No opening fits this budget. Check tower costs or increase the trial limit.'});
-  if(needK){
-   const first=best.rows[0],n=defenders(first.layout);
-   for(const target of new Set([n+1,n-1,4,8,Math.ceil(n/2),2,6,10])){
-    if(tried>max*.12)break;
-    if(target<1)continue;
-    const layout=first.layout.slice();
-    if(target<n&&!best.leaks&&!best.probe)continue;
-    while(defenders(layout)<target&&addKraken(layout,15)){}
-    for(let i=layout.length-1;i>=0&&defenders(layout)>target;i--)if(layout[i]?.t===6)layout[i]=null;
-    if(defenders(layout)===target)trial({...first,layout},best.plan)
+  const initial=up?row.map(v=>{
+   if(v?.t===6)return upgrade(v,Math.max(2,Math.floor(v.lv/5)),'ABA');
+   if(v?.t===3)return upgrade(v,freezeA,'A');
+   return v
+  }):row;
+  trial({...start,layout:initial},seed);
+  if(!best&&up){
+   for(let n=Math.max(...initial.map(v=>v?Math.floor(v.lv/5):0));n>=1&&!best;n--){
+    const layout=initial.map(v=>v&&upgrade(v,Math.min(n,Math.max(1,Math.floor(v.lv/5))),v.path));
+    trial({...start,layout},seed);
+    if(!best&&n===1){trial(seedRows[0],seed);if(!best)trial({...start,layout:layout.map((v,i)=>v?.t===4&&!seedRows[0].layout[i]?null:v)},seed)}
    }
   }
-  // Measure the actual time spent on each surviving wave mix. A short burst
-  // of kills is a poor time to ask the player to rebuild a line.
+  if(!best)return postMessage({done:true,base,best:null,tried,over,issue:'No legal opening fits the budget.'});
   function waveCuts(replay,n){
    if(!replay||n<2)return [];
    const holds=replay.stalls.filter(h=>h.count>0);
@@ -2640,8 +2671,8 @@ function optimizeSetup(cfg){
   function supportMix(limit){
    if(!cfg.upgrades||!stats.levels[5]||tried>limit)return;
    const first=best.rows[0],plan=best.plan,units=configure(id,first.layout,stats,cfg.lag);
-   const swap=cfg.swaps&&stats.levels[8];
-   const pool=units.filter(u=>u.t===5||swap&&u.t===8&&distance(u.i,u.x)>=u.r);
+   const swap=cfg.swaps&&stats.levels[8],reserved=entranceOf(first.layout)?.i;
+   const pool=units.filter(u=>u.t===5||swap&&u.t===8&&u.i!==reserved);
    if(!pool.length)return;
    stage='Testing permanent Party speed';
    const targets=best.rows.flatMap(p=>configure(id,p.layout,stats,cfg.lag).filter(u=>primary(u)||u.t===6||u.t===3));
@@ -2657,12 +2688,12 @@ function optimizeSetup(cfg){
     return 'A'.repeat(a-extra).padEnd(n,'B')
    }
    const original=Math.max(...pool.filter(u=>u.t===5).map(u=>u.lv),5);
-   const levels=[...new Set([Math.max(35,original),30,25,20,15,10,5])];
+   const levels=[...new Set([original+5,original,35,30,25,20,15,10,5])];
    for(let count=swap?0:pool.length;count<=pool.length;count++){
     // Prices depend on levels and placement order, never the trait letters.
     const shapes=[];
     for(const lv of count?levels:[5]){
-     for(const vl of count===pool.length?[5]:[30,25,20,15,10,5]){
+     for(const vl of count===pool.length?[5]:[Math.max(35,...pool.map(v=>v.lv)),30,25,20,15,10,5]){
       const layout=first.layout.slice();
       pool.forEach(({i},k)=>{
        const level=k<count?lv:vl;
@@ -2737,88 +2768,194 @@ function optimizeSetup(cfg){
     }
    }
   }
-  function refine(limit,random){
-   if(!cfg.upgrades||tried>limit)return;
-   const plan=best.plan;
-   ceiling=limit;stage='Tuning the opening';
-   tuneLayout({...cfg,phases:[best.rows[0]],trials:limit-tried+2,seed:random,stageCost:first=>buildStages(first,plan),compareSupport:cfg.swaps},
-    (rows,initial,speed)=>trial(rows[0],plan,speed),better,()=>{});
-   ceiling=max
+  const room=f=>tried<=Math.ceil(max*f)&&tried<=max;
+  const current=()=>best.rows[0];
+  function edit(t,change,plan=best.plan){
+   const first=current();
+   trial({...first,layout:first.layout.map((v,i)=>v?.t===t?change(v,i):v)},plan)
   }
-  // Include a stable version of the user's own timing and opening before
-  // tuning. Only the number of remaining Krakens is read from later layouts.
-  const originalCount=start.layout.filter(v=>v?.t===6).length;
-  const timings=phases.filter(p=>p.kind==='count').map(p=>[p.value,p.layout.filter(v=>v?.t===6).length/Math.max(1,originalCount)]);
-  if(originalCount>1&&best.windows[1]){
-   const w=best.windows[1],end=Math.max(w.low,Math.min(w.longCount||w.low,Math.round(w.high*.15)));
-   const steps=waveCuts(base,originalCount)[0]??(timings.length?timings:[[Math.max(end+1,Math.round(w.high*.3)),.5],[end,0]]);
-   const line=start.layout.flatMap((u,i)=>u?.t===6?[i]:[]).sort((a,b)=>(start.layout[a].x??grid[a].x)-(start.layout[b].x??grid[b].x));
-   for(const anchor of [line[Math.floor(line.length/2)],line[0],line.at(-1)]){
-    for(const crit of canCrit?['later','entrance','keep']:['keep']){
-     if(tried>Math.max(4,max*.24))break;
-     trial(start,{...seed,steps,anchor,crit,extend:crit==='later',power:30})
-    }
+  function poison(){
+   if(!up)return;
+   for(const a of [1,2,3]){
+    edit(7,v=>upgrade(v,v.lv/5,'A'.repeat(a)+'B'),{...best.plan,poison:a})
    }
   }
-  refine(Math.floor(max*.32),17417);
+  stage='Testing poison duration';
+  // Test the player's Kraken sale order and handoffs using stable builds.
+  const userLine=current().layout.flatMap((v,i)=>v?.t===6?[i]:[]);
+  if(userLine.length>1&&swap){
+   const steps=[],picks={},sequence=[];
+   let remaining=userLine.length,transfer=false,drop;
+   const entry=entranceOf(current().layout);
+   for(const q of phases.filter(q=>q.kind==='count')){
+    const freed=userLine.filter(i=>!sequence.includes(i)&&q.layout[i]?.t!==6);
+    if(!freed.length||remaining<=freed.length)continue;
+    if(!steps.length&&entry&&q.layout[entry.i]?.t===7){
+     drop=current().layout.findIndex((v,i)=>v?.t===3&&q.layout[i]?.t===8);
+     transfer=drop>=0
+    }
+    remaining-=freed.length;
+    steps.push([q.value,(remaining-.1)/userLine.length]);
+    for(const i of freed){
+     sequence.push(i);
+     if(types.includes(q.layout[i]?.t))picks[i]=q.layout[i].t
+    }
+   }
+   if(steps.length)trial(current(),{...seed,steps,picks,sequence,transfer,drop,power:6})
+  }
+  poison();
+  const original=current(),n=defenders(original.layout);
+  const cuts=phases.filter(p=>p.kind==='count').map(p=>[p.value,defenders(p.layout)/Math.max(1,n)]);
+  function schedules(result,k){
+   const measured=waveCuts(result,k);
+   const w=result.windows[1];
+   if(!w||k<2||!types.length)return [];
+   const end=Math.max(w.low,Math.min(w.longCount||w.low,Math.round(w.high*.15)));
+   const gradual=Array.from({length:Math.min(9,k-1)},(_,i)=>{
+    const remain=k-i-1;
+    return [remain===1?end:Math.round(w.high*remain/k),(remain-.1)/k]
+   });
+   return [...measured,...(cuts.length?[cuts]:[]),gradual,[[end,0]]]
+    .filter(list=>list.length&&list.every(([c],i)=>c>0&&(!i||c<list[i-1][0])))
+  }
   stage='Testing Kraken sales';
-  const first=best.rows[0],n=first.layout.filter(v=>v?.t===6).length;
-  const w=best.windows[1],high=w?.high||80,low=Math.max(1,w?.low||1);
-  const end=Math.max(low,Math.min(w?.longCount||low,Math.round(high*.15)));
-  const cuts=phases.filter(p=>p.kind==='count').map(p=>[p.value,p.layout.filter(v=>v?.t===6).length/Math.max(1,n)]);
-  const gradual=Array.from({length:Math.max(0,Math.min(9,n-1))},(_,i)=>{
-   const remain=Math.max(1,n-i-1);
-   return [remain===1?end:Math.round(high*remain/n),(remain-.1)/n]
-  });
-  const measured=waveCuts(best,n);
-  const schedules=measured.length?measured:[cuts,[[Math.max(end+1,Math.round(high*.3)),.5],[end,0]],gradual,[[end,0]],[[Math.round(high*.6),.75],[Math.round(high*.2),.5],[end,0]]]
-    .filter(list=>list.length&&list.every(([c],i)=>c>0&&(!i||c<list[i-1][0])));
-  if(n>1&&w){
-   for(const order of [1,0,2])for(const steps of schedules){
-    for(const crit of canCrit?['later','entrance','keep']:['keep']){
-     if(tried>max*.49)break;
-     trial(first,{...seed,order,steps,crit})
+  const timing=schedules(best,n);
+  for(const steps of timing){
+   if(!room(.18))break;
+   trial(original,{...best.plan,steps});
+  }
+  const ice=configure(id,original.layout,stats,0).filter(u=>u.t===3).sort((a,b)=>reach(a)-reach(b));
+  if(swap){
+   stage='Comparing support after colors clear';
+   for(const t of [7,5,6]){
+    if(!room(.24))break;
+    if(t===6&&(!entranceOf(current().layout)||!onPath(entranceOf(current().layout).i,entranceOf(current().layout).x)))continue;
+    if(stats.levels[t])trial(current(),{...best.plan,transfer:false,after:t})
+   }
+   if(ice.length>1)for(const when of ['count','clean'])for(const t of types){
+    if(!room(.3))break;
+    trial(current(),{...best.plan,transfer:false,ice:when,drop:ice[0].i,iceType:t})
+   }
+  }
+  // Probe both the number of defenders and speed. Price every change over all stages.
+  function holds(limit){
+   if(!needK||!up)return;
+   stage='Balancing Krakens and Party speed';
+   const first=current(),k=defenders(first.layout);
+   for(const level of new Set([3,4,2,5,6,...first.layout.filter(v=>v?.t===6).map(v=>v.lv/5)])){
+    if(!room(limit))break;
+    for(const path of stats.lumi?['ABA','BA']:['ABA']){
+     if(!room(limit))break;
+     edit(6,v=>upgrade(v,level,path))
     }
    }
-   for(const t of types)for(const power of [30,25,20,15,10]){
-    if(tried>max*.57)break;
-    trial(first,{...best.plan,steps:best.plan.steps.length?best.plan.steps:schedules[0],near:t,far:t,power})
-   }
-   if(cfg.upgrades)for(const raise of [25,30,35]){
-    if(tried>max*.6)break;
-    trial(first,{...best.plan,raise})
-   }
-   // Re-evaluate the original sale, never sell a newly built Elder or support later.
-   stage='Comparing freed slots';
-   const slots=best.rows.at(-1).layout.flatMap((v,i)=>first.layout[i]?.t===6&&v?.t!==6?[i]:[]);
-   const missed=i=>best.elders.filter(v=>v.i===i).reduce((a,v)=>a+v.samples-v.active,0);
-   slots.sort((a,b)=>missed(b)-missed(a));
-   for(const i of slots)for(const t of types){
-    if(tried>max*.65)break;
-    trial(first,{...best.plan,picks:{...best.plan.picks,[i]:{t,lv:t===5?35:30}}})
+   const hold=current(),plan=best.plan;
+   for(const target of new Set([k-1,k+1,Math.ceil(k/2),k+2,1,4,6,8])){
+    if(!room(limit)||target<1||target===k)continue;
+    const layout=hold.layout.slice(),line=layout.flatMap((v,i)=>v?.t===6&&onPath(i,v.x)?[i]:[]);
+    const targetLevel=layout[line[0]]?.lv||15;
+    while(line.length>target){
+     const i=line.shift(),v=layout[i];
+     layout[i]=swap&&stats.levels[5]?upgrade({...v,t:5},Math.max(3,v.lv/5),'A'):null
+    }
+    while(defenders(layout)<target){
+     if(!addKraken(layout,targetLevel))break
+    }
+    if(defenders(layout)===target){const variant={...plan,picks:{},sequence:null};trial({...hold,layout},variant);if(room(limit)&&swap&&stats.levels[5]&&stats.levels[8]){const reserve=entranceOf(layout)?.i;const j=layout.findIndex((v,i)=>target>k?v?.t===5:v?.t===8&&i!==reserve);if(j>=0){const more=layout.slice();more[j]=upgrade({...more[j],t:target>k?8:5},layout[j].lv/5,target>k?'B':'A');trial({...hold,layout:more},variant)}}}
    }
   }
-  // Spend spare points on permanent damage before considering another build.
-  if(cfg.upgrades)for(const lv of [35,30,40]){
-   const layout=best.rows[0].layout;
-   for(const [i,u] of layout.entries()){
-    if(tried>max*.72||u?.t!==7||u.lv>=lv)continue;
-    const next=best.rows[0].layout.slice();
-    next[i]={...u,lv,path:u.path.padEnd(lv/5,'B')};
-    trial({...best.rows[0],layout:next},best.plan)
+  holds(.49);
+  supportMix(Math.floor(max*.63));
+  stage='Comparing freed slots';
+  for(const order of [1,2,0]){
+   if(!room(.68))break;
+   trial(current(),{...best.plan,sequence:null,order})
+  }
+  for(const t of types){
+   if(!room(.72))break;
+   trial(current(),{...best.plan,near:t,far:t,picks:{}})
+  }
+  const released=best.rows.at(-1).layout.flatMap((v,i)=>current().layout[i]?.t===6&&v?.t!==6?[i]:[]);
+  for(const i of released)for(const t of types){
+   if(!room(.77))break;
+   trial(current(),{...best.plan,picks:{...best.plan.picks,[i]:t}})
+  }
+  // Choose a permanent crit position against the entire damage line, including
+  // future Poisonic positions. Only use empty slots or exchange support slots.
+  function testCoverage(){
+   if(!up||!swap||!room(.81))return;
+   const first=current(),layout=first.layout;
+   const caster=configure(id,layout,stats,0).find(v=>v.t===4&&v.B);
+   if(!caster)return;
+   const targets=new Map();
+   for(const p of best.rows)for(const v of configure(id,p.layout,stats,0)){
+    if(v.t===7||v.t===4&&!v.B)targets.set(v.i,v)
+   }
+   const count=p=>[...targets.values()].filter(v=>dist(p,v)<caster.r+10).length;
+   const covered=count(caster);
+   if(covered===targets.size)return;
+   const reserved=entranceOf(layout)?.i;
+   const positions=grid.flatMap((p,i)=>{
+    const v=layout[i],x=v?.x??p.x;
+    if(i===reserved||v&&![5,8].includes(v.t)||!legal(id,grid,layout,i,x))return [];
+    const gain=count({...p,x})-covered;
+    return gain>0?[{i,x,gain}]:[]
+   }).sort((a,b)=>b.gain-a.gain);
+   for(const {i,x} of positions.slice(0,2)){
+    if(!room(.81))break;
+    const next=layout.slice();
+    next[caster.i]=layout[i]?{...layout[i],x:caster.x}:null;
+    next[i]={...layout[caster.i],x};
+    trial({...first,layout:next},best.plan)
    }
   }
-  supportMix(Math.floor(max*.9));
+  testCoverage();
+  if(up){
+   stage='Tuning permanent upgrades';
+   for(const extra of [1,-1,0,2]){
+    if(!room(.81))break;
+    edit(3,v=>upgrade(v,Math.max(1,freezeA+extra),'A'.repeat(freezeA)+'B'))
+   }
+   for(const delta of [1,-1,2,-2]){
+    if(!room(.85))break;
+    trial(current(),{...best.plan,bossDelta:delta});
+    edit(4,v=>upgrade(v,Math.max(critNeed,v.lv/5+delta),v.path+'A'))
+   }
+   poison();
+   // No artificial level ceiling. Spend only when the entire replay improves.
+   for(let pass=0;pass<3&&room(.94);pass++){
+    const before=best;
+    for(const t of [7,8,5,6,4]){
+     if(!room(.94))break;
+     edit(t,v=>upgrade(v,v.lv/5+1,v.path+([4,5,6].includes(t)?'A':'B')))
+    }
+    if(best===before)break
+   }
+  }
   retime(Math.floor(max*.96));
   supportMix(max);
-  refine(max,59381);
+  if(up&&room(1)){
+   stage='Refining individual towers';
+   for(const t of [7,4,8,6,5,3]){
+    if(!room(1))break;
+    for(const [i,v] of current().layout.entries()){
+     if(!room(1))break;
+     if(v?.t!==t)continue;
+     for(const d of [1,-1]){
+      const n=current().layout[i].lv/5+d;
+      if(n<1||!room(1))continue;
+      edit(t,(u,k)=>i===k?upgrade(u,n,u.path+([4,5,6].includes(t)?'A':'B')):u)
+     }
+    }
+   }
+  }
   // A color check without purchases is a condition, not another player action.
   if(JSON.stringify(best.rows[0].layout)===JSON.stringify(best.rows[1].layout)){
    best.rows.splice(1,1);
    if(best.rows[1])best.rows[1].waitClean=true;
    if(best.reached>1)best.reached--
   }
-  postMessage({done:true,base,best,tried,over,guided:true})
+  const keep=base.peak<=budget&&valid(base.rows[0].layout)&&!better(best,base); postMessage({done:true,base,best:keep?null:best,tried,over,guided:true})
  }
  const mixed=cfg.upgrades&&(cfg.timing||cfg.swaps||cfg.grow);
  const phaseLimit=mixed?Math.max(1,Math.floor(cfg.limit*.7)):cfg.limit;
@@ -2826,7 +2963,7 @@ function optimizeSetup(cfg){
  function rank(v){
   const result=v.status==='Cleared'?0:v.status==='Lives lost'?2:1;
   const cost=v.peak,seconds=v.time,lives=v.leaks;
-  const damageDelay=v.plan&&v.bossAt!=null?v.bossAt*.25:0;
+  const damageDelay=guided&&v.bossAt!=null?v.bossAt*.25:0;
   return [result,...(protect?[v.defense.leaks,v.probe,needV?v.defense.missed:0]:[]),...(result?[v.hp,-v.kills,lives]:[]),...(goal==='fast'?[seconds,lives,cost]:goal==='cost'?[cost,lives,seconds]:goal==='safe'?[lives,seconds,cost]:[seconds*(1+.03*(1-v.uptime))+damageDelay+60*lives+60*cost/Math.max(1,budget),lives,cost]),v.spent,-v.netDps,-v.uptime,needV?v.defense.killedColored:0,-v.bonus]
  }
  function better(a,b,speedTrial=false){
@@ -2852,7 +2989,7 @@ function optimizeSetup(cfg){
    if(needV){
     let guarded=false;
     rows=rows.map((p,j)=>{
-     const wait=!!j&&!guarded&&!['clean','boss','boss60','bossT'].includes(p.kind)&&!covers(p.layout);
+     const wait=p.waitClean||!!j&&!guarded&&!['clean','boss','boss60','bossT'].includes(p.kind)&&!covers(p.layout);
      if(wait||['clean','boss','boss60','bossT'].includes(p.kind))guarded=true;
      return {...p,waitClean:wait&&p.kind!=='clean'||undefined}
     })
@@ -2862,8 +2999,9 @@ function optimizeSetup(cfg){
    const types=p.layout.filter(Boolean).map(t=>t.t);
    return types.length!==new Set(types).size
   }))return;
+  if(!initial&&rows.some(p=>p.layout.some((v,i)=>v&&(!grid[i]||!stats.levels[v.t]||!legal(id,grid,p.layout,i,v.x??grid[i].x)))))return;
   const key=JSON.stringify(rows.map(p=>[p.kind,p.value,p._added,p.waitClean,p.layout.map(v=>v&&[v.t,v.lv,v.path,v.x])]));
-  if(seen.has(key))return seen.get(key);
+  if(seen.has(key)){const prior=seen.get(key);if(plan&&prior&&!prior.plan&&prior.peak<=budget){const hit={...prior,rows,plan};if(better(hit,best))best=hit;return hit}return prior}
   seen.set(key,null);
   const {peak,spent}=ledger(rows,stats).at(-1);
   if(!initial&&(!Number.isSafeInteger(peak)||peak>budget)){over++;return}
@@ -2919,19 +3057,12 @@ function optimizeSetup(cfg){
  }
  test(phases,true);
  if(protect&&(!opening||!valid(opening))){
-  return postMessage({done:true,base,best:null,tried,over,issue:'No legal opening fits. Free space near the enemy portal for Voidinator and on the route for a Kraken.'})
+  return postMessage({done:true,base,best:null,tried,over,issue:'No legal opening fits. Free space for a Voidinator before the Kraken line.'})
  }
  if(guided)return searchStages();
  if(protect){
   stage='Opening defense';
   if(!valid(phases[0].layout)||phases.length>1)test(seedRows);
-  if(cfg.upgrades&&needV&&tried<=cfg.limit&&(!best||best.defense.missed||best.defense.killedColored)){
-   const units=configure(id,opening,stats,cfg.lag);
-   const entrance=units.find(u=>u.t===8&&distance(u.i,u.x)<u.r);
-   const row=opening.slice(),v=row[entrance.i];
-   row[entrance.i]={...v,path:'A'.repeat(Math.min(4,v.path.length)).padEnd(v.path.length,'B')};
-   test([{...seedRows[0],layout:row},...seedRows.slice(1)])
-  }
   if(needK&&!tome){
    const cap=Math.min(cfg.limit,Math.max(2,Math.floor(cfg.limit*.16)));
    const count=defenders(opening);
@@ -2945,7 +3076,7 @@ function optimizeSetup(cfg){
     for(let i=row.length-1;i>=0&&excess>0;i--)if(row[i]?.t===6&&onPath(i,row[i].x??grid[i].x)){row[i]=null;excess--}
     while(defenders(row)<n&&addKraken(row,15)){}
     if(defenders(row)!==n)continue;
-    if(cfg.upgrades)for(const v of row)if(v?.t===6){v.lv=15;v.path='BAA'}
+    if(cfg.upgrades)for(const v of row)if(v?.t===6){v.lv=15;v.path='ABA'}
     test([{...seedRows[0],layout:row},...seedRows.slice(1)])
    }
   }
@@ -2963,7 +3094,7 @@ function optimizeSetup(cfg){
    const change=(data)=>rows.map((q,k)=>k===j?{...q,...data}:q);
    if(j&&cfg.timing){
     const k=p.kind,n=p.value,count=['count','finalCount'].includes(k);
-    const values=k==='boss60'?[55,50,45,40]:k==='clean'?[]:k==='boss'?[60,100,80,55,45,70,50,90]:
+    const values=k==='boss60'||k==='boss'&&n===60?[]:k==='clean'?[]:k==='boss'?[60,100,80,55,45,70,50,90]:
       [1.25,.75,1.5,.5,1.1,.9,2,.25].map(m=>Math.max(1,Math.round(n*m)));
     for(const value of new Set(values)){
      if(value===n||value>10000||(['enemy','hp'].includes(k)&&value>100))continue;
@@ -2980,7 +3111,7 @@ function optimizeSetup(cfg){
     const options=[];
     if(prior&&(!v||x===(prev.x??grid[i].x)))options.push(prev);
     const build=(t,lv,path='B'.repeat(lv/5))=>{if(stats.levels[t])options.push({t,lv,path,x})};
-    if(v?.t===8){const lv=5*(1+Math.floor(v.lv/5));if(lv<=35)build(8,lv,v.path+'B')}
+    if(v?.t===8){const lv=5*(1+Math.floor(v.lv/5));if(Number.isSafeInteger(price(8,lv,stats)))build(8,lv,v.path+'B')}
     build(8,30);build(5,35);build(8,25);build(8,35);build(5,30);
     if(j){build(4,25,'AAAAA');build(7,25,'ABABB')}
     if(v?.t===8&&j)options.push(null);
@@ -3105,6 +3236,7 @@ function optimizeSetup(cfg){
  postMessage({done:true,issue:best?'':issue,base,best:best===base?null:best,tried,over})
 }
 
+
 function openSearch(){
  if(hasLockedTower())return notice('Raise locked tower levels in Tools or remove those towers first.');
  const action='Optimize Setup';
@@ -3180,7 +3312,7 @@ function openSearch(){
    if(d.issue)msg.textContent+=' · '+d.issue;
    else if(!best&&d.tried===1&&!d.over)msg.textContent+=' · No eligible variations for these settings.';
    else if(!best)msg.textContent+=base.peak>budget?' · No affordable plan found.':' · No improvement found.';
-   const metrics=[['Result',v=>v.status],['Elapsed',v=>time(v.time)],['Net DPS',v=>fmt(v.netDps)],['Bosses only',v=>v.bossAt==null?'—':time(v.bossAt)],['Leaks',v=>v.leaks],...($('tryOpening').checked&&stats.levels[6]?[['Opening alone · leaks in 90s',v=>v.probe]]:[]),['Colors removed',v=>v.defense.stripped+' / '+v.defense.colored],['Killed before stripping',v=>v.defense.killedColored],['Still colored after 300 px',v=>v.defense.missed],['HP left',v=>fmt(v.hp)],['Peak points',v=>pointText(v.peak)],['Net spent',v=>pointText(v.spent)],['Phases reached',v=>v.reached+' / '+v.rows.length]];
+   const metrics=[['Result',v=>v.status],['Elapsed',v=>time(v.time)],['Net DPS',v=>fmt(v.netDps)],['Bosses only',v=>v.bossAt==null?'—':time(v.bossAt)],['Leaks',v=>v.leaks],...($('tryOpening').checked&&stats.levels[6]?[['Rushed opening · leaks in 90s',v=>v.probe]]:[]),['Colors removed',v=>v.defense.stripped+' / '+v.defense.colored],['Killed before stripping',v=>v.defense.killedColored],['Still colored at Kraken line',v=>v.defense.missed],['HP left',v=>fmt(v.hp)],['Peak points',v=>pointText(v.peak)],['Net spent',v=>pointText(v.spent)],['Phases reached',v=>v.reached+' / '+v.rows.length]];
    out.innerHTML='<div class=phaseCompare><b>Metric</b><b>Current</b><b>Candidate</b>'+metrics.map(([label,f])=>'<span>'+label+'</span><span>'+f(base)+'</span><b>'+(best?f(best):'—')+'</b>').join('')+'</div>';
    if($('tryOpening').checked){
     const v=best||base;
@@ -3635,7 +3767,7 @@ function switchReport(){
  return '<h3>DPS at layout changes</h3><div style="overflow:auto">'+grid(['Phase','Switch','Before','After','Change'],rows)+'</div><p>10 s before and after each switch. A dash means less than 10 s of data. Red marks a drop of 30% or more. Includes lingering poison, excludes overkill.</p>'
 }
 function update(){
- // Optimize Setup is temporarily disabled in the phase panel.
+ $('optimize').disabled=!!(run||worker)||!phases[0].layout.some(Boolean);
  $("roster").hidden=!frame;updateReplayTools();hunterBar();liveStats();
  let ws=waveRows(),hp=frame?.hp??ws.reduce((s,w)=>s+w.total,0),count=frame?.count??ws.reduce((s,w)=>s+w.count,0);
  let end=run?.frames.at(-1).time||0,done=run&&elapsed>=end;
@@ -3900,7 +4032,7 @@ $('assume').onclick=()=>modal('Model & limits','<p>Maps, routes, base HP, traits
  '<p>Each wave spawns one enemy immediately, then uses its own 0.1 s timer. The clock starts at the first spawn. The final boss timer lasts 10,000 s. Non-boss tests use the same limit.</p>'+
  '<h3>Phases and budget</h3><p>Phases switch instantly, in order. HP and triggers include queued enemies. Boss checks use the healthiest boss once other waves are gone. Only searches enforce the budget.</p>'+
  '<h3>Placement</h3><p>Tower centers need 30 px from edges, 80 px from entry and exit, 60 px from portals and 61 px between towers on a platform. Snapping uses 62 px.</p>'+
- '<h3>Combat</h3><p>Movement, Kraken pushes, stuns, attack timing and area damage are approximate. Poison uses 0.5 s steps. Crits use averages. Fast playback skips some effects.</p>'+
+ '<h3>Combat</h3><p>Movement, Kraken pushes, stuns, attack timing and area damage are approximate. Combat uses 0.1 s steps. Crits use averages. Fast playback skips some effects.</p>'+
  '<p>Split, shield and forward movement effects are omitted. Only Stop Right There is modeled, from a fixed Hunter position.</p>'+
  '<p>Overlapping enemies keep separate HP. The bar shows the top enemy. Open <b>Individual enemies</b> or Shift-click an enemy over a tower to inspect it.</p>'+
  '<h3>Totem HP</h3><p>Reimport older saves for Gaming bonuses. Missing Gaming data defaults to 10 HP. Adjust it in <b>Tools</b>.</p>');
@@ -4135,7 +4267,7 @@ $('labHelp').onclick=()=>{
  ["Tower placement and upgrades","Pick a tower and click a green section. Drag to move it. Click to edit levels and traits.","Use <b>Select multiple</b> for group edits. Double-click to select all towers of one type."],
  ["Budget and costs","Click <b>Budget</b> to edit starting points. Red prices exceed your budget.","<b>Total points required</b> is peak spending after refunds. Remaining points exclude future kills."],
  ["Presets and layout phases","Load a guide from <b>Tower presets</b> or a saved plan from <b>My layouts</b>.","<b>+ Phase</b> copies the layout. Edit the copy and set its trigger. Enemy counts include queued spawns.","Open the arrow beside a phase to read its note. After a run, select <b>Edit towers</b> to make changes."],
- ["Optimize Setup","Choose a goal and trial limit. For upgrades only, select just <b>Optimize tower levels and traits</b>.","<b>Opening</b> tests Voidinator at the portal and Krakens on the route.","<b>Automatic phases</b> keep damage towers and Party Starter traits fixed. The search compares speed across the run and tests fewer Krakens during long holds.","After colors clear, a Stormcaller can replace the entrance Voidinator or a Kraken for crit. The final switch waits until only bosses remain and each has 60% HP or less."],
+ ["Optimize Setup","Choose a goal and trial limit. For upgrades only, select just <b>Optimize tower levels and traits</b>.","<b>Opening</b> checks for a Voidinator before the Kraken line and tests a rushed opening.","<b>Automatic phases</b> keep damage towers and Party Starter traits fixed. The search compares speed across the run and tests fewer Krakens during long holds.","Keep one Stormcaller for crit. When only bosses remain and each is below 60% HP, replace Poisonic Elders with all-A Stormcallers."],
  ["Goblin Tome optimizer","Use at most one of each tower type. Start in-game at wave 1 without a checkpoint. Only selected waves are tested. Allow phase changes to try moves, upgrades and a Stormcaller switch at 60% boss HP. Sales refund 60%."],
  ["Map overlays and Wind Walker","<b>Cooldown clocks</b> · Blue charging · Green ready or passive · Red stunned · Purple Kraken summon cap","<b>Position Hunter</b> moves Wind Walker. <b>Stop Right There</b> holds nearby enemies."],
  ["Replay, damage and leaks","Drag the timeline to seek. <b>Auto-pause</b> stops at selected events.","<b>Next wave</b> starts another wave on the next second tick. Existing enemies stay. Rush points are separate from your budget.","<b>DPS</b> covers the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss. Gold bars mark bosses below 60%.","Each leak costs 1 HP. The enemy restarts with its remaining HP. Click a tower or enemy to inspect it."],
