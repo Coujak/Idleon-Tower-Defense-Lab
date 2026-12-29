@@ -18,6 +18,12 @@
 <meta name="description" content="Plan Idleon tower layouts, test wave combinations and replay phased strategies with your Idleon Toolbox stats."><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAOOSURBVHhe7ZixilQxFIYXfBAfwFphH2F1X2BBbCzEZlsbwd7GStDGRrFybUSw8QXERlgWRFAbn2PkBL7Lf39yc++MwyTjJPDjJDfJPf+XczLjHh311tumbWU6uNYBhL49PU06RBAdwJYBeEktVbWWAugANgcwMnL65ldRN87fZrXBe7fWOoANAYwMP/u5KspBuNZ479bbwQOgLQWxyLgb9JTPpP7U+3bWOoAZAEXjbnjueWb/6q0DCF2c30mSAEfCgKfynHxdB9AqgEe3byZNgXADnx+fjeTzXNdvPUjqABoCkAIhRX+8fzGSB4wRn4ccCPNbLoEOYBcA2KcDaB0AgXIJ0kd/Lr8muVHkz329A/VgarQOQFObAP3r0AFM6cPrV0m+X4upTzt4ALQRiHUBYHwOAKXWIoiDBjAE5KkKCPrrGt8HAKt3L5/XBFAVwurjpy8jWWCTAOaM+z48d8BnJ3erglhdfb8cVANAZN+T+w+TakBIpiMIDSQUJ3N8fDyIgOk7ADfs67wkGNf3VwGgxikDzLsp1RwA1xSA6hkQAWC8VAr/Kv/JzHi8rxkACmEKTEhLJeR7IP12mQLAvKol4IETlF6QflnqvaGQXAotN14dgNa+B+VjKAzkAPCvK8an3sO7qgGIC88vQQLyQHNBl4z5fB9jvOYdEC1BUBBLjAEg1vmznByAAuQ+8MB22VIA8fXkMACiBvTUFICO54zq51aM04ZgAkL8BgAEvwn8e1wVc9ycK+bkfgd4ILXaYB4ABE02uGmV/mJUaA7S1zUJ4Nq9ixS4nybPXDEez4GWS3n6vq55AHpplQDEXC0DXcvnvQAQgcX/1Ul7NcMzlwNQaIgs0nWxX7MAqH8tgRIAnac1zxgl0DyACOzk6vcQNEZKGRDjetpqXssg+rE3irXNAiCdlwJwsxh2KHsDIJfKPHPFuKe8l8PeZYCeHioBwLCvUe1VBuS+BksAOH1fgygnX9cSANoAAAhoCYBc6ei4rmvRPG2o23XuAE4fYIwxrnBaNh9tSGcCXpIBmu6s1TLQbGgZQAouDOiJKYwpqUEXUAxAUyBGxj1gFWYVDifvJ64loPuxR4y1AGFkmM96qozpHH3mNz7r9ZlDUzC1syFrRgNWGKXUn5oX/diTP5JGX/9g2gwANa8BEzSAoq+nyV+Jo69rfEz31yxoEoAa8bHoA6B0srqOvgOIz7UB/BftL7LC/gu9IK6jAAAAAElFTkSuQmCC"><title>Idleon Tower Defense Lab · Coujak</title><style>*{box-sizing:border-box}body{--line:#2e3b51;--dim:#abbad1;--mint:#68e3c3;--sky:#90baff;margin:0;background:#0b1120;color:#f1f5ff;font:14px/1.45 'Segoe UI',sans-serif;color-scheme:dark}.wrap{width:min(1510px,96%);margin:auto}.row{display:flex;align-items:center;gap:10px}.fill{flex:1}header{background:#111a2b;border-bottom:1px solid var(--line)}header .wrap{height:70px}h1{font-size:21px;letter-spacing:-.6px}h2{font-size:20px;margin:0}strong{font-size:16px}span,p,footer,label{color:var(--dim)}.logo{font-size:26px;color:var(--mint)}small{font-weight:bold;font-size:10px;letter-spacing:1px;border:1px solid #336356;color:var(--mint);background:#183734;border-radius:6px;padding:3px 7px}button,input,select,textarea{border-radius:8px;border:1px solid #374860;background:#1c293e;color:inherit;padding:9px 12px;font:600 13px 'Segoe UI',sans-serif;max-width:100%;min-width:0}input,select,textarea{background:#0e192c}button,select{cursor:pointer}button:hover:not(:disabled),.on{border-color:var(--mint);background:#203b43;color:var(--mint)}button:disabled{opacity:.42;cursor:default}.primary{color:#082c26;background:var(--mint);border-color:var(--mint);padding:11px 22px;font-size:15px}.primary:hover:not(:disabled){background:#a2ffe5;color:#082c26}section,dialog{background:#141f32;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 5px 22px #03091618}.controls{margin:18px 0;align-items:end;padding:13px 18px;flex-wrap:wrap}.controls label{display:grid;gap:5px;font-weight:600;font-size:12px}.controls input{width:102px}.controls select{width:226px}.main{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:16px}.left,aside{display:flex;flex-direction:column;gap:15px;min-width:0}.scene{padding:0;overflow:hidden}.head,.playbar,.status{padding:10px 16px}.head select{font-size:12px}.head label{font-size:13px}.canvas{position:relative;background:#111b33}#game{display:block;margin:0 auto;max-width:100%;touch-action:none;cursor:crosshair}#tip{position:absolute;pointer-events:none;background:#071022ef;color:#fff;border-radius:6px;max-width:260px;font-size:12px;padding:5px 9px;display:none}#metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:13px 8px;border-block:1px solid var(--line)}#metrics div{padding-left:16px;border-right:1px solid var(--line)}#metrics div:last-child{border:0}#metrics span{display:block;font-size:12px}#metrics b{font-size:18px;font-variant-numeric:tabular-nums}.playbar input{padding:0;flex:1;accent-color:var(--mint)}input{accent-color:var(--mint)}#clock{flex:0 0 9ch;white-space:nowrap;font-variant-numeric:tabular-nums;color:white}.status{padding-top:0;font-size:13px}.status button,footer button{background:none;padding:0;border:none;color:var(--sky)}.tray span{font-size:12px}.priceBox{margin:10px 0;padding:10px 12px;border-radius:10px;background:#0c1728;font-size:13px}.priceBox div{display:flex;justify-content:space-between;gap:8px;margin:4px 0;flex-wrap:wrap}.priceBox b,.priceTag{font-variant-numeric:tabular-nums;color:#ffda89}.priceBox b{overflow-wrap:anywhere}.priceTag{font-size:11px;margin-top:3px;overflow-wrap:anywhere;max-width:100%}#palette button{min-width:0}#palette{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:10px}#palette button{padding:6px 1px;display:grid;justify-items:center;font-size:12px}canvas[data-art]{display:inline-block;image-rendering:pixelated;width:54px;height:55px;flex-shrink:0}aside button{padding:7px 10px}.phase{width:100%;margin-top:8px;text-align:left;display:flex;align-items:center;gap:12px;padding:9px}.phase b{background:#0d182a;border-radius:6px;padding:6px 10px}.phase span{font-weight:400;font-size:12px;display:block}.phase em{margin-left:auto;font-style:normal}.foot{margin-top:13px;gap:6px}.foot button{font-size:12px;flex:1;padding:7px 3px}#trigger{margin:12px 0;color:var(--dim);font-size:13px}#trigger select{flex:1}#trigger input{width:77px}#trigger .row{margin-top:6px}#inspector p{font-size:13px;margin:9px 0}#inspector .row{gap:7px}.traits{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.traits button{flex:1 0 30px;padding:7px 0}.traits .a{background:#274361;color:#a0d5ff}.traits .b{background:#473154;color:#efbefa}.attributes{margin:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}.attributes div{padding:8px;background:#10192b;border-radius:7px}.attributes b{display:block;font-size:15px}.footnote{color:var(--mint)}footer{display:flex;justify-content:space-between;padding:15px 0;font-size:12px}dialog{color:white;width:min(660px,93%);max-height:85vh;padding:22px}dialog::backdrop{background:#050917bd}#body{margin-top:15px}textarea{width:100%;height:180px;margin:10px 0;resize:vertical}table{width:100%;border-collapse:collapse}td,th{padding:9px 5px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--mint)}#notice:not(:empty){background:#27374a;padding:10px;margin-bottom:15px;border-radius:8px}.warn{color:#ffd288}.buildFields{display:grid;grid-template-columns:minmax(68px,1fr) minmax(0,2fr);gap:10px;align-items:end}.buildFields label{min-width:0;font-size:13px}.tools.buildFields input,.tools.buildFields select{width:100%;height:38px;box-sizing:border-box;color:var(--text,#edf3ff)}.tools{flex-wrap:wrap;margin:12px 0}.tools label{display:grid;gap:5px}.tools input{width:135px}#profile{font-size:13px}button:focus-visible{outline:2px solid #ffd788}@media(max-width:1060px){.main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;align-items:start}.controls select{width:190px}#profile{display:none}}@media(max-width:700px){aside{display:flex}aside section{width:100%}#palette{grid-template-columns:repeat(3,1fr)}small,#record,.tray span{display:none}h1{font-size:16px}.head,.playbar,footer{flex-wrap:wrap}.head select{width:125px}#metrics{grid-template-columns:1fr 1fr;gap:10px}.controls{padding:10px}.controls select{width:155px}.controls input{width:77px}.playbar input{min-width:96px}.row{gap:6px}#profile{display:none}#body{overflow:auto}}
 .setupBar{padding:10px 16px;background:#101c2e;border-block:1px solid #2a3b50;flex-wrap:wrap;justify-content:space-between;font-size:13px}.setupNumbers{min-width:0;overflow-wrap:anywhere}.setupNumbers strong{color:#ffda86;font-size:16px;font-variant-numeric:tabular-nums;margin-left:5px}.setupNumbers small{display:block;color:#abbed3;font-size:12px;margin-top:3px}.presetFiles{gap:7px;flex-wrap:wrap}.presetFiles button{font-size:13px;padding:8px 11px}.setupBar [hidden]{display:none}
 #inspector .traits button:disabled{opacity:1;cursor:default}#inspector .attributes b span{font-size:inherit;color:#83f2d3}
+.skillRow{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(90px,25%) 70px;gap:8px;padding:7px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.skillRow b{overflow-wrap:anywhere}.skillRow.active{background:#1b3344;color:var(--mint)}
+.skillRow select,.skillRow input{box-sizing:border-box;min-width:0;width:100%;padding:7px}
+.skillRow button{display:block;font-size:11px;padding:3px 6px;margin-top:4px}
+.skillRow [hidden],#hFirstLabel[hidden]{display:none}
+.skillHeader{color:#aebed5;font-size:12px}
 .hunter{background:#12263a;padding:9px 15px;flex-wrap:wrap;gap:8px}.hunter img{image-rendering:pixelated}#hunterStatus,#hunterReadout{color:#7de6c9}#cast:enabled{background:#68e2c5;color:#0d2135}#locate.on{color:#89ffca;border-color:#89ffca}.hunterForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.hunterForm input,.hunterForm select{width:100%;display:block;margin-top:6px;box-sizing:border-box}
 
 #metrics{grid-template-columns:1fr 1.15fr 1.45fr 1.25fr .65fr}#metrics div{min-width:0;padding:0 7px;overflow-wrap:anywhere}#metrics small{font-weight:600;background:transparent;border:0;padding:0;letter-spacing:0}@media(max-width:740px){#metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#metrics div:nth-child(3){grid-column:1/-1;grid-row:1;border:0}#metrics small{display:inline!important;margin-left:10px}}
@@ -420,7 +426,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.29.1</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.30.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -500,6 +506,24 @@ function hunterConfig(id,stats,v={}){
  let mode=level&&['manual','repeat'].includes(v.mode)?v.mode:'off';
  return {level,mode,cd,first,lane,x,y:h,radius:level?150+1.5*level:0,duration:level?4+Math.floor(level/20):0,
  times:Array.isArray(v.times)?[...new Set(v.times.filter(t=>Number.isFinite(t)&&t>=0&&t<=9999).map(t=>Math.ceil(t*2)/2))].sort((a,b)=>a-b):[]}
+}
+function skillOverride(id,v){
+ if(!v||typeof v!=='object')return;
+ const out={};
+ if(['off','manual','repeat'].includes(v.mode))out.mode=v.mode;
+ if(v.mode==='repeat')out.delay=Number.isFinite(v.delay)?Math.min(9999,Math.max(0,Math.ceil(v.delay*2)/2)):0;
+ if(Number.isInteger(v.lane)&&maps[id].lanes[v.lane]&&Number.isFinite(v.x)){
+  const [a,b]=maps[id].lanes[v.lane];out.lane=v.lane;out.x=Math.round(Math.max(a,Math.min(b,v.x)))
+ }
+ return Object.keys(out).length?out:undefined
+}
+function phaseHunter(id,base,p,start=0){
+ const v=skillOverride(id,p?.skill);
+ if(!v)return base;
+ const h={...base,mode:base.level?(v.mode??base.mode):'off'};
+ if(v.mode==='repeat')h.first=start+v.delay;
+ if(v.lane!=null){h.lane=v.lane;h.x=v.x;h.y=maps[id].lanes[v.lane][2]}
+ return h
 }
 function mobSpeed(id,type){
  return 10*[4,4,5,6,6,3,3,4][id]*(1.5-((type-1)/3)**.7)/(id===7?1.2:1)
@@ -639,7 +663,7 @@ function simulate(cfg,progress){
  groups.push({uid:total-queued--,wave:n,count:1,hp:v.hp,full:v.hp,type:v.type,boss:v.boss,mod:v.mod,skull:v.skull,
  dist:0,baseSpeed:mobSpeed(id,v.type),born:time,slow:0,root:0,clean:!v.mod,seg:0,x:0,y:0,factor:1,push:0})}}
  const cooldowns=[],hits=[],damage=[],perPhase=[],healing={hp:0};
- const hunter=hunterConfig(id,stats,cfg.hunter),casts=[];let ready=0,manual=new Set(hunter.times);
+ const baseHunter=hunterConfig(id,stats,cfg.hunter),casts=[];let hunter=baseHunter,ready=0,manual=new Set(baseHunter.times);
  const holds=[];let defenders=[],hold=null;
  const front=configure(id,phases[0].layout,stats,lag).filter(v=>v.t===6)
  .flatMap(v=>segments.filter(s=>s.y===v.y&&(v.x-s.x)*s.dir>=0).map(s=>s.start+Math.abs(v.x-s.x)));
@@ -647,7 +671,7 @@ function simulate(cfg,progress){
  let phase=-1,time=0,ts=[],events=[],frames=[],leaks=0,status='',clouds=[],kills=0,bossLeaks=0;
  let step=.1,limit=cfg.duration||10000,bossStart=null;
  function activate(){
- phase++;perPhase.push(0);let next=configure(id,phases[phase].layout,stats,lag);
+ phase++;hunter=phaseHunter(id,baseHunter,phases[phase],time);perPhase.push(0);let next=configure(id,phases[phase].layout,stats,lag);
  for(let v of next){let old=ts.find(w=>w.i===v.i&&w.t===v.t&&w.path===v.path&&w.lv===v.lv);v.log=damage.length;damage.push({phase,i:v.i,t:v.t,lv:v.lv,path:v.path,x:v.x,y:v.y,dealt:0,boss:0,kills:0});v.next=old?.next??time;v.stun=old?.stun||0;v.pets=old?.pets||[];v.fired=old?.fired??time;
  if(!cfg.fast)cooldowns[v.log]=[]
  }
@@ -714,7 +738,7 @@ function simulate(cfg,progress){
  if(time>=ready&&(hunter.mode==='repeat'?time>=hunter.first:hunter.mode==='manual'&&manual.has(time))){
  let caught=0;
  for(let g of groups)if(Math.hypot(g.x-hunter.x,g.y-hunter.y)<hunter.radius){g.root=time+hunter.duration;caught+=g.count}
- casts.push({time,caught});ready=time+hunter.cd;changed=true
+ casts.push({time,phase,caught,x:hunter.x,y:hunter.y});ready=time+hunter.cd;changed=true
  }
  if(groups.some(g=>g.root===time||g.slow===time))changed=true;
  if(!cfg.fast&&(time>=until||prev!==phase||changed)){capture(s);until=time+(time<90?.5:5);prev=phase}
@@ -831,7 +855,7 @@ function simulate(cfg,progress){
  groups=groups.filter(g=>g.count);tick+=step===.1?1:5;time=tick/10
  }
  if(!cfg.fast)krakenSteps.push(tick,used);
- return {defense,holds,cooldowns:cooldowns.map(list=>Int32Array.from(list)),petSteps:Uint32Array.from(krakenSteps),petTrail:trail.slice(0,used),hits,damage,perPhase,healed:healing.hp,lives,breaches,hunter,casts,frames,events,initial,total,status,initialBoss,bossLeaks}
+ return {defense,holds,cooldowns:cooldowns.map(list=>Int32Array.from(list)),petSteps:Uint32Array.from(krakenSteps),petTrail:trail.slice(0,used),hits,damage,perPhase,healed:healing.hp,lives,breaches,hunter:baseHunter,casts,frames,events,initial,total,status,initialBoss,bossLeaks}
 }
 function ledger(plans,stats,details=false){
  let previous=new Map(),spent=0,peak=0;
@@ -1144,9 +1168,11 @@ function remapAcorn(plan){
 }
 function save(){store(workspaceKey(id),{version:2,userPhases:true,waveMode:$('waveMode').value,hunter,phases,first:+$('first').value,last:+$('last').value})}
 let hunter,placing=false;
+function currentHunter(){return phaseHunter(id,hunter,phases[idx],run?.events[idx]?.time??0)}
 function hunterBar(){
+ const hunter=currentHunter();
  const last=run?.casts?.findLast(c=>c.time<=elapsed),wait=last?Math.max(0,last.time+hunter.cd-elapsed):0;
- $('hunterStatus').textContent=placing?'Click a platform to position the Hunter':hunter.mode==='off'?'Off · Configure skill':(hunter.mode==='manual'?'Manual':'Repeat')+' · Lv '+hunter.level+' · '+hunter.radius+' px · '+hunter.duration+'s hold'+(run?' · '+(frame?.rooted||0)+' held · '+(wait?Math.ceil(wait)+'s cooldown':'Ready'):'');
+ $('hunterStatus').textContent=placing?'Click a platform to position the Hunter':hunter.mode==='off'?'Off · Phase '+(idx+1):(hunter.mode==='manual'?'Manual':'Repeat')+' · Lv '+hunter.level+' · '+hunter.radius+' px · '+hunter.duration+'s hold'+(run?' · '+(frame?.rooted||0)+' held · '+(wait?Math.ceil(wait)+'s cooldown':'Ready'):'');
  $('locate').disabled=!!worker||hunter.mode==='off';$('locate').classList.toggle('on',placing);
  $('hunterSettings').disabled=!!worker;
  $('cast').disabled=!run||hunter.mode!=='manual'||!!wait||placing||elapsed>=run.frames.at(-1).time;
@@ -1154,13 +1180,44 @@ function hunterBar(){
 }
 $('hunterSettings').onclick=()=>{
  pause();placing=false;
- let source=stats.hunters?.[0];
- modal('Wind Walker · Stop Right There','<p>'+(source?'Character '+source.slot+' · imported base level '+source.level+'. Enter your level with bonuses.':'Enter your in-game level or reimport your save.')+'</p><div class=hunterForm><label>Cast mode<select id=hMode><option value=off>Off</option><option value=manual>Manual</option><option value=repeat>Repeat on cooldown</option></select></label><label>Effective level<input type=number min=0 max=9999 id=hLevel value='+hunter.level+'></label><label>Cooldown (s)<input type=number min=1.5 max=9999 step=.5 id=hCD value='+hunter.cd+'></label><label id=hFirstLabel>First effect (s)<input type=number min=0 step=.5 id=hFirst value='+hunter.first+'></label></div><p id=hunterReadout></p><p>Set the cast location with <b>Position Hunter</b>. Knockback still affects enemies held in range. Impact times round up to the next 0.5 s.</p><p>Manual casts update the replay. Applying settings clears them.</p><button class=primary id=hApply>Apply to layout</button>');
+ const source=stats.hunters?.[0],draft=phases.map(p=>({...skillOverride(id,p.skill)}));
+ const modes='<option value=off>Off</option><option value=manual>Manual</option><option value=repeat>Repeat</option>';
+ const rows=draft.map((v,j)=>'<div class="skillRow'+(idx===j?' active':'')+'"><div><b>'+ (j+1)+' · '+escapedText(setupName(phases,j))+'</b><button type=button id=home'+j+' '+(v.lane==null?'hidden':'')+'>Reset position</button></div><select aria-label="Phase '+(j+1)+' cast mode" id=mode'+j+'><option value="">Default</option>'+modes+'</select><input aria-label="Phase '+(j+1)+' delay in seconds" id=delay'+j+' type=number min=0 max=9999 step=.5 value="'+(v.delay??0)+'"></div>').join('');
+ modal('Wind Walker · Stop Right There',
+ '<div class=hunterForm><label>Default mode<select id=hMode>'+modes+'</select></label><label>Effective level<input type=number min=0 max=9999 id=hLevel value='+hunter.level+'></label><label>Cooldown (s)<input type=number min=1.5 max=9999 step=.5 id=hCD value='+hunter.cd+'></label><label id=hFirstLabel>First cast (s)<input type=number min=0 max=9999 step=.5 id=hFirst value='+hunter.first+'></label></div>'+
+ '<p id=hunterReadout></p><div class="skillRow skillHeader"><b>Phase</b><span>Cast mode</span><span>Delay (s)</span></div>'+rows+
+ '<p>Repeat starts after the phase delay or when the skill is ready, whichever comes later. All phases share one cooldown.</p>'+
+ '<p>Use Position Hunter on the map to move Wind Walker for the selected phase.</p>'+
+ (hunter.times.length?'<label class=option><input type=checkbox id=clearCasts> Clear recorded manual casts ('+hunter.times.length+')</label>':'')+
+ '<button class=primary id=hApply>Apply settings</button>');
  $('hMode').value=hunter.mode;
- function readHunter(){return hunterConfig(id,stats,{...hunter,mode:$('hMode').value,level:number('hLevel',0,9999),first:+$('hFirst').value,cd:+$('hCD').value,times:[]})}
- function preview(){let h=readHunter();$('hFirstLabel').hidden=$('hMode').value!=='repeat';$('hunterReadout').textContent=h.radius+' px radius · '+h.duration+'s hold · '+h.cd+'s cooldown';$('hApply').disabled=!h.level&&$('hMode').value!=='off'}
- for(let k of ['hMode','hLevel','hCD','hFirst'])$(k).oninput=preview;
- preview();$('hApply').onclick=()=>{hunter=readHunter();$('dialog').close();stop();save();render()}
+ draft.forEach((v,j)=>{
+  $('mode'+j).value=v.mode||'';
+  $('home'+j).onclick=()=>{delete v.lane;delete v.x;$('home'+j).hidden=true}
+ });
+ function readHunter(){return hunterConfig(id,stats,{...hunter,mode:$('hMode').value,level:number('hLevel',0,9999),first:+$('hFirst').value,cd:+$('hCD').value,times:$('clearCasts')?.checked?[]:hunter.times})}
+ function preview(){
+  const h=readHunter();
+  $('hFirstLabel').hidden=$('hMode').value!=='repeat';
+  let enabled=$('hMode').value!=='off';
+  draft.forEach((v,j)=>{
+   const mode=$('mode'+j).value;
+   $('delay'+j).hidden=mode!=='repeat';
+   if(mode==='repeat'||mode==='manual')enabled=true
+  });
+  $('hunterReadout').textContent=!h.level&&enabled?'Enter your skill level to enable casting.':h.radius+' px radius · '+h.duration+'s hold'+(source?' · Base level '+source.level:'');
+  $('hApply').disabled=!h.level&&enabled
+ }
+ for(let k of ['hMode','hLevel','hCD','hFirst',...draft.map((_,i)=>'mode'+i)])$(k).oninput=preview;
+ preview();$('dialog').scrollTop=0;
+ $('hApply').onclick=()=>{
+  const next=readHunter();
+  $('dialog').close();
+  mutate(()=>{
+   hunter=next;
+   phases.forEach((p,j)=>p.skill=skillOverride(id,{...draft[j],mode:$('mode'+j).value,delay:+$('delay'+j).value}))
+  })
+ }
 };
 $('locate').onclick=()=>{if(run)stop();placing=!placing;selected=tool=-1;render()};
 $('cast').onclick=()=>{
@@ -1173,7 +1230,11 @@ function placeHunter(e){
  let [x,y]=cursor(e);
  let lane=maps[id].lanes.map(([a,b,h],i)=>({i,d:Math.hypot(x-clamp(x,a,b),y+18-h)})).sort((a,b)=>a.d-b.d)[0];
  if(lane.d>65){notice('Choose a spot on a platform.');return}
- hunter=hunterConfig(id,stats,{...hunter,x,lane:lane.i});placing=false;save();render()
+ placing=false;
+ mutate(()=>{
+  if(phases.length===1&&!phases[idx].skill)hunter=hunterConfig(id,stats,{...hunter,x,lane:lane.i});
+  else phases[idx].skill=skillOverride(id,{...phases[idx].skill,x,lane:lane.i})
+ })
 }
 function loadMap(n){
  stop();mapZoom=1;pan=null;editorFit=true;background=null;id=n;pts=slots(id);store('map',id);$('map').value=id;
@@ -1205,7 +1266,7 @@ function loadMap(n){
 function snapshotPlan(){return {phases:clone(phases),idx,waveMode:$('waveMode').value,hunter:clone(hunter),first:$('first').value,last:$('last').value}}
 function checkpoint(){redoStack=[];historyStack.push(snapshotPlan());if(historyStack.length>40)historyStack.shift()}
 function mutate(fn){if(run||worker)stop();checkpoint();fn();save();render()}
-function switchPhase(n){stop();idx=n;selected=tool=-1;render()}
+function switchPhase(n){stop();placing=false;idx=n;selected=tool=-1;render()}
 const descriptions=p=>(p.waitClean?'Colors cleared + ':'')+({start:'At the start',clean:'All spawned · Colors cleared',boss60:'Bosses only · Each < 60%',bossT:'Bosses < 60% · ≤ '+p.value+'T',enemy:'Each enemy HP < '+p.value+'%',boss:'Bosses only · each '+(p.value===60?'< ':'≤ ')+p.value+'%',finalCount:'Last wave called · Enemies ≤ '+p.value,count:'Enemies left ≤ '+p.value,time:'After '+time(p.value),hp:'Total HP ≤ '+p.value+'%'})[p.kind];
 function searchGoblins(cfg){
  const {stats,budget,limit,relocate}=cfg,grid=slots(0),seen=new Set();
@@ -1644,7 +1705,7 @@ function phaseUI(){
  $('importPreset').disabled=!!worker;
  $('exportPreset').disabled=!phases.some(p=>p.layout.some(Boolean));
  let live=!!(run||worker),p=phases[idx];
- $('phases').innerHTML=phases.map((v,j)=>'<div class=phaseCard><div class=phaseLine><button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+phaseTitle(v,j)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div></button><button type=button class=noteToggle aria-controls="phaseNote'+j+'"><span aria-hidden=true><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg></span></button></div><div class=phaseNote id="phaseNote'+j+'" hidden><label>Phase note<textarea rows=3 maxlength=2000 placeholder="Add a reminder for this phase…"></textarea></label><div class=noteHint>Saved automatically</div></div></div>').join('');
+ $('phases').innerHTML=phases.map((v,j)=>'<div class=phaseCard><div class=phaseLine><button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+phaseTitle(v,j)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(v.skill?.mode?' · Root '+({off:'off',manual:'manual',repeat:'repeat'}[v.skill.mode]||'default'):'')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div></button><button type=button class=noteToggle aria-controls="phaseNote'+j+'"><span aria-hidden=true><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg></span></button></div><div class=phaseNote id="phaseNote'+j+'" hidden><label>Phase note<textarea rows=3 maxlength=2000 placeholder="Add a reminder for this phase…"></textarea></label><div class=noteHint>Saved automatically</div></div></div>').join('');
  bindPhaseNotes();
  Array.from($('phases').querySelectorAll('.phase')).forEach((b,j)=>b.onclick=()=>{if(run&&run.events[j]){pause();seek(run.events[j].time)}else switchPhase(j)});
  phaseControls(live);$('add').disabled=live||phases.length>=12;$('undo').disabled=live||!historyStack.length;$('redo').disabled=live||!redoStack.length;$('del').disabled=live||!idx;$('clear').disabled=live;
@@ -1657,7 +1718,7 @@ function phaseUI(){
  $('threshold').onchange=()=>mutate(()=>p.value=number('threshold',1,['hp','boss','enemy'].includes(p.kind)?100:10000))
  }
 }
-$('add').onclick=()=>mutate(()=>{phases.splice(idx+1,0,phase('enemy',60,clone(phases[idx].layout)));idx++;selected=tool=-1});
+$('add').onclick=()=>mutate(()=>{phases.splice(idx+1,0,{...phase('enemy',60,clone(phases[idx].layout)),skill:clone(phases[idx].skill)});idx++;selected=tool=-1});
 $('undo').onclick=()=>travel(historyStack,redoStack);
 $('redo').onclick=()=>travel(redoStack,historyStack);
 $('clear').textContent='Clear';$('clear').onclick=()=>mutate(()=>{phases[idx].layout.fill(null);selected=-1});
@@ -2542,7 +2603,7 @@ function optimizeSetup(cfg){
  const probes=new Map();
  function probe(rows){
   if(!needK||!defenders(rows[0].layout))return 0;
-  const key=JSON.stringify(rows[0].layout);
+  const key=JSON.stringify([rows[0].layout,rows[0].skill]);
   if(!probes.has(key)){
    const test=simulate({...cfg,phases:[rows[0]],fast:true,autoWave:false,calls:{},duration:90});
    probes.set(key,test.frames.at(-1).leaks)
@@ -2554,7 +2615,7 @@ function optimizeSetup(cfg){
  const seedRows=opening?[{...phases[0],layout:opening},...phases.slice(1)]:phases;
  // Build combat stages in order. The opening and surviving towers retain their
  // positions, levels and trait paths unless the specific trial changes them.
- const guided=cfg.grow&&!tome,hasBoss=Array.from({length:cfg.last-cfg.first+1},(_,i)=>wave(id,cfg.first+i)).some(w=>w.boss);
+ const guided=cfg.grow&&!tome&&!phases.some(p=>p.skill),hasBoss=Array.from({length:cfg.last-cfg.first+1},(_,i)=>wave(id,cfg.first+i)).some(w=>w.boss);
  const primary=v=>v&&[0,1,2,4,7].includes(v.t);
  // Build every trial from one opening. A released Kraken slot is assigned
  // once, so later trials cannot move a tower or re-roll its traits mid-run.
@@ -3028,7 +3089,7 @@ function optimizeSetup(cfg){
    return types.length!==new Set(types).size
   }))return;
   if(!initial&&rows.some(p=>p.layout.some((v,i)=>v&&(!grid[i]||!stats.levels[v.t]||!legal(id,grid,p.layout,i,v.x??grid[i].x)))))return;
-  const key=JSON.stringify(rows.map(p=>[p.kind,p.value,p._added,p.waitClean,p.layout.map(v=>v&&[v.t,v.lv,v.path,v.x])]));
+  const key=JSON.stringify(rows.map(p=>[p.kind,p.value,p._added,p.waitClean,p.skill,p.layout.map(v=>v&&[v.t,v.lv,v.path,v.x])]));
   if(seen.has(key)){const prior=seen.get(key);if(plan&&prior&&!prior.plan&&prior.peak<=budget){const hit={...prior,rows,plan};if(better(hit,best))best=hit;return hit}return prior}
   seen.set(key,null);
   const bills=ledger(rows,stats);
@@ -3190,7 +3251,7 @@ function optimizeSetup(cfg){
    const krakens=ids(6),poison=ids(7),ice=ids(3),storms=ids(4);
    const at=(kind,value,layout)=>{
     if(!layout||JSON.stringify(layout)===JSON.stringify(p.layout)||next&&JSON.stringify(layout)===JSON.stringify(next.layout))return;
-    const row={kind,value,layout,_added:true,goblinTome:p.goblinTome};
+    const row={kind,value,layout,skill:p.skill,_added:true,goblinTome:p.goblinTome};
     list.push([...seed.rows.slice(0,j+1),row,...seed.rows.slice(j+1)])
    };
    function swap(indices,t,path){
@@ -3689,8 +3750,9 @@ function draw(){
  if(scale>.48)label(t.lv,x+16,y-2,'#fff',10)
  });
  if(boxDrag){const [x,y,a,b]=boxDrag;g.fillStyle='#64e3c429';g.fillRect(x,y,a-x,b-y);g.strokeStyle='#64e3c4';g.lineWidth=2/scale;g.strokeRect(x,y,a-x,b-y)}
- if(hunter.mode!=='off'){
- let {x,y,radius}=hunter;
+ const walker=currentHunter();
+ if(walker.mode!=='off'){
+ let {x,y,radius}=walker;
  if(placing||options.root||(!run&&$('ranges').value!=='off')){
  g.beginPath();g.arc(x,y-24,radius,0,7);g.strokeStyle=options.root?'#c59afb':'#ffce6e';g.fillStyle=options.root?'#b579ff15':'#ffce6e0c';g.fill();g.stroke()
  }
@@ -3943,7 +4005,7 @@ function damageReport(){
 $('events').onclick=()=>{
  pause();let f=run.frames.at(-1);
  modal(run.status+' · '+time(f.time),runSummary()+'<p>'+f.kills+' defeated · '+f.leaks+' leaks · '+fmt(f.hp)+' HP left</p>'+
- (run.hunter.mode==='off'?'':'<p>Stop Right There · '+run.casts.length+' casts · '+run.casts.filter(c=>!c.caught).length+' missed</p>')+
+ (!run.casts.length&&run.hunter.mode==='off'?'':'<p>Stop Right There · '+run.casts.length+' casts · '+run.casts.filter(c=>!c.caught).length+' missed</p>')+
  '<div style="overflow:auto">'+grid(['Phase','Trigger','Activated','HP at start','Damage'],phases.map((p,i)=>{let a=run.events[i];return [(i+1)+' · '+escapedText(setupName(phases,i)),descriptions(p),a?time(a.time):'Unreached',a?fmt(a.hp):'—',a?fmt(run.perPhase[i]):'—']}))+'</div>'+
  switchReport()+damageReport()+towerBreakdown()+'<p>Full simulated run. Phase totals count damage when it lands. Times and damage are estimates.</p>')
 };
@@ -4013,7 +4075,7 @@ function presetData(){
  const {level,mode,cd,first,lane,x,times}=hunter;
  return {version:2,id,waveMode:$('waveMode').value,scene:id===2?69:undefined,first:+$('first').value,last:+$('last').value,
  hunter:{level,mode,cd,first,lane,x,times},
- phases:phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName})=>({kind,value,stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
+ phases:phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName,skill})=>({kind,value,skill:skillOverride(id,skill),stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
 }
 function exportPreset(){
  const data=presetData();
@@ -4033,7 +4095,7 @@ function readPreset(text){
  if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy','finalCount','clean','boss60','bossT'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
  let coords=slots(v.id);if(v.phases.some(p=>p.layout.some((t,i)=>t&&!legal(v.id,coords,p.layout,i,t.x??coords[i].x))))throw Error();
 
- v.phases=v.phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName})=>({kind,value,stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
+ v.phases=v.phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName,skill})=>({kind,value,skill:skillOverride(v.id,skill),stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
  v.hunter=hunterConfig(v.id,stats,v.hunter);
  return v
 }
@@ -4063,7 +4125,7 @@ $('assume').onclick=()=>modal('Model & limits','<p>Maps, routes, base HP, traits
  '<h3>Phases and budget</h3><p>Phases switch instantly, in order. HP and triggers include queued enemies. Boss checks use the healthiest boss once other waves are gone. Only searches enforce the budget.</p>'+
  '<h3>Placement</h3><p>Tower centers need 30 px from edges, 80 px from entry and exit, 60 px from portals and 61 px between towers on a platform. Snapping uses 62 px.</p>'+
  '<h3>Combat</h3><p>Movement, Kraken pushes, stuns, attack timing and area damage are approximate. Combat uses 0.1 s steps. Crits use averages. Fast playback skips some effects.</p>'+
- '<p>Split, shield and forward movement effects are omitted. Only Stop Right There is modeled, from a fixed Hunter position.</p>'+
+ '<p>Split, shield and forward movement effects are omitted. Stop Right There uses the selected position in each phase. Movement between phases is instant.</p>'+
  '<p>Overlapping enemies keep separate HP. The bar shows the top enemy. Open <b>Individual enemies</b> or Shift-click an enemy over a tower to inspect it.</p>'+
  '<h3>Totem HP</h3><p>Reimport older saves for Gaming bonuses. Missing Gaming data defaults to 10 HP. Adjust it in <b>Tools</b>.</p>');
 let pin=-1,rosterIds=[],cols=1;
@@ -4299,7 +4361,7 @@ $('labHelp').onclick=()=>{
  ["Presets and layout phases","Load a guide from <b>Tower presets</b> or a saved plan from <b>My layouts</b>.","<b>+ Phase</b> copies the layout. Edit the copy and set its trigger. Enemy counts include queued spawns.","Open the arrow beside a phase to read its note. After a run, select <b>Edit towers</b> to make changes."],
  ["Optimize Setup","Choose a goal and trial limit. For upgrades only, select just <b>Optimize tower levels and traits</b>.","<b>Opening</b> checks for a Voidinator before the Kraken line and tests a rushed opening.","<b>Automatic phases</b> keep damage towers and Party Starter traits fixed. The search compares speed across the run and tests fewer Krakens during long holds.","Keep one Stormcaller for crit. When only bosses remain and each is below 60% HP, replace Poisonic Elders with all-A Stormcallers."],
  ["Goblin Tome optimizer","Use at most one of each tower type. Start in-game at wave 1 without a checkpoint. Only selected waves are tested. Allow phase changes to try moves, upgrades and a Stormcaller switch at 60% boss HP. Sales refund 60%."],
- ["Map overlays and Wind Walker","<b>Cooldown clocks</b> · Blue charging · Green ready or passive · Red stunned · Purple Kraken summon cap","<b>Position Hunter</b> moves Wind Walker. <b>Stop Right There</b> holds nearby enemies."],
+ ["Map overlays and Wind Walker","<b>Cooldown clocks</b> · Blue charging · Green ready or passive · Red stunned · Purple Kraken summon cap","<b>Stop Right There</b> sets casting per phase. <b>Position Hunter</b> moves Wind Walker for the selected phase. Cooldowns carry over."],
  ["Replay, damage and leaks","Drag the timeline to seek. <b>Auto-pause</b> stops at selected events.","<b>Next wave</b> starts another wave on the next second tick. Existing enemies stay. Rush points are separate from your budget.","<b>DPS</b> covers the last 10 seconds. <b>Boss HP · highest</b> tracks the healthiest boss. Gold bars mark bosses below 60%.","Each leak costs 1 HP. The enemy restarts with its remaining HP. Click a tower or enemy to inspect it."],
  ['Editor shortcuts',shortcutGuide()]
  ];
