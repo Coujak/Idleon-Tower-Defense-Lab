@@ -196,6 +196,14 @@ body:has(#mapViewer[open]){overflow:hidden}
 </style><style>
 .phaseCard{margin-top:8px;min-width:0}
 .phaseLine{display:flex;align-items:stretch}
+.phaseLine .phaseEye{width:34px;display:grid;place-items:center;flex:none;border-radius:8px 0 0 8px;border-right:0;padding:0;color:var(--mint)}
+.phaseLine .phaseEye+.phase{border-top-left-radius:0;border-bottom-left-radius:0}
+.phaseEye[aria-pressed=false]{color:#a3afc1}
+.phaseLine .phaseEye:hover:enabled{background:#254256}
+.phaseLine .phaseEye:disabled{opacity:.55}
+.phaseLine .phaseEye[aria-pressed=false]+.phase{color:#9baabe;background:#111b29}
+.phaseLine .phaseEye[aria-pressed=false]+.phase.on{border-color:#77afaa}
+.phaseLine .phaseEye[aria-pressed=false]+.phase span{color:#96a7ba}
 .phaseLine .phase{flex:1;min-width:0;margin:0;border-radius:8px 0 0 8px}
 .phaseLine .noteToggle{width:40px;flex:none;position:relative;display:grid;place-items:center;border-radius:0 8px 8px 0;border-left:0;padding:0}
 .phaseLine .noteToggle span{font:24px/1 system-ui;display:block;transition:transform .14s}
@@ -426,7 +434,7 @@ html,body #dialog,body #dialog *,body aside,body aside *{scrollbar-color:#536f8b
 
 @container (max-width:480px){.trayTitle .fill{display:block!important;flex:0 0 100%;height:0;margin-top:-6px}.trayTitle #multi{margin-right:auto}}
 </style></head>
-<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.30.2</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
+<body><header><div class="wrap row"><button type="button" id="cjLabs" aria-label="Switch labs" title="Switch labs" aria-haspopup="dialog" aria-controls="cjDrawer" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h16M2 10h12M2 16h16"/></svg><span>Labs</span></button><div class=logo>♜</div><h1>Tower Defense Lab</h1><small>v1.31.0</small><div class=fill></div><span id=profile></span><button id=importBtn>Import account</button><button id=more>Tools</button><button id=labHelp aria-haspopup=dialog><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.6 7.5a2.5 2.5 0 1 1 4.1 2c-1 .7-1.7 1-1.7 2M10 14v.2"/></svg>Help</button></div></header>
 <main class=wrap>
 <section class="controls row"><label>Defense<select id=map></select></label><label title="Sets Automatic through the next boss. Edit Through for a custom range.">From wave<input type=number min=1 max=300 id=first value=221></label><label>Through<input type=number min=1 max=300 id=last value=230></label><label>Call waves<select id=waveMode style="width:144px"><option value=fast>Earliest possible</option><option value=auto>Automatic</option></select></label><button id=waveInfo>Wave details</button><div class=fill></div><button class=primary id=run>▶ &nbsp;Simulate</button></section>
 <div id=notice role=status></div>
@@ -640,6 +648,8 @@ function startingCost(bills,replay){
 function simulate(cfg,progress){
  const lives=maxLives(cfg.stats),breaches=[];
  let {id,first,last,phases,stats,lag}=cfg,{segments,len}=routes[id];
+ const nextEnabled=i=>{do{i++}while(phases[i]?.disabled);return i};
+ let pendingPhase=0;
  const defense={colored:0,killedColored:0,stripped:0,missed:0,leaks:0};
  const queues=[];let cursor=0,queued=0,call=0,tick=0,rush=0,killIncome=0,natural=0;
  let groups=[],initial=0,initialBoss=0,total=0;
@@ -674,7 +684,7 @@ function simulate(cfg,progress){
  let phase=-1,time=0,ts=[],events=[],frames=[],leaks=0,status='',clouds=[],kills=0,bossLeaks=0;
  let step=.1,limit=cfg.duration||10000,bossStart=null;
  function activate(){
- phase++;hunter=phaseHunter(id,baseHunter,phases[phase],time);perPhase.push(0);let next=configure(id,phases[phase].layout,stats,lag);
+ phase=pendingPhase;pendingPhase=nextEnabled(phase);hunter=phaseHunter(id,baseHunter,phases[phase],time);perPhase[phase]=0;let next=configure(id,phases[phase].layout,stats,lag);
  // A layout slot is an editor index. A retained Kraken can occupy a
  // different slot after a phase edit. Allow one pixel of placement rounding.
  const carried=new Set();
@@ -686,7 +696,7 @@ function simulate(cfg,progress){
  v.log=damage.length;damage.push({phase,i:v.i,t:v.t,lv:v.lv,path:v.path,x:v.x,y:v.y,dealt:0,boss:0,kills:0});v.next=old?.next??time;v.stun=old?.stun||0;v.pets=old?.pets||[];v.fired=old?.fired??time;
  if(!cfg.fast)cooldowns[v.log]=[]
  }
- ts=next;events.push({time,phase,hp:tally().hp,earned:killIncome+rush});
+ ts=next;events[phase]={time,phase,hp:tally().hp,earned:killIncome+rush};
  if(cfg.measureHold){
   defenders=ts.some(u=>u.t===6)?ts.filter(u=>u.t===4||u.t===7):[];
   hold=defenders.length?{phase,samples:0,range:0,active:0,shots:0,started:false}:null;
@@ -774,7 +784,7 @@ function simulate(cfg,progress){
  step=.1;
  groups.sort((a,b)=>b.dist-a.dist||a.uid-b.uid);groups.forEach(locate);
  let s=tally();
- while(leaks<lives&&phase+1<phases.length&&s.count&&trigger(phases[phase+1],s))activate();
+ while(leaks<lives&&pendingPhase<phases.length&&s.count&&trigger(phases[pendingPhase],s))activate();
  if(!s.count||time>=limit||leaks>=lives){status=leaks>=lives?'Lives lost':!s.count?'Cleared':bossStart!=null?'Boss timer expired':'Time limit';capture(s);break}
  if(cfg.observe)cfg.observe(phase,time,s,queued,groups);
  if(time>=ready&&(hunter.mode==='repeat'?time>=hunter.first:hunter.mode==='manual'&&manual.has(time))){
@@ -939,7 +949,8 @@ function simulate(cfg,progress){
 }
 function ledger(plans,stats,details=false){
  let previous=new Map(),spent=0,peak=0;
- return plans.map(({layout})=>{
+ return plans.map(({layout,disabled},index)=>{
+ if(index&&disabled)return {spent,peak,cost:0,refund:0,buy:[],towers:details?new Map():undefined};
  let kept=new Map(),buy=[],refund=0,cost=0;
  for(let [i,old] of previous){
  let v=layout[i];
@@ -988,7 +999,7 @@ function dpsAt(r,i,t){
  let start=r.events[i].time,end=Math.floor(t*2)/2;
  let now=dpsWindow(r,Math.max(start,end-10),end);
  let split=i?start:end-10;
- let prior=i?r.events[i-1].time:0;
+ let prior=i?r.events.slice(0,i).filter(Boolean).at(-1).time:0;
  let before=split-prior>=10?dpsWindow(r,split-10,split):null;
  let delta=before>0&&end-start>=10?(now-before)/before:null;
  return {now,before,delta,low:delta!==null&&delta<=-.30}
@@ -1332,6 +1343,7 @@ function loadMap(n){
   if(omitted)notice(totemNotice(omitted))
  }
  phases=plan?.phases??[phase()];
+ delete phases[0].disabled;
  if(id===5&&plan&&!plan.userPhases){
  let base=example(),alt=clone(base);
  for(let p of alt.slice(1))p.layout=p.layout.map(v=>v?.t===5&&v.path==='AAAAAAA'?byKey('B'):v);
@@ -1601,7 +1613,7 @@ function tomeStatus(){
  $('goblinSearch').disabled=!!(worker||run);
  const p=$('goblinStatus');p.hidden=!tomeActive();
  if(p.hidden)return;
- const bad=phases.findIndex(p=>{const ids=p.layout.filter(Boolean).map(t=>t.t);return new Set(ids).size!==ids.length});
+ const bad=phases.findIndex(p=>{if(p.disabled)return false;const ids=p.layout.filter(Boolean).map(t=>t.t);return new Set(ids).size!==ids.length});
  p.classList.toggle('warn',bad!==-1);
  p.textContent=bad<0?'Tome · No duplicates. Sell before rebuilding.':'Duplicate tower in phase '+(bad+1)+' · Invalid for Tome'
 }
@@ -1705,7 +1717,7 @@ function displayFunds(credit=0){
  $('editBudget').setAttribute('aria-label',source+' budget, '+points(cap)+' points. Edit starting points');
  $('budgetValue').textContent=points(cap)+' pts';
  $('spentLabel').textContent=live?'Spent after refunds':'Peak before earnings';
- $('spentLabel').parentElement.title=live?'Towers bought through this phase, minus refunds':'Peak cost of all phases before future earnings';
+ $('spentLabel').parentElement.title=live?'Towers bought through this phase, minus refunds':'Peak cost of enabled phases before future earnings';
  $('spentValue').textContent=points(peak)+' pts';
  $('phaseCost').hidden=phases.length===1;
  $('balanceLabel').textContent=state==='over'?'Over budget':state==='low'?'Remaining points · Low':'Remaining points';
@@ -1771,6 +1783,11 @@ function bindPhaseNotes(){
   refresh()
  })
 }
+function phaseEye(p,j,live){
+ const label=!j?'Opening phase is always enabled':(p.disabled?'Enable':'Disable')+' phase '+(j+1);
+ return '<button type="button" class="phaseEye" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(!p.disabled)+'" '+(live||!j?'disabled':'')+'><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+ (p.disabled?'<path d="M3 3l18 18M9 5.5A10 10 0 0 1 12 5c6 0 10 7 10 7s-1 2-3 4M6 6.8C3.5 8.8 2 12 2 12s4 7 10 7c1.9 0 3.6-.6 5-1.5M10 10a3 3 0 0 0 4 4"/>':'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>')+'</svg></button>'
+}
 function phaseUI(){
  tomeStatus();
  displayFunds();
@@ -1785,9 +1802,16 @@ function phaseUI(){
  $('importPreset').disabled=!!worker;
  $('exportPreset').disabled=!phases.some(p=>p.layout.some(Boolean));
  let live=!!(run||worker),p=phases[idx];
- $('phases').innerHTML=phases.map((v,j)=>'<div class=phaseCard><div class=phaseLine><button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+phaseTitle(v,j)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(v.skill?.mode?' · Root '+({off:'off',manual:'manual',repeat:'repeat'}[v.skill.mode]||'default'):'')+(run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div></button><button type=button class=noteToggle aria-controls="phaseNote'+j+'"><span aria-hidden=true><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg></span></button></div><div class=phaseNote id="phaseNote'+j+'" hidden><label>Phase note<textarea rows=3 maxlength=2000 placeholder="Add a reminder for this phase…"></textarea></label><div class=noteHint>Saved automatically</div></div></div>').join('');
+ $('phases').innerHTML=phases.map((v,j)=>'<div class=phaseCard><div class=phaseLine>'+phaseEye(v,j,live)+'<button class="phase '+(idx===j?'on':'')+'"><b>'+(j+1)+'</b><div>'+phaseTitle(v,j)+'<span>'+v.layout.filter(Boolean).length+(v.layout.filter(Boolean).length===1?' tower':' towers')+(v.skill?.mode?' · Root '+({off:'off',manual:'manual',repeat:'repeat'}[v.skill.mode]||'default'):'')+(v.disabled?' · Disabled':run?' · '+(run.events[j]?time(run.events[j].time):'Unreached'):'')+'</span></div></button><button type=button class=noteToggle aria-controls="phaseNote'+j+'"><span aria-hidden=true><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 6 6-6 6"/></svg></span></button></div><div class=phaseNote id="phaseNote'+j+'" hidden><label>Phase note<textarea rows=3 maxlength=2000 placeholder="Add a reminder for this phase…"></textarea></label><div class=noteHint>Saved automatically</div></div></div>').join('');
  bindPhaseNotes();
- Array.from($('phases').querySelectorAll('.phase')).forEach((b,j)=>b.onclick=()=>{if(run&&run.events[j]){pause();seek(run.events[j].time)}else switchPhase(j)});
+ $('phases').querySelectorAll('.phaseEye').forEach((eye,j)=>{
+  eye.onclick=()=>{
+   if(!j||worker||run)return;
+   mutate(()=>{if(phases[j].disabled)delete phases[j].disabled;else phases[j].disabled=true});
+   $('phases').querySelectorAll('.phaseEye')[j].focus({preventScroll:true})
+  }
+ });
+ Array.from($('phases').querySelectorAll('.phase')).forEach((b,j)=>b.onclick=()=>{if(live&&phases[j].disabled)return;if(run&&run.events[j]){pause();seek(run.events[j].time)}else switchPhase(j)});
  phaseControls(live);$('add').disabled=live||phases.length>=12;$('undo').disabled=live||!historyStack.length;$('redo').disabled=live||!redoStack.length;$('del').disabled=live||!idx;$('clear').disabled=live;
  $('trigger').innerHTML=run?'<span id=nextSwitch></span>':live?'Calculating switches…':idx===0?'+ Phase copies this layout.':'Switch when<div class=row><select aria-label="Trigger condition" id=kind><option value=clean>All spawned · colors cleared</option><option value=boss60>Bosses only · each &lt; 60%</option><option value=bossT>Bosses &lt; 60% · total HP (T) ≤</option><option value=enemy>Each enemy HP % &lt;</option><option value=count>Enemies left ≤</option><option value=finalCount>After last call · enemies ≤</option><option value=boss>Each boss HP % ≤</option><option value=hp>Total HP % ≤</option><option value=time>Elapsed seconds ≥</option></select><input id=threshold type=number aria-label="Threshold"></div>'+(p.kind==='enemy'?'All enemies, including bosses, must be below this percentage.':p.kind==='boss'?'After all non-boss enemies are gone.':'')+(p.waitClean?'<label class=option><input id=keepEntrance type=checkbox checked> Also wait for all spawns and color removal</label>':'');
  if(idx&&!live){
@@ -1826,7 +1850,7 @@ $('preset').onclick=()=>{
  $('body').scrollTop=0
 };
 $('optimize').onclick=()=>{if(!$('optimize').disabled)openSearch()};
-function hasLockedTower(){return phases.some(p=>p.layout.some(u=>u&&!stats.levels[u.t]))}
+function hasLockedTower(){return phases.some(p=>!p.disabled&&p.layout.some(u=>u&&!stats.levels[u.t]))}
 // W1 reference layouts. Stable slot indices preserve purchases across swaps.
 // Pancake's October 2025 guides. Match by trigger so optional phases can be skipped.
 function addGuideNotes(map,rows,end){
@@ -2249,7 +2273,7 @@ function syncGroup(){
 }
 
 function setupInstructions(rows,j){
- const p=rows[j],v=p.value,old=rows[j-1]?.layout||[];
+ const p=rows[j],v=p.value,old=rows.slice(0,j).reverse().find(q=>!q.disabled)?.layout||[];
  const when={
   start:'Build this setup before calling the first wave.',
   clean:'Wait until all enemies have spawned and lost their colors.',
@@ -3409,6 +3433,7 @@ function optimizeSetup(cfg){
 
 
 function openSearch(){
+ const enabled=phases.filter(p=>!p.disabled),selection=Math.max(0,enabled.indexOf(phases[idx]));
  if(hasLockedTower())return notice('Raise locked tower levels in Tools or remove those towers first.');
  const action='Optimize Setup';
  if(worker||run)return notice('Return to editing before optimizing your setup.');
@@ -3417,7 +3442,7 @@ function openSearch(){
  if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>300||last<first||last-first>9)return notice('Choose 1–10 waves between 1 and 300.');
  let {cp,total,saved}=budgetFor(id,first,tomeStats()),same=saved&&cp.wave===first-1;
  let old=safe(budgetKey(),null);
- const current=ledger(phases,stats);
+ const current=ledger(enabled,stats);
  modal(action,'<div id=setupOptions><div class=setupContext>'+titles[id]+' · Waves '+first+'–'+last+'</div>'+
  '<div class="row tools" id=phaseSearchFields><label>Goal<select id=phaseGoal><option value=safe>Fewest leaks</option><option value=fast>Fastest clear</option><option value=cost>Fewest starting points</option><option value=balance selected>Balanced</option></select></label>'+
  '<label>Search size<select id=phaseLimit><option value=16>Quick · 16 trials</option><option value=64 selected>Standard · 64 trials</option><option value=200>Thorough · 200 trials</option><option value=0>Custom</option></select></label><label id=phaseTrialField hidden>Trials (1–1,000)<input type=number id=customLimit min=1 max=1000 value=100></label></div>'+
@@ -3432,7 +3457,7 @@ function openSearch(){
  '<label class=option><input type=checkbox id=tryUpgrades checked> Optimize tower levels and traits</label>'+
  '<label class=option><input type=checkbox id=trySwaps checked> Compare support towers</label>'+
  '<label class=option><input type=checkbox id=tryGrow '+(tomeActive()?'disabled':'checked')+'> Build phases from the opening</label>'+
- '<label class=option><input type=checkbox id=tryTiming '+(phases.length>1?'checked':'disabled')+'> Adjust existing phase triggers</label>'+
+ '<label class=option><input type=checkbox id=tryTiming '+(enabled.length>1?'checked':'disabled')+'> Adjust existing phase triggers</label>'+
  '<p id=stageHelp>Keep damage towers and Party Starter traits fixed until the boss switch. Applying replaces later phases and notes.</p>'+
  '<details><summary>How scoring works</summary><p id=goalHint></p></details>'+
  '<details><summary>Tower mechanics and traits</summary>'+names.map((n,t)=>'<p><b>'+n+' · '+(stats.levels[t]?'Construction '+stats.levels[t]:'Locked')+'</b><br>'+mechanics[t]+'<br>A · '+traits[t][0]+'<br>B · '+traits[t][1]+'</p>').join('')+'<p>Menagerie first trait doubling is '+(stats.lumi?'on':'off')+'. Chance effects use averages. See Model & limits.</p></details>'+
@@ -3442,7 +3467,7 @@ function openSearch(){
  const go=$('beginPhase'),out=$('phaseResults'),msg=$('phaseMsg');
  function reset(){cancelSearch();out.replaceChildren();msg.textContent='';go.textContent='Optimize';
   $('stageHelp').hidden=!$('tryGrow').checked;
-  $('tryTiming').disabled=$('tryGrow').checked||phases.length<2;
+  $('tryTiming').disabled=$('tryGrow').checked||enabled.length<2;
   $('phaseTrialField').hidden=+$('phaseLimit').value!==0;
   $('goalHint').textContent='Clearing comes first. '+({safe:'Fewest leaks, then fastest clear.',fast:'Faster clears win, even with leaks.',cost:'Lower peak spending wins, then fewer leaks.',balance:'Add 60 s per leak, up to 60 s for cost and up to 3% for lost damage uptime or range. Automatic phases add 25% of the time to reach bosses only.'})[$('phaseGoal').value]
  }
@@ -3491,10 +3516,10 @@ function openSearch(){
     if(!stats.levels[6]||!stats.levels[8])out.insertAdjacentHTML('beforeend','<p class=warn>Locked towers were skipped. Unlock '+[6,8].filter(t=>!stats.levels[t]).map(t=>names[t]).join(' and ')+' for full opening protection.</p>')
    }
    if(!best)return;
-   let original=0,nextIndex=d.guided?0:idx;
+   let original=0,nextIndex=d.guided?0:selection;
    best.rows.forEach((p,j)=>{
     if(!d.guided&&!p._added){
-     if(original===idx)nextIndex=j;
+     if(original===selection)nextIndex=j;
      original++
     }
     p.setupGuide=true;
@@ -3503,14 +3528,19 @@ function openSearch(){
    if(d.guided){
     if(base.status==='Cleared'&&(best.status!=='Cleared'||best.time>base.time||best.leaks>base.leaks))out.insertAdjacentHTML('beforeend','<p class=warn>Review the trade-off. The current plan clears faster or with fewer leaks.</p>')
    }
-   const addedCount=best.rows.length-phases.length;
+   const addedCount=best.rows.length-enabled.length;
    if(d.guided)msg.textContent+=' · '+best.rows.length+' stages proposed';else if(addedCount)msg.textContent+=' · '+addedCount+' new phase'+(addedCount>1?'s':'')+' proposed';
    if(base.peak>budget)msg.textContent+=' · Current plan exceeds budget. Compare results before applying.';
    out.insertAdjacentHTML('beforeend','<p>'+(d.guided?'Applying replaces later phases and notes. Undo restores them.':'Your notes stay separate from instructions.')+'</p><button class=primary id=applyPhases>Apply plan</button> <button id=discardPhases>Discard</button>');
    $('discardPhases').onclick=()=>$('dialog').close();
-   $('applyPhases').onclick=()=>{$('dialog').close();mutate(()=>{clearGroup();tool=selected=-1;idx=nextIndex;phases=best.rows});notice('Plan applied. Undo restores the previous phases.')}
+   $('applyPhases').onclick=()=>{
+    const proposed=best.rows.slice(),chosen=proposed[nextIndex];
+    phases.forEach((p,i)=>{if(p.disabled)proposed.splice(i,0,p)});
+    if(proposed.length>12)return notice('Plan exceeds 12 phases including disabled phases.');
+    $('dialog').close();mutate(()=>{clearGroup();tool=selected=-1;idx=Math.max(0,proposed.indexOf(chosen));phases=proposed});notice('Plan applied. Undo restores the previous phases.')
+   }
   };
-  task.postMessage({id,phases,first,last,stats,hunter,lag:safe('lag',.3),autoWave:$('waveMode').value==='auto',budget,limit,opening:$('tryOpening').checked,upgrades:$('tryUpgrades').checked,goal:$('phaseGoal').value,timing:$('tryTiming').checked,swaps:$('trySwaps').checked,grow:$('tryGrow').checked})
+  task.postMessage({id,phases:enabled,first,last,stats,hunter,lag:safe('lag',.3),autoWave:$('waveMode').value==='auto',budget,limit,opening:$('tryOpening').checked,upgrades:$('tryUpgrades').checked,goal:$('phaseGoal').value,timing:$('tryTiming').checked,swaps:$('trySwaps').checked,grow:$('tryGrow').checked})
  }
 };
 
@@ -3932,9 +3962,10 @@ function liveDps(){
 }
 function switchReport(){
  if(run.events.length<2)return '';
- let rows=run.events.slice(1).map((e,j)=>{
- let end=Math.min(e.time+10,run.events[j+2]?.time??run.frames.at(-1).time),d=dpsAt(run,j+1,end);
- return [(j+1)+' → '+(j+2),time(e.time),d.before==null?'—':fmt(d.before),end-e.time<10?'—':fmt(d.now),'<b style="color:'+(d.low?'#ff737f':'inherit')+'">'+dpsDelta(d)+'</b>']
+ const reached=run.events.filter(Boolean);
+ let rows=reached.slice(1).map((e,j)=>{
+ let end=Math.min(e.time+10,reached[j+2]?.time??run.frames.at(-1).time),d=dpsAt(run,e.phase,end);
+ return [(reached[j].phase+1)+' → '+(e.phase+1),time(e.time),d.before==null?'—':fmt(d.before),end-e.time<10?'—':fmt(d.now),'<b style="color:'+(d.low?'#ff737f':'inherit')+'">'+dpsDelta(d)+'</b>']
  });
  return '<h3>DPS at layout changes</h3><div style="overflow:auto">'+grid(['Phase','Switch','Before','After','Change'],rows)+'</div><p>10 s before and after each switch. A dash means less than 10 s of data. Red marks a drop of 30% or more. Includes lingering poison, excludes overkill.</p>'
 }
@@ -3946,9 +3977,9 @@ function update(){
  const waiting=frame?.waiting||0;
  $('metrics').innerHTML=[[frame?'Active · queued':'Enemies',frame?(count-frame.queued)+' · '+waiting:count],[frame?'Wave HP left':'Remaining HP',fmt(frame?.calledHp??hp)],['DPS · 10s',liveDps()],['Boss HP · highest',frame?.boss?(frame.max*100).toFixed(1)+'%':frame?'—':ws.some(w=>w.boss)?'100%':'—'],['Totem HP',lifeText()]].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');
  if(frame&&$('nextSwitch')){
- let next=phases[idx+1],hint='Phase '+(idx+1)+' · '+setupName(phases,idx);
+ let nextIndex=phases.findIndex((p,i)=>i>idx&&!p.disabled),next=phases[nextIndex],hint='Phase '+(idx+1)+' · '+setupName(phases,idx);
  if(next){
- hint+=' · Next: '+setupName(phases,idx+1)+' · '+descriptions(next);
+ hint+=' · Next: '+setupName(phases,nextIndex)+' · '+descriptions(next);
  if(next.kind==='enemy'&&frame.count)hint+=' · Highest enemy HP '+(100*frame.highest).toFixed(2)+'%';
  if(next.kind==='hp')hint+=' · Remaining '+(frame.hp/run.initial*100).toFixed(2)+'%';
  if(next.kind==='clean')hint+=frame.queued?' · Waiting for spawns':' · Waiting for Void';
@@ -4086,7 +4117,7 @@ $('events').onclick=()=>{
  pause();let f=run.frames.at(-1);
  modal(run.status+' · '+time(f.time),runSummary()+'<p>'+f.kills+' defeated · '+f.leaks+' leaks · '+fmt(f.hp)+' HP left</p>'+
  (!run.casts.length&&run.hunter.mode==='off'?'':'<p>Stop Right There · '+run.casts.length+' casts · '+run.casts.filter(c=>!c.caught).length+' missed</p>')+
- '<div style="overflow:auto">'+grid(['Phase','Trigger','Activated','HP at start','Damage'],phases.map((p,i)=>{let a=run.events[i];return [(i+1)+' · '+escapedText(setupName(phases,i)),descriptions(p),a?time(a.time):'Unreached',a?fmt(a.hp):'—',a?fmt(run.perPhase[i]):'—']}))+'</div>'+
+ '<div style="overflow:auto">'+grid(['Phase','Trigger','Activated','HP at start','Damage'],phases.map((p,i)=>{let a=run.events[i];return [(i+1)+' · '+escapedText(setupName(phases,i)),descriptions(p),p.disabled?'Disabled':a?time(a.time):'Unreached',a?fmt(a.hp):'—',a?fmt(run.perPhase[i]):'—']}))+'</div>'+
  switchReport()+damageReport()+towerBreakdown()+'<p>Full simulated run. Phase totals count damage when it lands. Times and damage are estimates.</p>')
 };
 $('importBtn').onclick=()=>{
@@ -4155,7 +4186,7 @@ function presetData(){
  const {level,mode,cd,first,lane,x,times}=hunter;
  return {version:2,id,waveMode:$('waveMode').value,scene:id===2?69:undefined,first:+$('first').value,last:+$('last').value,
  hunter:{level,mode,cd,first,lane,x,times},
- phases:phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName,skill})=>({kind,value,skill:skillOverride(id,skill),stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
+ phases:phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName,skill,disabled},i)=>({kind,value,disabled:i>0&&disabled===true||undefined,skill:skillOverride(id,skill),stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}))}
 }
 function exportPreset(){
  const data=presetData();
@@ -4175,7 +4206,7 @@ function readPreset(text){
  if(!Number.isInteger(v.id)||!maps[v.id]||!Number.isInteger(v.first)||!Number.isInteger(v.last)||v.first<1||v.last>300||v.first>v.last||v.last-v.first>9||!Array.isArray(v.phases)||!v.phases.length||v.phases.length>12||v.phases.some((p,i)=>!(i?['time','hp','boss','count','enemy','finalCount','clean','boss60','bossT'].includes(p.kind):p.kind==='start')||!Number.isFinite(p.value)||!Array.isArray(p.layout)||p.layout.length!==slots(v.id).length||p.layout.some(t=>t!==null&&(!Number.isInteger(t.t)||!names[t.t]||!Number.isInteger(t.lv)||t.lv<1||t.lv>levelLimit(t.t,stats)||typeof t.path!=='string'||!/^[AB]*$/.test(t.path)||t.path.length!==Math.floor(t.lv/5)))))throw Error();
  let coords=slots(v.id);if(v.phases.some(p=>p.layout.some((t,i)=>t&&!legal(v.id,coords,p.layout,i,t.x??coords[i].x))))throw Error();
 
- v.phases=v.phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName,skill})=>({kind,value,skill:skillOverride(v.id,skill),stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
+ v.phases=v.phases.map(({kind,value,layout,name,note,goblinTome,setupGuide,waitClean,stageName,skill,disabled},i)=>({kind,value,disabled:i>0&&disabled===true||undefined,skill:skillOverride(v.id,skill),stageName:['Starting Phase','Damage Phase','Boss Phase'].includes(stageName)?stageName:undefined,waitClean:waitClean===true||undefined,setupGuide:setupGuide===true||undefined,goblinTome:goblinTome===true||undefined,name:phaseName(name),note:phaseNote(note),layout:layout.map(t=>t&&({t:t.t,lv:t.lv,path:t.path,x:t.x}))}));
  v.hunter=hunterConfig(v.id,stats,v.hunter);
  return v
 }
@@ -4185,7 +4216,7 @@ $('planfile').onchange=async e=>{
   if(file.size>2000000)throw Error();
   const v=readPreset(await file.text());
   pause();
-  const locked=names.filter((_,t)=>!stats.levels[t]&&v.phases.some(p=>p.layout.some(u=>u?.t===t)));
+  const locked=names.filter((_,t)=>!stats.levels[t]&&v.phases.some(p=>!p.disabled&&p.layout.some(u=>u?.t===t)));
   modal('Import preset','<h3>'+titles[v.id]+' · Waves '+v.first+'–'+v.last+'</h3><p>'+v.phases.length+' phase(s) · '+v.phases[0].layout.filter(Boolean).length+' starting towers</p><p>Total points required <b>'+pointText(ledger(v.phases,stats).at(-1).peak)+' pts</b> with your current stats.</p>'+
    (v.omitted?'<p class=warn>'+totemNotice(v.omitted)+'</p>':'')+
    (locked.length?'<p class=warn>Locked on your account · '+locked.join(', ')+'</p>':'')+
@@ -4272,7 +4303,7 @@ function setupName(rows,j){
  }
  if(p.stageName==='Boss Phase')return 'Boss Phase';
  if(!j)return 'Opening Setup';
- const before=rows[j-1].layout;
+ const before=rows.slice(0,j).reverse().find(q=>!q.disabled).layout;
  const counts=row=>row.reduce((a,u)=>{if(u)a[u.t]++;return a},Array(9).fill(0));
  const old=counts(before),now=counts(p.layout);
  if(['boss60','bossT'].includes(p.kind)||p.kind==='boss'&&p.value<=60)return 'Finish the Bosses';
@@ -4310,6 +4341,7 @@ function otherSlot(from,i,to){
 function forwardBuild(){
  const from=phases[idx].layout,v=from[selected],targets=[];
  for(const p of phases.slice(idx+1)){
+  if(p.disabled)continue;
   const j=otherSlot(from,selected,p.layout);if(p.layout[j]?.t===v.t)targets.push(p.layout[j])
  }
  if(!targets.length)return notice('No matching tower in that position in later phases.');
@@ -4318,7 +4350,7 @@ function forwardBuild(){
 }
 function diffs(){
  if(!idx)return [];
- const old=phases[idx-1].layout,now=phases[idx].layout,out=[];
+ const old=phases.slice(0,idx).reverse().find(q=>!q.disabled).layout,now=phases[idx].layout,out=[];
  for(const [src,dst,remove] of [[old,now,true],[now,old,false]])src.forEach((v,i)=>{
   if(!v)return;
   const t=dst[otherSlot(src,i,dst)];
@@ -4333,7 +4365,7 @@ function phaseControls(live){
  $('upPhase').disabled=idx<=1;$('downPhase').disabled=!idx||idx===phases.length-1;
  for(const k of ['myPlans','resetMap'])$(k).disabled=!!worker;
  const bill=ledger(phases,stats)[idx],delta=bill.cost-bill.refund;
- $('changes').innerHTML=idx?'<details><summary>Transition · '+(delta<0?'Refund ':'Cost ')+pointText(Math.abs(delta))+' pts</summary>Buy '+pointText(bill.cost)+' · Sell '+pointText(bill.refund)+'<br>'+ (diffs().map(d=>'<div style="color:'+d.color+'">'+d.symbol+' '+short[d.v.t]+' Lv '+d.v.lv+' '+d.v.path+' · '+d.x+', '+pts[d.i].y+'</div>').join('')||'No tower changes')+'</details>':'';
+ $('changes').innerHTML=phases[idx].disabled?'Skipped in simulation':idx?'<details><summary>Transition · '+(delta<0?'Refund ':'Cost ')+pointText(Math.abs(delta))+' pts</summary>Buy '+pointText(bill.cost)+' · Sell '+pointText(bill.refund)+'<br>'+ (diffs().map(d=>'<div style="color:'+d.color+'">'+d.symbol+' '+short[d.v.t]+' Lv '+d.v.lv+' '+d.v.path+' · '+d.x+', '+pts[d.i].y+'</div>').join('')||'No tower changes')+'</details>':'';
  Array.from($('phases').querySelectorAll('.phase')).forEach((b,j)=>{
   b.draggable=!!j&&!live;b.ondragstart=e=>{phaseDrag=j;e.dataTransfer.setData('text/plain','phase'+j)};
   b.ondragover=e=>{if(phaseDrag&&j)e.preventDefault()};
@@ -4438,7 +4470,7 @@ $('labHelp').onclick=()=>{
  ["Account, maps and waves","Import Toolbox JSON with <b>Import account</b>. Edit stats in <b>Tools</b>.","Choose up to 10 waves. <b>Automatic</b> waits for the timer. <b>Earliest possible</b> calls waves as soon as allowed."],
  ["Tower placement and upgrades","Pick a tower and click a green section. Drag to move it. Click to edit levels and traits.","Use <b>Select multiple</b> for group edits. Double-click to select all towers of one type."],
  ["Budget and costs","Click <b>Budget</b> to edit starting points. Red prices exceed your budget.","The editor shows peak cost before earnings. Replay adds points on kills and early wave calls, then deducts purchases after refunds as phases change."],
- ["Presets and layout phases","Load a guide from <b>Tower presets</b> or a saved plan from <b>My layouts</b>.","<b>+ Phase</b> copies the layout. Edit the copy and set its trigger. Enemy counts include queued spawns.","Open the arrow beside a phase to read its note. After a run, select <b>Edit towers</b> to make changes."],
+ ["Presets and layout phases","Load a guide from <b>Tower presets</b> or a saved plan from <b>My layouts</b>.","<b>+ Phase</b> copies the layout. Edit the copy and set its trigger. Enemy counts include queued spawns.","Use the eye to skip a phase without deleting it. The opening stays enabled. Open the arrow beside a phase to read its note. After a run, select <b>Edit towers</b> to make changes."],
  ["Optimize Setup","Choose a goal and trial limit. For upgrades only, select just <b>Optimize tower levels and traits</b>.","<b>Opening</b> checks for a Voidinator before the Kraken line and tests a rushed opening.","<b>Automatic phases</b> keep damage towers and Party Starter traits fixed. The search compares speed across the run and tests fewer Krakens during long holds.","Keep one Stormcaller for crit. When only bosses remain and each is below 60% HP, replace Poisonic Elders with all-A Stormcallers."],
  ["Goblin Tome optimizer","Use at most one of each tower type. Start in-game at wave 1 without a checkpoint. Only selected waves are tested. Allow phase changes to try moves, upgrades and a Stormcaller switch at 60% boss HP. Sales refund 60%."],
  ["Map overlays and Wind Walker","<b>Cooldown clocks</b> · Blue charging · Green ready or passive · Red stunned · Purple Kraken summon cap","<b>Stop Right There</b> sets casting per phase. <b>Position Hunter</b> moves Wind Walker for the selected phase. Cooldowns carry over."],
@@ -4554,11 +4586,11 @@ function registerRun(r,resume){
 function updateReplayTools(){
  $('replayExtra').hidden=!run;
  if(!run||!frame)return;
- $('nextPhase').disabled=!run.events[idx+1];
+ $('nextPhase').disabled=!run.events.slice(idx+1).some(Boolean);
  const end=run.frames.at(-1).time;
  $('eta').textContent=(run.status==='Cleared'?'Clear in ':'Replay left ')+time(Math.max(0,end-elapsed))+(frame.bossStart!=null?' · Boss timer '+time(Math.max(0,frame.bossStart+10000-elapsed)):'')
 }
-$('nextPhase').onclick=()=>{const e=run?.events[idx+1];if(e){pause();seek(e.time)}};
+$('nextPhase').onclick=()=>{const e=run?.events.slice(idx+1).find(Boolean);if(e){pause();seek(e.time)}};
 function runSummary(){
  const metrics=[['Outcome','status',String],['Duration','seconds',time],['Totem HP left','left',String],['Leaks','leaks',String],['Enemy HP left','hp',fmt],['Average DPS','avg',fmt],['Peak DPS (10 s)','peak',v=>v?fmt(v):'—'],['Starting points needed','required',pointText],['Kill rewards','killIncome',pointText],['Rush bonuses','rush',pointText],['Spent after refunds','spent',pointText],['Points left','points',pointText],['Hunter casts','casts',String]];
  return '<div style="overflow:auto">'+grid(['Metric','This run',...(priorSummary?['Previous']:[])],metrics.map(([name,k,fn])=>[name,fn(lastSummary[k]),...(priorSummary?[fn(priorSummary[k])]:[])]))+'</div>'+(priorSummary?'':'<p>Run the same map and waves again to compare results.</p>')
